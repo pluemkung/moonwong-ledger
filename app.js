@@ -1,5 +1,11 @@
 // KITA Finance PWA — Yellow & Black ZZZ Edition (MAKE by KBank Cloud Pocket 1:1 + Book Editor + Receipt Vault)
 
+const ICONS = {
+  receipt: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><rect x="3" y="4" width="18" height="16"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>`,
+};
+
 const STORAGE_KEYS = {
   CONFIG: 'kita_fin_config_v1',
   DATA: 'kita_fin_data_v2',
@@ -506,8 +512,8 @@ function renderSettingsLists() {
         <div class="manage-row-sub">ภาษี: ${TAX_LABELS[b.default_tax_type || ''] || b.default_tax_type} · กระเป๋า: ${acc ? escapeHtml(acc.name) : 'ไม่ผูก'}</div>
       </div>
       <div class="manage-row-actions">
-        <button type="button" class="btn-link" data-edit-book="${b.id}">แก้ไข</button>
-        <button type="button" class="btn-danger-text" data-del-book="${b.id}">ลบ</button>
+        <button type="button" class="action-icon-btn" data-edit-book="${b.id}" title="แก้ไขสมุด" aria-label="แก้ไขสมุด">${ICONS.edit}</button>
+        <button type="button" class="action-icon-btn danger" data-del-book="${b.id}" title="ลบสมุด" aria-label="ลบสมุด">${ICONS.trash}</button>
       </div>
     `;
     row.querySelector('[data-edit-book]').addEventListener('click', () => startEditBook(b.id));
@@ -529,8 +535,8 @@ function renderSettingsLists() {
         <div class="manage-row-sub">${c.type === 'income' ? 'รายรับ' : 'รายจ่าย'} · ${c.book_id === 'all' ? 'ทุกสมุด' : (book ? escapeHtml(book.name) : 'ไม่พบสมุด')}</div>
       </div>
       <div class="manage-row-actions">
-        <button type="button" class="btn-link" data-edit-cat="${c.id}">แก้ไข</button>
-        <button type="button" class="btn-danger-text" data-del-cat="${c.id}">ลบ</button>
+        <button type="button" class="action-icon-btn" data-edit-cat="${c.id}" title="แก้ไขหมวดหมู่" aria-label="แก้ไขหมวดหมู่">${ICONS.edit}</button>
+        <button type="button" class="action-icon-btn danger" data-del-cat="${c.id}" title="ลบหมวดหมู่" aria-label="ลบหมวดหมู่">${ICONS.trash}</button>
       </div>
     `;
     row.querySelector('[data-edit-cat]').addEventListener('click', () => startEditCat(c.id));
@@ -550,7 +556,7 @@ function renderSettingsLists() {
         <div class="manage-row-sub">ประเภท: ${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
       </div>
       <div class="manage-row-actions">
-        <button type="button" class="btn-danger-text" data-del-acc="${a.id}">ลบ</button>
+        <button type="button" class="action-icon-btn danger" data-del-acc="${a.id}" title="ลบกระเป๋าเงิน" aria-label="ลบกระเป๋าเงิน">${ICONS.trash}</button>
       </div>
     `;
     row.querySelector('[data-del-acc]').addEventListener('click', () => deleteAccount(a.id));
@@ -1141,9 +1147,9 @@ function renderTxListInto(container, items) {
       <div class="tx-right">
         <div class="tx-amt ${t.type}">${sign}${formatBaht(t.amount)}</div>
         <div class="tx-actions">
-          ${t.local_receipt_id ? `<button type="button" class="btn-link" data-rec="${t.local_receipt_id}">ดูสลิป</button>` : (t.receipt_url ? `<a class="btn-link" href="${t.receipt_url}" target="_blank" rel="noopener">Drive</a>` : '')}
-          <button type="button" class="btn-link" data-edit-tx="${t.id}">แก้ไข</button>
-          <button type="button" class="btn-danger-text" data-del="${t.id}">ลบ</button>
+          ${t.local_receipt_id ? `<button type="button" class="action-icon-btn" data-rec="${t.local_receipt_id}" title="ดูรูปสลิป" aria-label="ดูรูปสลิป">${ICONS.receipt}</button>` : (t.receipt_url ? `<a class="action-icon-btn" href="${t.receipt_url}" target="_blank" rel="noopener" title="เปิดสลิปใน Drive" aria-label="เปิดสลิปใน Drive">${ICONS.receipt}</a>` : '')}
+          <button type="button" class="action-icon-btn" data-edit-tx="${t.id}" title="แก้ไขรายการ" aria-label="แก้ไขรายการ">${ICONS.edit}</button>
+          <button type="button" class="action-icon-btn danger" data-del="${t.id}" title="ลบรายการ" aria-label="ลบรายการ">${ICONS.trash}</button>
         </div>
       </div>
     `;
