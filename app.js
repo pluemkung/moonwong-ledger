@@ -187,7 +187,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   await renderReceipts();
   registerServiceWorker();
   if (config.apiUrl && config.apiToken) {
-    pullFromSheet(true);
+    await flushQueue(true);
+    await pullFromSheet(true);
   }
 });
 
@@ -914,17 +915,33 @@ function clearReceipt() {
 
 async function deleteTx(id) {
   if (!confirm('ยืนยันลบรายการนี้ใช่ไหมคะมาสเตอร์?')) return;
-  const target = state.transactions.find(t => t.id === id);
-  if (target && target.local_receipt_id) {
-    await ReceiptDB.remove(target.local_receipt_id);
+  const targetId = String(id).trim();
+  const target = state.transactions.find(t => String(t.id).trim() === targetId);
+
+  // ลบออกจากหน้าจอทันทีแบบไม่ต้องรอ IndexedDB หรือ Google Sheets
+  state.transactions = state.transactions.filter(t => String(t.id).trim() !== targetId);
+
+  const wasUnsyncedOnly = queue.some(q => q.action === 'add_transaction' && q.transaction && String(q.transaction.id).trim() === targetId);
+  queue = queue.filter(q => {
+    if ((q.action === 'add_transaction' || q.action === 'update_transaction') && q.transaction && String(q.transaction.id).trim() === targetId) {
+      return false;
+    }
+    return true;
+  });
+  if (!wasUnsyncedOnly) {
+    queue.push({ action: 'delete_transaction', id: targetId });
   }
-  state.transactions = state.transactions.filter(t => t.id !== id);
-  queue.push({ action: 'delete_transaction', id });
+
   saveState();
   renderHome();
   renderHistory();
-  await renderReceipts();
-  showToast('ลบรายการแล้วค่ะ');
+  showToast('ลบรายการเรียบร้อยแล้วค่ะ');
+
+  // ลบรูปในคลังและซิงก์ขึ้นชีทในพื้นหลัง
+  if (target && target.local_receipt_id) {
+    await ReceiptDB.remove(target.local_receipt_id);
+    await renderReceipts();
+  }
   if (config.apiUrl && config.apiToken) {
     await flushQueue(true);
   }
@@ -1349,13 +1366,18 @@ async function pullFromSheet(silent) {
       }
       if (json.accounts && json.accounts.length) state.accounts = json.accounts;
       if (Array.isArray(json.transactions)) {
-        const localMap = new Map(state.transactions.map(t => [t.id, t]));
-        const remote = json.transactions.map(t => ({
-          ...t,
-          local_receipt_id: (localMap.get(t.id) || {}).local_receipt_id || '',
-          _synced: true,
-        })).reverse();
-        const unsynced = state.transactions.filter(t => t._synced === false);
+        const pendingDeleteIds = new Set(
+          queue.filter(q => q.action === 'delete_transaction').map(q => String(q.id).trim())
+        );
+        const localMap = new Map(state.transactions.map(t => [String(t.id).trim(), t]));
+        const remote = json.transactions
+          .filter(t => !pendingDeleteIds.has(String(t.id).trim()))
+          .map(t => ({
+            ...t,
+            local_receipt_id: (localMap.get(String(t.id).trim()) || {}).local_receipt_id || '',
+            _synced: true,
+          })).reverse();
+        const unsynced = state.transactions.filter(t => t._synced === false && !pendingDeleteIds.has(String(t.id).trim()));
         state.transactions = [...unsynced, ...remote];
       }
       saveState();
