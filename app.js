@@ -1,0 +1,1440 @@
+// KITA Finance PWA — Yellow & Black ZZZ Edition (MAKE by KBank Cloud Pocket 1:1 + Book Editor + Receipt Vault)
+
+const STORAGE_KEYS = {
+  CONFIG: 'kita_fin_config_v1',
+  DATA: 'kita_fin_data_v2',
+  QUEUE: 'kita_fin_queue_v1',
+  LAST_BOOK: 'kita_fin_last_book_v1',
+  THEME: 'kita_fin_theme_v1',
+  TAX_DEDUCT: 'moonwong_tax_deduct_v1',
+};
+
+const ACCOUNT_TYPE_LABELS = {
+  make_pocket: 'กระเป๋า MAKE',
+  bank: 'บัญชีธนาคาร',
+  ewallet: 'วอลเล็ต',
+  investment: 'พอร์ตหุ้น',
+  cash: 'เงินสด',
+};
+
+const PAGE_TITLES = {
+  home: 'หน้าหลัก',
+  add: 'จดรายการ',
+  history: 'รายการทั้งหมด',
+  receipts: 'คลังสลิป',
+  tax: 'คำนวณภาษี',
+  settings: 'ตั้งค่า',
+};
+
+const TAX_LABELS = {
+  '40(1)': 'เงินเดือนประจำและโบนัส',
+  '40(2)': 'งานรับจ้างและรับเล่นเกม',
+  '40(8)': 'ค้าขายและฟาร์มไอดีขาย',
+  'INVEST': 'ลงทุนหุ้นและปันผล',
+  '': 'เงินออมและส่วนตัวทั่วไป',
+};
+
+const CATEGORY_COLORS = {
+  inc_salary: '#38bdf8',
+  inc_bonus: '#0ea5e9',
+  inc_boost: '#a855f7',
+  inc_sell_id: '#22c55e',
+  inc_dividend: '#f59e0b',
+  inc_other: '#94a3b8',
+  exp_food: '#fb7185',
+  exp_travel: '#f97316',
+  exp_bills: '#eab308',
+  exp_shop: '#ec4899',
+  exp_tax_deduct: '#14b8a6',
+  exp_topup: '#10b981',
+  exp_tool: '#8b5cf6',
+  exp_fee: '#ef4444',
+  exp_ads: '#d946ef',
+  exp_buy_stock: '#f59e0b',
+  exp_other: '#64748b',
+};
+
+const DEFAULT_DATA = {
+  books: [
+    { id: 'personal', name: 'ส่วนตัว & เงินเดือน', color: '#38bdf8', default_tax_type: '40(1)', default_account_id: 'make_personal', active: true },
+    { id: 'biz_boost', name: 'ธุรกิจ 1: รับเล่นเกม', color: '#a855f7', default_tax_type: '40(2)', default_account_id: 'make_boost', active: true },
+    { id: 'biz_farm', name: 'ธุรกิจ 2: ฟาร์มไอดีขาย', color: '#22c55e', default_tax_type: '40(8)', default_account_id: 'make_farm', active: true },
+    { id: 'invest', name: 'ลงทุน & หุ้น', color: '#f97316', default_tax_type: 'INVEST', default_account_id: 'make_invest', active: true },
+    { id: 'tax_reserve', name: 'ออม & กันเงินภาษี', color: '#ffd400', default_tax_type: '', default_account_id: 'make_tax', active: true },
+  ],
+  categories: [
+    { id: 'inc_salary', name: 'เงินเดือน', type: 'income', book_id: 'personal', color: '#38bdf8', tax_deductible: false },
+    { id: 'inc_bonus', name: 'โบนัส / OT', type: 'income', book_id: 'personal', color: '#0ea5e9', tax_deductible: false },
+    { id: 'inc_boost', name: 'ค่ารับจ้างเล่นเกม', type: 'income', book_id: 'biz_boost', color: '#a855f7', tax_deductible: false },
+    { id: 'inc_sell_id', name: 'ขายไอดีเกม', type: 'income', book_id: 'biz_farm', color: '#22c55e', tax_deductible: false },
+    { id: 'inc_dividend', name: 'เงินปันผลหุ้น', type: 'income', book_id: 'invest', color: '#f59e0b', tax_deductible: false },
+    { id: 'inc_other', name: 'รายรับอื่นๆ', type: 'income', book_id: 'all', color: '#94a3b8', tax_deductible: false },
+    { id: 'exp_food', name: 'อาหาร & เครื่องดื่ม', type: 'expense', book_id: 'personal', color: '#fb7185', tax_deductible: false },
+    { id: 'exp_travel', name: 'เดินทาง / น้ำมัน', type: 'expense', book_id: 'personal', color: '#f97316', tax_deductible: false },
+    { id: 'exp_bills', name: 'ค่าน้ำ / ค่าไฟ / เน็ต', type: 'expense', book_id: 'personal', color: '#eab308', tax_deductible: false },
+    { id: 'exp_shop', name: 'ซื้อของใช้ส่วนตัว', type: 'expense', book_id: 'personal', color: '#ec4899', tax_deductible: false },
+    { id: 'exp_tax_deduct', name: 'ลดหย่อน (ประกัน/กองทุน)', type: 'expense', book_id: 'personal', color: '#14b8a6', tax_deductible: true },
+    { id: 'exp_topup', name: 'ค่าเติมเกม / ซื้อไอดีต้นทุน', type: 'expense', book_id: 'biz_farm', color: '#10b981', tax_deductible: true },
+    { id: 'exp_tool', name: 'ค่า VPN / โปรแกรม / อุปกรณ์', type: 'expense', book_id: 'all', color: '#8b5cf6', tax_deductible: true },
+    { id: 'exp_fee', name: 'ค่าธรรมเนียมแพลตฟอร์ม / โอน', type: 'expense', book_id: 'all', color: '#ef4444', tax_deductible: true },
+    { id: 'exp_ads', name: 'ค่าโฆษณา / โปรโมท', type: 'expense', book_id: 'all', color: '#d946ef', tax_deductible: true },
+    { id: 'exp_buy_stock', name: 'ซื้อหุ้น / กองทุน', type: 'expense', book_id: 'invest', color: '#f59e0b', tax_deductible: false },
+    { id: 'exp_other', name: 'รายจ่ายอื่นๆ', type: 'expense', book_id: 'all', color: '#64748b', tax_deductible: false },
+  ],
+  accounts: [
+    { id: 'make_personal', name: 'MAKE Pocket: ใช้ชีวิต & เงินเดือน', type: 'make_pocket', initial_balance: 0 },
+    { id: 'make_boost', name: 'MAKE Pocket: รับเล่นเกม', type: 'make_pocket', initial_balance: 0 },
+    { id: 'make_farm', name: 'MAKE Pocket: ฟาร์มไอดี', type: 'make_pocket', initial_balance: 0 },
+    { id: 'make_invest', name: 'MAKE Pocket: รอลงทุน/หุ้น', type: 'make_pocket', initial_balance: 0 },
+    { id: 'make_tax', name: 'MAKE Pocket: กันเงินภาษี', type: 'make_pocket', initial_balance: 0 },
+    { id: 'truemoney', name: 'TrueMoney Wallet', type: 'ewallet', initial_balance: 0 },
+    { id: 'stock_port', name: 'พอร์ตหุ้น (Dime/InnovestX)', type: 'investment', initial_balance: 0 },
+    { id: 'cash', name: 'เงินสด', type: 'cash', initial_balance: 0 },
+  ],
+  transactions: [],
+};
+
+// ==================== IndexedDB for Receipt Images ====================
+const ReceiptDB = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('kita_finance_vault_v1', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('receipts')) {
+          db.createObjectStore('receipts', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => { this.db = req.result; resolve(this.db); };
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async put(record) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('receipts', 'readwrite');
+      tx.objectStore('receipts').put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+  async get(id) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('receipts', 'readonly');
+      const req = tx.objectStore('receipts').get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async getAll() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('receipts', 'readonly');
+      const req = tx.objectStore('receipts').getAll();
+      req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')));
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async remove(id) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('receipts', 'readwrite');
+      tx.objectStore('receipts').delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+};
+
+// ==================== State ====================
+let config = loadJson(STORAGE_KEYS.CONFIG, { apiUrl: '', apiToken: '' });
+let state = loadStateWithMigration();
+let queue = loadJson(STORAGE_KEYS.QUEUE, []);
+let currentType = 'expense';
+let selectedBookId = localStorage.getItem(STORAGE_KEYS.LAST_BOOK) || 'personal';
+let selectedCatId = '';
+let pendingReceiptBase64 = '';
+let pendingReceiptMime = '';
+let currentLightboxId = null;
+
+function loadStateWithMigration() {
+  const v2 = loadJson(STORAGE_KEYS.DATA, null);
+  if (v2) return v2;
+  // Migrate transactions from v1 if any exist
+  const v1 = loadJson('kita_fin_data_v1', null);
+  const fresh = structuredClone(DEFAULT_DATA);
+  if (v1 && Array.isArray(v1.transactions) && v1.transactions.length) {
+    fresh.transactions = v1.transactions;
+  }
+  return fresh;
+}
+
+// ==================== Init ====================
+document.addEventListener('DOMContentLoaded', async () => {
+  initTheme();
+  initDates();
+  bindEvents();
+  renderAll();
+  await renderReceipts();
+  registerServiceWorker();
+  if (config.apiUrl && config.apiToken) {
+    pullFromSheet(true);
+  }
+});
+
+function initTheme() {
+  const saved = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
+  applyTheme(saved);
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem(STORAGE_KEYS.THEME, theme);
+  document.getElementById('iconMoon').classList.toggle('hidden', theme !== 'dark');
+  document.getElementById('iconSun').classList.toggle('hidden', theme !== 'light');
+}
+
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(state));
+  localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(queue));
+  document.getElementById('pendingCount').textContent = queue.length;
+}
+
+function initDates() {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  document.getElementById('txDate').value = `${yyyy}-${mm}-${dd}`;
+  document.getElementById('dashMonth').value = `${yyyy}-${mm}`;
+  document.getElementById('cfgApiUrl').value = config.apiUrl || '';
+  document.getElementById('cfgApiToken').value = config.apiToken || '';
+
+  const yearSel = document.getElementById('taxYearSelect');
+  yearSel.innerHTML = [yyyy, yyyy - 1, yyyy + 1]
+    .map(y => `<option value="${y}" ${y === yyyy ? 'selected' : ''}>ปีภาษี ${y + 543} (${y})</option>`)
+    .join('');
+
+  // โหลดค่าลดหย่อนที่บันทึกไว้
+  const savedDeduct = loadJson(STORAGE_KEYS.TAX_DEDUCT, null);
+  if (savedDeduct) {
+    document.getElementById('deductSso').value = savedDeduct.sso ?? 0;
+    document.getElementById('deductInsure').value = savedDeduct.insure ?? 0;
+    document.getElementById('deductFund').value = savedDeduct.fund ?? 0;
+    document.getElementById('deductOther').value = savedDeduct.other ?? 0;
+  }
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[tab] || 'MOONWONG';
+  if (tab === 'home') renderHome();
+  if (tab === 'history') renderHistory();
+  if (tab === 'receipts') renderReceipts();
+  if (tab === 'tax') renderTaxCalculator();
+  if (tab === 'settings') renderSettingsLists();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function bindEvents() {
+  const toTop = document.getElementById('btnToTop');
+  window.addEventListener('scroll', () => toTop.classList.toggle('hidden', window.scrollY < 400), { passive: true });
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  document.getElementById('txAccount').addEventListener('change', toggleCashEvidence);
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById('btnQuickJumpAdd').addEventListener('click', () => switchTab('add'));
+  document.getElementById('btnTopSettings').addEventListener('click', () => switchTab('settings'));
+  document.getElementById('btnSeeAllTx').addEventListener('click', () => switchTab('history'));
+  document.getElementById('btnManageBooksShortcut').addEventListener('click', () => switchTab('settings'));
+  document.getElementById('btnManageAccShortcut').addEventListener('click', () => switchTab('settings'));
+  document.getElementById('btnCancelEditTx').addEventListener('click', resetTxForm);
+
+  // Tax calculator live inputs (พร้อมเซฟลงเครื่อง)
+  ['taxYearSelect', 'deductSso', 'deductInsure', 'deductFund', 'deductOther'].forEach(id => {
+    const onTaxInput = () => {
+      localStorage.setItem(STORAGE_KEYS.TAX_DEDUCT, JSON.stringify({
+        sso: Number(document.getElementById('deductSso').value) || 0,
+        insure: Number(document.getElementById('deductInsure').value) || 0,
+        fund: Number(document.getElementById('deductFund').value) || 0,
+        other: Number(document.getElementById('deductOther').value) || 0,
+      }));
+      renderTaxCalculator();
+    };
+    document.getElementById(id).addEventListener('input', onTaxInput);
+    document.getElementById(id).addEventListener('change', onTaxInput);
+  });
+
+  // Tx Type Switcher
+  document.querySelectorAll('#txTypeGroup .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentType = btn.dataset.type;
+      document.querySelectorAll('#txTypeGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      updateFormByType();
+    });
+  });
+
+  // Auto-select destination MAKE pocket when choosing To Book in transfer
+  document.getElementById('txToBook').addEventListener('change', (e) => {
+    const toBook = state.books.find(b => b.id === e.target.value);
+    if (toBook && toBook.default_account_id) {
+      document.getElementById('txToAccount').value = toBook.default_account_id;
+    }
+  });
+
+  // Receipt photo on transaction form
+  document.getElementById('txReceipt').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImage(file, 1280, 0.8);
+      pendingReceiptBase64 = compressed;
+      pendingReceiptMime = 'image/jpeg';
+      document.getElementById('receiptName').textContent = file.name;
+      const preview = document.getElementById('receiptPreview');
+      preview.src = compressed;
+      preview.classList.remove('hidden');
+      document.getElementById('btnClearReceipt').classList.remove('hidden');
+    } catch {
+      showToast('อ่านรูปไม่สำเร็จค่ะ');
+    }
+  });
+  document.getElementById('btnClearReceipt').addEventListener('click', clearReceipt);
+
+  // Standalone receipt upload in Vault
+  document.getElementById('standaloneReceiptInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImage(file, 1400, 0.82);
+      const id = 'rec_' + Date.now();
+      await ReceiptDB.put({
+        id,
+        tx_id: '',
+        book_id: selectedBookId,
+        title: file.name.replace(/\.[^.]+$/, ''),
+        date: new Date().toISOString().slice(0, 10),
+        amount: 0,
+        dataUrl: compressed,
+        drive_url: '',
+        created_at: new Date().toISOString(),
+      });
+      e.target.value = '';
+      await renderReceipts();
+      showToast('บันทึกรูปเข้าคลังหลักฐานแล้วค่ะ');
+    } catch {
+      showToast('บันทึกรูปไม่สำเร็จค่ะ');
+    }
+  });
+
+  // Forms
+  document.getElementById('txForm').addEventListener('submit', handleAddTransaction);
+  document.getElementById('bookEditorForm').addEventListener('submit', handleSaveBook);
+  document.getElementById('btnCancelEditBook').addEventListener('click', resetBookEditor);
+  document.getElementById('addAccountForm').addEventListener('submit', handleAddAccount);
+  document.getElementById('categoryEditorForm').addEventListener('submit', handleSaveCat);
+  document.getElementById('btnCancelEditCat').addEventListener('click', resetCatEditor);
+
+  // Filters
+  document.getElementById('dashMonth').addEventListener('change', renderHome);
+  document.getElementById('dashBookFilter').addEventListener('change', renderHome);
+  document.getElementById('histSearch').addEventListener('input', renderHistory);
+  document.getElementById('histBookFilter').addEventListener('change', renderHistory);
+  document.getElementById('histTypeFilter').addEventListener('change', renderHistory);
+  document.getElementById('recSearch').addEventListener('input', renderReceipts);
+  document.getElementById('recBookFilter').addEventListener('change', renderReceipts);
+
+  // Settings
+  document.getElementById('btnSaveConfig').addEventListener('click', handleSaveConfig);
+  document.getElementById('btnPullSheet').addEventListener('click', () => pullFromSheet(false));
+  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnSyncQueue').addEventListener('click', () => flushQueue(false));
+
+  // Lightbox
+  document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  document.getElementById('lightbox').addEventListener('click', (e) => {
+    if (e.target.id === 'lightbox') closeLightbox();
+  });
+  document.getElementById('lbDelete').addEventListener('click', handleDeleteLightboxReceipt);
+}
+
+// ==================== Render ====================
+function renderAll() {
+  if (!state.books.some(b => b.id === selectedBookId)) {
+    selectedBookId = state.books[0] ? state.books[0].id : 'personal';
+  }
+  renderBookPills();
+  renderDropdowns();
+  updateFormByType();
+  renderHome();
+  renderHistory();
+  renderSettingsLists();
+  updateSyncBadge();
+  document.getElementById('pendingCount').textContent = queue.length;
+}
+
+function getCatColor(cat) {
+  if (!cat) return '#ffd400';
+  return cat.color || CATEGORY_COLORS[cat.id] || '#ffd400';
+}
+
+function renderBookPills() {
+  const wrap = document.getElementById('bookPills');
+  wrap.innerHTML = '';
+  state.books.filter(b => b.active !== false).forEach(book => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'book-pill' + (book.id === selectedBookId ? ' active' : '');
+    btn.style.setProperty('--pill-color', book.color || '#ffd400');
+    btn.innerHTML = `<span class="book-dot"></span><span>${escapeHtml(book.name)}</span>`;
+    btn.addEventListener('click', () => {
+      selectedBookId = book.id;
+      localStorage.setItem(STORAGE_KEYS.LAST_BOOK, selectedBookId);
+      renderBookPills();
+      renderCategoryChips();
+      syncBookDefaults();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderCategoryChips() {
+  const wrap = document.getElementById('catPills');
+  const filtered = state.categories.filter(c =>
+    c.type === currentType && (c.book_id === 'all' || c.book_id === selectedBookId)
+  );
+  if (!filtered.some(c => c.id === selectedCatId)) {
+    selectedCatId = filtered[0] ? filtered[0].id : '';
+  }
+  document.getElementById('txCategory').value = selectedCatId;
+  wrap.innerHTML = '';
+  filtered.forEach(cat => {
+    const color = getCatColor(cat);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cat-chip' + (cat.id === selectedCatId ? ' active' : '');
+    btn.style.setProperty('--cat-color', color);
+    btn.innerHTML = `<span class="cat-dot"></span><span>${escapeHtml(cat.name)}</span>`;
+    btn.addEventListener('click', () => {
+      selectedCatId = cat.id;
+      document.getElementById('txCategory').value = selectedCatId;
+      renderCategoryChips();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderDropdowns() {
+  renderCategoryChips();
+  const accHtml = state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+  document.getElementById('txAccount').innerHTML = accHtml;
+  document.getElementById('txToAccount').innerHTML = accHtml;
+  document.getElementById('newBookDefaultAcc').innerHTML = `<option value="">ไม่ผูก (เลือกเองตอนจด)</option>` + accHtml;
+  const catBookSel = document.getElementById('newCatBook');
+  const keepCatBook = catBookSel.value;
+  catBookSel.innerHTML = `<option value="all">ทุกสมุด</option>` + state.books.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+  if (keepCatBook) catBookSel.value = keepCatBook;
+
+  const bookOpts = state.books.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+  document.getElementById('txToBook').innerHTML = bookOpts;
+  document.getElementById('dashBookFilter').innerHTML = `<option value="all">ทุกสมุด</option>` + bookOpts;
+  document.getElementById('histBookFilter').innerHTML = `<option value="all">ทุกสมุด</option>` + bookOpts;
+  document.getElementById('recBookFilter').innerHTML = `<option value="all">ทุกสมุด</option>` + bookOpts;
+  syncBookDefaults();
+}
+
+function updateFormByType() {
+  const isTransfer = currentType === 'transfer';
+  document.getElementById('transferFields').classList.toggle('hidden', !isTransfer);
+  document.getElementById('categoryField').classList.toggle('hidden', isTransfer);
+  document.getElementById('lblBook').textContent = isTransfer ? 'โอนจากสมุด' : 'สมุดบัญชี';
+  if (!isTransfer) {
+    renderCategoryChips();
+  }
+  syncBookDefaults();
+}
+
+function syncBookDefaults() {
+  const book = state.books.find(b => b.id === selectedBookId);
+  if (!book) return;
+  if (book.default_account_id && state.accounts.some(a => a.id === book.default_account_id)) {
+    document.getElementById('txAccount').value = book.default_account_id;
+  }
+  toggleCashEvidence();
+}
+
+function isCashAccount(accId) {
+  const acc = state.accounts.find(a => a.id === accId);
+  return !!acc && acc.type === 'cash';
+}
+
+function toggleCashEvidence() {
+  const cash = isCashAccount(document.getElementById('txAccount').value);
+  document.getElementById('cashEvidenceBox').classList.toggle('hidden', !cash);
+}
+
+// ==================== Book & Account Manager (Settings) ====================
+function renderSettingsLists() {
+  const booksWrap = document.getElementById('manageBooksList');
+  booksWrap.innerHTML = '';
+  state.books.forEach(b => {
+    const acc = state.accounts.find(a => a.id === b.default_account_id);
+    const row = document.createElement('div');
+    row.className = 'manage-row';
+    row.style.setProperty('--row-color', b.color || '#ffd400');
+    row.innerHTML = `
+      <div class="manage-row-info">
+        <div class="manage-row-title">${escapeHtml(b.name)}</div>
+        <div class="manage-row-sub">ภาษี: ${TAX_LABELS[b.default_tax_type || ''] || b.default_tax_type} · กระเป๋า: ${acc ? escapeHtml(acc.name) : 'ไม่ผูก'}</div>
+      </div>
+      <div class="manage-row-actions">
+        <button type="button" class="btn-link" data-edit-book="${b.id}">แก้ไข</button>
+        <button type="button" class="btn-danger-text" data-del-book="${b.id}">ลบ</button>
+      </div>
+    `;
+    row.querySelector('[data-edit-book]').addEventListener('click', () => startEditBook(b.id));
+    row.querySelector('[data-del-book]').addEventListener('click', () => deleteBook(b.id));
+    booksWrap.appendChild(row);
+  });
+
+  // รายชื่อหมวดหมู่
+  const catWrap = document.getElementById('manageCategoriesList');
+  catWrap.innerHTML = '';
+  state.categories.forEach(c => {
+    const book = c.book_id === 'all' ? null : state.books.find(b => b.id === c.book_id);
+    const row = document.createElement('div');
+    row.className = 'manage-row';
+    row.style.setProperty('--row-color', getCatColor(c));
+    row.innerHTML = `
+      <div class="manage-row-info">
+        <div class="manage-row-title">${escapeHtml(c.name)}</div>
+        <div class="manage-row-sub">${c.type === 'income' ? 'รายรับ' : 'รายจ่าย'} · ${c.book_id === 'all' ? 'ทุกสมุด' : (book ? escapeHtml(book.name) : 'ไม่พบสมุด')}</div>
+      </div>
+      <div class="manage-row-actions">
+        <button type="button" class="btn-link" data-edit-cat="${c.id}">แก้ไข</button>
+        <button type="button" class="btn-danger-text" data-del-cat="${c.id}">ลบ</button>
+      </div>
+    `;
+    row.querySelector('[data-edit-cat]').addEventListener('click', () => startEditCat(c.id));
+    row.querySelector('[data-del-cat]').addEventListener('click', () => deleteCat(c.id));
+    catWrap.appendChild(row);
+  });
+
+  const accWrap = document.getElementById('manageAccountsList');
+  accWrap.innerHTML = '';
+  state.accounts.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'manage-row';
+    row.style.setProperty('--row-color', a.type === 'make_pocket' ? '#22c55e' : '#ffd400');
+    row.innerHTML = `
+      <div class="manage-row-info">
+        <div class="manage-row-title">${escapeHtml(a.name)}</div>
+        <div class="manage-row-sub">ประเภท: ${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
+      </div>
+      <div class="manage-row-actions">
+        <button type="button" class="btn-danger-text" data-del-acc="${a.id}">ลบ</button>
+      </div>
+    `;
+    row.querySelector('[data-del-acc]').addEventListener('click', () => deleteAccount(a.id));
+    accWrap.appendChild(row);
+  });
+}
+
+function startEditBook(id) {
+  const b = state.books.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('editBookId').value = b.id;
+  document.getElementById('newBookName').value = b.name;
+  document.getElementById('newBookColor').value = b.color || '#ffd400';
+  document.getElementById('newBookTax').value = b.default_tax_type || '';
+  document.getElementById('newBookDefaultAcc').value = b.default_account_id || '';
+  document.getElementById('bookEditorTitle').textContent = `กำลังแก้ไขสมุด: ${b.name}`;
+  document.getElementById('btnSaveBook').textContent = 'บันทึกการแก้ไขสมุด';
+  document.getElementById('btnCancelEditBook').classList.remove('hidden');
+  document.getElementById('newBookName').focus();
+}
+
+function resetBookEditor() {
+  document.getElementById('editBookId').value = '';
+  document.getElementById('newBookName').value = '';
+  document.getElementById('newBookColor').value = '#ec4899';
+  document.getElementById('newBookTax').value = '40(8)';
+  document.getElementById('newBookDefaultAcc').value = '';
+  document.getElementById('bookEditorTitle').textContent = 'เพิ่มสมุด / ธุรกิจใหม่';
+  document.getElementById('btnSaveBook').textContent = 'เพิ่มสมุดใหม่';
+  document.getElementById('btnCancelEditBook').classList.add('hidden');
+}
+
+async function handleSaveBook(e) {
+  e.preventDefault();
+  const editId = document.getElementById('editBookId').value;
+  const name = document.getElementById('newBookName').value.trim();
+  if (!name) return;
+
+  const payload = {
+    name,
+    color: document.getElementById('newBookColor').value || '#ec4899',
+    default_tax_type: document.getElementById('newBookTax').value,
+    default_account_id: document.getElementById('newBookDefaultAcc').value,
+    active: true,
+  };
+
+  if (editId) {
+    const idx = state.books.findIndex(b => b.id === editId);
+    if (idx > -1) {
+      state.books[idx] = { ...state.books[idx], ...payload };
+      queue.push({ action: 'update_book', book: state.books[idx] });
+      showToast(`อัปเดตสมุด "${name}" แล้วค่ะ`);
+    }
+  } else {
+    const book = { id: 'biz_' + Date.now(), ...payload };
+    state.books.push(book);
+    queue.push({ action: 'add_book', book });
+    showToast(`เพิ่มสมุด "${name}" แล้วค่ะ`);
+  }
+
+  saveState();
+  resetBookEditor();
+  renderAll();
+  if (config.apiUrl && config.apiToken) await flushQueue(true);
+}
+
+async function deleteBook(id) {
+  if (state.books.length <= 1) {
+    showToast('ต้องเหลือสมุดอย่างน้อย 1 เล่มค่ะ');
+    return;
+  }
+  const b = state.books.find(x => x.id === id);
+  if (!confirm(`ยืนยันลบสมุด "${b ? b.name : id}" ใช่ไหมคะ?`)) return;
+  state.books = state.books.filter(x => x.id !== id);
+  queue.push({ action: 'delete_book', id });
+  saveState();
+  renderAll();
+  showToast('ลบสมุดแล้วค่ะ');
+  if (config.apiUrl && config.apiToken) await flushQueue(true);
+}
+
+// ==================== จัดการหมวดหมู่ ====================
+function startEditCat(id) {
+  const c = state.categories.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('editCatId').value = c.id;
+  document.getElementById('newCatName').value = c.name;
+  document.getElementById('newCatType').value = c.type;
+  document.getElementById('newCatBook').value = c.book_id || 'all';
+  document.getElementById('newCatColor').value = getCatColor(c);
+  document.getElementById('catEditorTitle').textContent = `กำลังแก้ไขหมวด: ${c.name}`;
+  document.getElementById('btnSaveCat').textContent = 'บันทึกการแก้ไข';
+  document.getElementById('btnCancelEditCat').classList.remove('hidden');
+  document.getElementById('newCatName').focus();
+}
+
+function resetCatEditor() {
+  document.getElementById('editCatId').value = '';
+  document.getElementById('newCatName').value = '';
+  document.getElementById('newCatType').value = 'expense';
+  document.getElementById('newCatBook').value = 'all';
+  document.getElementById('newCatColor').value = '#f97316';
+  document.getElementById('catEditorTitle').textContent = 'เพิ่มหมวดหมู่ใหม่';
+  document.getElementById('btnSaveCat').textContent = 'เพิ่มหมวดหมู่';
+  document.getElementById('btnCancelEditCat').classList.add('hidden');
+}
+
+async function handleSaveCat(e) {
+  e.preventDefault();
+  const editId = document.getElementById('editCatId').value;
+  const name = document.getElementById('newCatName').value.trim();
+  if (!name) return;
+
+  const payload = {
+    name,
+    type: document.getElementById('newCatType').value,
+    book_id: document.getElementById('newCatBook').value || 'all',
+    color: document.getElementById('newCatColor').value || '#f97316',
+  };
+
+  if (editId) {
+    const idx = state.categories.findIndex(c => c.id === editId);
+    if (idx > -1) {
+      state.categories[idx] = { ...state.categories[idx], ...payload };
+      queue.push({ action: 'update_category', category: state.categories[idx] });
+      showToast(`แก้ไขหมวด "${name}" แล้วค่ะ`);
+    }
+  } else {
+    const cat = { id: 'cat_' + Date.now(), tax_deductible: false, ...payload };
+    state.categories.push(cat);
+    queue.push({ action: 'add_category', category: cat });
+    showToast(`เพิ่มหมวด "${name}" แล้วค่ะ`);
+  }
+
+  saveState();
+  resetCatEditor();
+  renderAll();
+  if (config.apiUrl && config.apiToken) await flushQueue(true);
+}
+
+async function deleteCat(id) {
+  const c = state.categories.find(x => x.id === id);
+  if (!c) return;
+  const used = state.transactions.filter(t => t.category_id === id).length;
+  const warn = used > 0
+    ? `หมวด "${c.name}" มีรายการใช้อยู่ ${used} รายการ รายการเหล่านั้นจะแสดงเป็น "ไม่ระบุหมวด" ยืนยันลบใช่ไหมคะ?`
+    : `ยืนยันลบหมวด "${c.name}" ใช่ไหมคะ?`;
+  if (!confirm(warn)) return;
+  state.categories = state.categories.filter(x => x.id !== id);
+  queue.push({ action: 'delete_category', id });
+  saveState();
+  renderAll();
+  showToast('ลบหมวดแล้วค่ะ');
+  if (config.apiUrl && config.apiToken) await flushQueue(true);
+}
+
+async function handleAddAccount(e) {
+  e.preventDefault();
+  const name = document.getElementById('newAccName').value.trim();
+  if (!name) return;
+  const acc = {
+    id: 'acc_' + Date.now(),
+    name,
+    type: document.getElementById('newAccType').value,
+    initial_balance: 0,
+  };
+  state.accounts.push(acc);
+  queue.push({ action: 'add_account', account: acc });
+  saveState();
+  document.getElementById('newAccName').value = '';
+  renderAll();
+  showToast(`เพิ่มกระเป๋า "${name}" แล้วค่ะ`);
+  if (config.apiUrl && config.apiToken) await flushQueue(true);
+}
+
+async function deleteAccount(id) {
+  if (state.accounts.length <= 1) {
+    showToast('ต้องเหลือกระเป๋าอย่างน้อย 1 อันค่ะ');
+    return;
+  }
+  if (!confirm('ยืนยันลบกระเป๋าเงินนี้ใช่ไหมคะ?')) return;
+  state.accounts = state.accounts.filter(a => a.id !== id);
+  queue.push({ action: 'delete_account', id });
+  saveState();
+  renderAll();
+  showToast('ลบกระเป๋าแล้วค่ะ');
+  if (config.apiUrl && config.apiToken) await flushQueue(true);
+}
+
+// ==================== Transactions (Add & Edit) ====================
+async function startEditTx(id) {
+  const t = state.transactions.find(x => x.id === id);
+  if (!t) return;
+  switchTab('add');
+  document.getElementById('editTxId').value = t.id;
+  document.getElementById('txFormHeading').textContent = 'แก้ไขรายการที่บันทึกไว้';
+  document.getElementById('btnSubmitTx').textContent = 'บันทึกการแก้ไข';
+  document.getElementById('btnCancelEditTx').classList.remove('hidden');
+
+  currentType = t.type || 'expense';
+  document.querySelectorAll('#txTypeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === currentType));
+  selectedBookId = t.book_id || selectedBookId;
+  selectedCatId = t.category_id || '';
+  renderBookPills();
+  updateFormByType();
+
+  document.getElementById('txAmount').value = t.amount;
+  document.getElementById('txDate').value = t.date;
+  document.getElementById('txAccount').value = t.account_id || '';
+  if (currentType === 'transfer') {
+    document.getElementById('txToBook').value = t.to_book_id || '';
+    document.getElementById('txToAccount').value = t.to_account_id || '';
+  }
+  document.getElementById('txCounterparty').value = t.counterparty || '';
+  document.getElementById('txNote').value = t.note || '';
+  toggleCashEvidence();
+
+  // โหลดรูปสลิปเดิมมาแสดง (ถ้ามี)
+  clearReceipt();
+  if (t.local_receipt_id) {
+    const rec = await ReceiptDB.get(t.local_receipt_id);
+    if (rec && rec.dataUrl) {
+      const preview = document.getElementById('receiptPreview');
+      preview.src = rec.dataUrl;
+      preview.classList.remove('hidden');
+      document.getElementById('receiptName').textContent = 'ใช้รูปสลิปเดิม (หรือเลือกรูปใหม่เพื่อเปลี่ยน)';
+    }
+  }
+}
+
+function resetTxForm() {
+  document.getElementById('editTxId').value = '';
+  document.getElementById('txFormHeading').textContent = 'กรอกยอดและเลือกหมวด';
+  document.getElementById('btnSubmitTx').textContent = 'บันทึกรายการ';
+  document.getElementById('btnCancelEditTx').classList.add('hidden');
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txCounterparty').value = '';
+  document.getElementById('txNote').value = '';
+  clearReceipt();
+}
+
+async function handleAddTransaction(e) {
+  e.preventDefault();
+  const editId = document.getElementById('editTxId').value;
+  const existingTx = editId ? state.transactions.find(x => x.id === editId) : null;
+
+  const amount = parseFloat(document.getElementById('txAmount').value);
+  if (!amount || amount <= 0) {
+    showToast('กรุณาใส่จำนวนเงินมากกว่า 0 ค่ะ');
+    return;
+  }
+
+  // กันโอนจากสมุดและกระเป๋าเดิมไปอันเดิม
+  const accVal = document.getElementById('txAccount').value;
+  const toBookVal = document.getElementById('txToBook').value;
+  const toAccVal = document.getElementById('txToAccount').value;
+  if (currentType === 'transfer' && selectedBookId === toBookVal && accVal === toAccVal) {
+    showToast('ไม่สามารถโอนไปสมุดและกระเป๋าเดิมได้ค่ะ');
+    return;
+  }
+
+  // ทุกรายการต้องมีรูปสลิป (กรณีแก้ไขถ้ามีรูปเดิมอยู่แล้วผ่านได้)
+  const hasExistingReceipt = existingTx && (existingTx.local_receipt_id || existingTx.receipt_url);
+  if (!pendingReceiptBase64 && !hasExistingReceipt) {
+    showToast('ต้องแนบรูปสลิปหรือหลักฐานก่อนบันทึกค่ะ');
+    return;
+  }
+
+  // เงินสดต้องบอกด้วยว่าจ่ายให้ใคร และเพื่ออะไร
+  const isCash = isCashAccount(accVal);
+  if (isCash && (!document.getElementById('txCounterparty').value.trim() || !document.getElementById('txNote').value.trim())) {
+    showToast('เงินสดต้องกรอกลูกค้าหรือร้านค้า และหมายเหตุให้ครบค่ะ');
+    return;
+  }
+
+  const txId = existingTx ? existingTx.id : ('tx_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
+  const catId = currentType === 'transfer' ? '' : document.getElementById('txCategory').value;
+  const catObj = state.categories.find(c => c.id === catId);
+  const dateVal = document.getElementById('txDate').value;
+  const counterparty = document.getElementById('txCounterparty').value.trim();
+  let note = document.getElementById('txNote').value.trim();
+  if (isCash && !note.startsWith('[เงินสด:')) {
+    note = `[เงินสด: ${document.getElementById('cashEvidenceType').value}] ${note}`;
+  }
+
+  let localReceiptId = (existingTx && existingTx.local_receipt_id) || '';
+  if (pendingReceiptBase64) {
+    localReceiptId = 'rec_' + txId;
+    await ReceiptDB.put({
+      id: localReceiptId,
+      tx_id: txId,
+      book_id: selectedBookId,
+      title: counterparty || (catObj ? catObj.name : 'สลิปรายการ'),
+      note,
+      date: dateVal,
+      amount,
+      dataUrl: pendingReceiptBase64,
+      drive_url: (existingTx && existingTx.receipt_url) || '',
+      created_at: new Date().toISOString(),
+    });
+  }
+
+  const selectedBook = state.books.find(b => b.id === selectedBookId);
+  // ไม่เก็บ receipt_base64 ลง localStorage เพื่อไม่ให้เต็ม 5MB (ดึงจาก IndexedDB ตอนซิงก์แทน)
+  const tx = {
+    id: txId,
+    date: dateVal,
+    type: currentType,
+    amount,
+    book_id: selectedBookId,
+    category_id: catId,
+    account_id: accVal,
+    to_book_id: currentType === 'transfer' ? toBookVal : '',
+    to_account_id: currentType === 'transfer' ? toAccVal : '',
+    tax_type: currentType === 'transfer' ? '' : ((selectedBook && selectedBook.default_tax_type) || ''),
+    counterparty,
+    note,
+    receipt_url: (existingTx && existingTx.receipt_url) || '',
+    local_receipt_id: localReceiptId,
+    receipt_mime: pendingReceiptMime || 'image/jpeg',
+    created_at: (existingTx && existingTx.created_at) || new Date().toISOString(),
+    _synced: false,
+  };
+
+  if (existingTx) {
+    const idx = state.transactions.findIndex(x => x.id === txId);
+    state.transactions[idx] = tx;
+    queue.push({ action: 'update_transaction', transaction: tx });
+    showToast('แก้ไขรายการเรียบร้อยแล้วค่ะ');
+  } else {
+    state.transactions.unshift(tx);
+    queue.push({ action: 'add_transaction', transaction: tx });
+    showToast('บันทึกรายการเรียบร้อยแล้วค่ะ');
+  }
+
+  saveState();
+  resetTxForm();
+  renderHome();
+  renderHistory();
+  await renderReceipts();
+
+  if (config.apiUrl && config.apiToken) {
+    await flushQueue(true);
+  }
+}
+
+function clearReceipt() {
+  pendingReceiptBase64 = '';
+  pendingReceiptMime = '';
+  document.getElementById('txReceipt').value = '';
+  document.getElementById('receiptName').textContent = 'ยังไม่ได้เลือกรูป';
+  document.getElementById('receiptPreview').classList.add('hidden');
+  document.getElementById('btnClearReceipt').classList.add('hidden');
+}
+
+async function deleteTx(id) {
+  if (!confirm('ยืนยันลบรายการนี้ใช่ไหมคะมาสเตอร์?')) return;
+  const target = state.transactions.find(t => t.id === id);
+  if (target && target.local_receipt_id) {
+    await ReceiptDB.remove(target.local_receipt_id);
+  }
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  queue.push({ action: 'delete_transaction', id });
+  saveState();
+  renderHome();
+  renderHistory();
+  await renderReceipts();
+  showToast('ลบรายการแล้วค่ะ');
+  if (config.apiUrl && config.apiToken) {
+    await flushQueue(true);
+  }
+}
+
+// ==================== Home, History & Receipt Vault ====================
+function renderHome() {
+  const month = document.getElementById('dashMonth').value;
+  const bookFilter = document.getElementById('dashBookFilter').value;
+
+  const monthTxs = state.transactions.filter(t => {
+    const matchMonth = !month || String(t.date || '').startsWith(month);
+    const matchBook = bookFilter === 'all' || t.book_id === bookFilter;
+    return matchMonth && matchBook;
+  });
+
+  let inc = 0, exp = 0;
+  monthTxs.forEach(t => {
+    if (t.type === 'income') inc += Number(t.amount) || 0;
+    if (t.type === 'expense') exp += Number(t.amount) || 0;
+  });
+
+  document.getElementById('kpiIncome').textContent = formatBaht(inc);
+  document.getElementById('kpiExpense').textContent = formatBaht(exp);
+  document.getElementById('kpiNet').textContent = formatBaht(inc - exp);
+
+  const bookList = document.getElementById('bookSummaryList');
+  bookList.innerHTML = '';
+  state.books.forEach(b => {
+    const mTxs = state.transactions.filter(t => String(t.date || '').startsWith(month));
+    const bInc = mTxs.filter(t => t.type === 'income' && t.book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const bExp = mTxs.filter(t => t.type === 'expense' && t.book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const tIn = mTxs.filter(t => t.type === 'transfer' && t.to_book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const tOut = mTxs.filter(t => t.type === 'transfer' && t.book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const net = (bInc + tIn) - (bExp + tOut);
+    const row = document.createElement('div');
+    row.className = 'summary-row';
+    row.style.setProperty('--row-color', b.color || '#f5c400');
+    row.innerHTML = `
+      <div>
+        <div class="summary-title"><span class="book-dot" style="background:${b.color || '#f5c400'}"></span>${escapeHtml(b.name)}</div>
+        <div class="summary-sub">รับ ${formatBaht(bInc)}  จ่าย ${formatBaht(bExp)}${(tIn || tOut) ? `  โอนเข้า ${formatBaht(tIn)} ออก ${formatBaht(tOut)}` : ''}</div>
+      </div>
+      <div class="summary-nums" style="color:${net >= 0 ? 'var(--income)' : 'var(--expense)'}">
+        ${net >= 0 ? '+' : ''}${formatBaht(net)}
+      </div>
+    `;
+    bookList.appendChild(row);
+  });
+
+  // ยอดคงเหลือสะสมแยกตามกระเป๋า MAKE / บัญชี (เทียบกับแอป MAKE ได้ตรงๆ)
+  const accList = document.getElementById('accountBalanceList');
+  accList.innerHTML = '';
+  state.accounts.forEach(a => {
+    let bal = Number(a.initial_balance) || 0;
+    state.transactions.forEach(t => {
+      const amt = Number(t.amount) || 0;
+      if (t.type === 'income' && t.account_id === a.id) bal += amt;
+      if (t.type === 'expense' && t.account_id === a.id) bal -= amt;
+      if (t.type === 'transfer') {
+        if (t.account_id === a.id) bal -= amt;
+        if (t.to_account_id === a.id) bal += amt;
+      }
+    });
+    const row = document.createElement('div');
+    row.className = 'summary-row';
+    row.style.setProperty('--row-color', a.type === 'make_pocket' ? '#22c55e' : '#f5c400');
+    row.innerHTML = `
+      <div>
+        <div class="summary-title">${escapeHtml(a.name)}</div>
+        <div class="summary-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
+      </div>
+      <div class="summary-nums" style="color:${bal >= 0 ? 'var(--text)' : 'var(--expense)'}">
+        ${formatBaht(bal)}
+      </div>
+    `;
+    accList.appendChild(row);
+  });
+
+  renderTxListInto(document.getElementById('homeRecentList'), state.transactions.slice(0, 5));
+  renderTaxCalculator();
+}
+
+// ==================== หน้าคำนวณภาษี (อัตโนมัติ + ขั้นบันไดไทย) ====================
+function renderTaxCalculator() {
+  const year = document.getElementById('taxYearSelect').value || String(new Date().getFullYear());
+  const yearTxs = state.transactions.filter(t => String(t.date || '').startsWith(year));
+
+  const groups = [
+    { code: '40(1)', label: 'เงินเดือนประจำและโบนัส', color: '#38bdf8' },
+    { code: '40(2)', label: 'งานรับจ้างและรับเล่นเกม', color: '#a855f7' },
+    { code: '40(8)', label: 'ค้าขายและฟาร์มไอดีขาย', color: '#22c55e' },
+    { code: 'INVEST', label: 'ลงทุนหุ้นและปันผล', color: '#f97316' },
+  ];
+
+  const sums = { '40(1)': { inc: 0, exp: 0 }, '40(2)': { inc: 0, exp: 0 }, '40(8)': { inc: 0, exp: 0 }, INVEST: { inc: 0, exp: 0 } };
+  const taxWrap = document.getElementById('taxBreakdown');
+  taxWrap.innerHTML = '';
+
+  groups.forEach(g => {
+    const gInc = yearTxs.filter(t => t.type === 'income' && t.tax_type === g.code).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const gExp = yearTxs.filter(t => t.type === 'expense' && t.tax_type === g.code).reduce((s, t) => s + Number(t.amount || 0), 0);
+    sums[g.code] = { inc: gInc, exp: gExp };
+
+    const row = document.createElement('div');
+    row.className = 'summary-row';
+    row.style.setProperty('--row-color', g.color);
+    row.innerHTML = `
+      <div>
+        <div class="summary-title">${g.label}</div>
+        <div class="summary-sub">รายจ่ายที่จดไว้ ${formatBaht(gExp)}</div>
+      </div>
+      <div class="summary-nums">${formatBaht(gInc)}</div>
+    `;
+    taxWrap.appendChild(row);
+  });
+
+  // คำนวณภาษีเบื้องต้นตามขั้นบันไดบุคคลธรรมดาไทย
+  const totalIncome = sums['40(1)'].inc + sums['40(2)'].inc + sums['40(8)'].inc;
+  const exp4012 = Math.min((sums['40(1)'].inc + sums['40(2)'].inc) * 0.5, 100000);
+  const exp408 = Math.max(sums['40(8)'].inc * 0.6, sums['40(8)'].exp); // เทียบเหมา 60% กับตามจริง
+
+  const sso = Math.min(Number(document.getElementById('deductSso').value) || 0, 9000);
+  const insure = Number(document.getElementById('deductInsure').value) || 0;
+  const fund = Number(document.getElementById('deductFund').value) || 0;
+  const other = Number(document.getElementById('deductOther').value) || 0;
+  const totalDeduction = 60000 + sso + insure + fund + other;
+
+  const netIncome = Math.max(0, totalIncome - exp4012 - exp408 - totalDeduction);
+  const { tax, bracket } = calcThaiTax(netIncome);
+
+  document.getElementById('taxTotalIncome').textContent = formatBaht(totalIncome);
+  document.getElementById('taxNetIncome').textContent = formatBaht(netIncome);
+  document.getElementById('taxEstimated').textContent = formatBaht(tax);
+  document.getElementById('taxBracketLabel').textContent = bracket;
+  document.getElementById('taxPerMonth').textContent = formatBaht(Math.ceil(tax / 12));
+
+  // VAT threshold (40(2) + 40(8))
+  const vatRevenue = sums['40(2)'].inc + sums['40(8)'].inc;
+  const vatPct = Math.min(100, (vatRevenue / 1800000) * 100);
+  document.getElementById('vatPercent').textContent = vatPct.toFixed(1) + '%';
+  document.getElementById('vatBar').style.width = vatPct + '%';
+  document.getElementById('vatAmountText').textContent = `${formatBaht(vatRevenue)} จาก ฿1,800,000`;
+}
+
+function calcThaiTax(net) {
+  const brackets = [
+    { limit: 150000, rate: 0, label: 'ได้รับการยกเว้น (0%)' },
+    { limit: 300000, rate: 0.05, label: 'ขั้น 5%' },
+    { limit: 500000, rate: 0.10, label: 'ขั้น 10%' },
+    { limit: 750000, rate: 0.15, label: 'ขั้น 15%' },
+    { limit: 1000000, rate: 0.20, label: 'ขั้น 20%' },
+    { limit: 2000000, rate: 0.25, label: 'ขั้น 25%' },
+    { limit: 5000000, rate: 0.30, label: 'ขั้น 30%' },
+    { limit: Infinity, rate: 0.35, label: 'ขั้น 35%' },
+  ];
+  let tax = 0, prev = 0, topLabel = brackets[0].label;
+  for (const b of brackets) {
+    if (net <= prev) break;
+    const taxable = Math.min(net, b.limit) - prev;
+    tax += taxable * b.rate;
+    topLabel = b.label;
+    prev = b.limit;
+  }
+  return { tax: Math.round(tax), bracket: topLabel };
+}
+
+function renderHistory() {
+  const q = (document.getElementById('histSearch').value || '').toLowerCase();
+  const bf = document.getElementById('histBookFilter').value;
+  const tf = document.getElementById('histTypeFilter').value;
+
+  const items = state.transactions.filter(t => {
+    if (bf !== 'all' && t.book_id !== bf) return false;
+    if (tf !== 'all' && t.type !== tf) return false;
+    if (q) {
+      const hay = `${t.note || ''} ${t.counterparty || ''} ${t.date || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  renderTxListInto(document.getElementById('txList'), items.slice(0, 150));
+}
+
+function renderTxListInto(container, items) {
+  if (!items.length) {
+    container.innerHTML = `<div class="empty-state">ยังไม่มีรายการค่ะมาสเตอร์ กดปุ่ม "จดเร็ว" เพื่อเริ่มบันทึกได้เลยค่ะ</div>`;
+    return;
+  }
+
+  container.innerHTML = '';
+  items.forEach(t => {
+    const book = state.books.find(b => b.id === t.book_id);
+    const cat = state.categories.find(c => c.id === t.category_id);
+    const acc = state.accounts.find(a => a.id === t.account_id);
+    const itemColor = t.type === 'transfer' ? '#38bdf8' : getCatColor(cat);
+    const title = t.type === 'transfer'
+      ? `โอนไป ${(state.books.find(b => b.id === t.to_book_id) || {}).name || t.to_book_id}`
+      : (cat ? cat.name : 'ไม่ระบุหมวด');
+    const sign = t.type === 'income' ? '+' : (t.type === 'expense' ? '-' : '⇄');
+
+    const el = document.createElement('div');
+    el.className = 'tx-item';
+    el.style.setProperty('--item-color', itemColor);
+    el.innerHTML = `
+      <div class="tx-left">
+        <div class="tx-badge-dot"></div>
+        <div style="min-width:0;">
+          <div class="tx-title">${escapeHtml(title)}${t.counterparty ? ' · ' + escapeHtml(t.counterparty) : ''}</div>
+          <div class="tx-meta">
+            <span>${t.date}</span>
+            ${book ? `<span class="cat-tag" style="--tag-color:${book.color || '#ffd400'}">${escapeHtml(book.name)}</span>` : ''}
+            ${acc ? `<span>${escapeHtml(acc.name)}</span>` : ''}
+            ${t._synced === false ? `<span>รอซิงก์</span>` : ''}
+          </div>
+          ${t.note ? `<div class="tx-meta">${escapeHtml(t.note)}</div>` : ''}
+        </div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-amt ${t.type}">${sign}${formatBaht(t.amount)}</div>
+        <div class="tx-actions">
+          ${t.local_receipt_id ? `<button type="button" class="btn-link" data-rec="${t.local_receipt_id}">ดูสลิป</button>` : (t.receipt_url ? `<a class="btn-link" href="${t.receipt_url}" target="_blank" rel="noopener">Drive</a>` : '')}
+          <button type="button" class="btn-link" data-edit-tx="${t.id}">แก้ไข</button>
+          <button type="button" class="btn-danger-text" data-del="${t.id}">ลบ</button>
+        </div>
+      </div>
+    `;
+    const recBtn = el.querySelector('[data-rec]');
+    if (recBtn) recBtn.addEventListener('click', () => openReceiptById(recBtn.dataset.rec));
+    el.querySelector('[data-edit-tx]').addEventListener('click', () => startEditTx(t.id));
+    el.querySelector('[data-del]').addEventListener('click', () => deleteTx(t.id));
+    container.appendChild(el);
+  });
+}
+
+async function renderReceipts() {
+  const all = await ReceiptDB.getAll();
+  const q = (document.getElementById('recSearch').value || '').toLowerCase();
+  const bf = document.getElementById('recBookFilter').value;
+
+  const filtered = all.filter(r => {
+    if (bf !== 'all' && r.book_id !== bf) return false;
+    if (q) {
+      const hay = `${r.title || ''} ${r.note || ''} ${r.date || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('receiptTotalCount').textContent = filtered.length;
+  const grid = document.getElementById('receiptGrid');
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">ยังไม่มีรูปสลิปในคลังค่ะ แนบรูปตอนจดรายการ หรือกดปุ่ม "เพิ่มรูปเก็บไว้" ด้านบนได้เลยค่ะ</div>`;
+    return;
+  }
+
+  grid.innerHTML = '';
+  filtered.forEach(r => {
+    const book = state.books.find(b => b.id === r.book_id);
+    const card = document.createElement('div');
+    card.className = 'receipt-card';
+    card.style.borderTop = `4px solid ${(book && book.color) || '#ffd400'}`;
+    card.innerHTML = `
+      <img class="receipt-thumb" src="${r.dataUrl}" alt="${escapeHtml(r.title)}" loading="lazy" />
+      <div class="receipt-card-info">
+        <div class="receipt-card-title">${escapeHtml(r.title || 'สลิปหลักฐาน')}</div>
+        <div class="receipt-card-sub">${r.date || ''} ${r.amount ? '· ' + formatBaht(r.amount) : ''}</div>
+      </div>
+    `;
+    card.addEventListener('click', () => openLightbox(r));
+    grid.appendChild(card);
+  });
+}
+
+async function openReceiptById(id) {
+  const rec = await ReceiptDB.get(id);
+  if (!rec) { showToast('ไม่พบรูปในเครื่องนี้ค่ะ'); return; }
+  openLightbox(rec);
+}
+
+function openLightbox(rec) {
+  currentLightboxId = rec.id;
+  const book = state.books.find(b => b.id === rec.book_id);
+  document.getElementById('lbTitle').textContent = rec.title || 'หลักฐานสลิป';
+  document.getElementById('lbImage').src = rec.dataUrl;
+  document.getElementById('lbMeta').textContent =
+    `${rec.date || '-'} · ${book ? book.name : 'ทั่วไป'}${rec.amount ? ' · ' + formatBaht(rec.amount) : ''}${rec.note ? ' · ' + rec.note : ''}`;
+  const dl = document.getElementById('lbDownload');
+  dl.href = rec.dataUrl;
+  dl.download = `slip_${rec.date || 'img'}_${rec.id}.jpg`;
+
+  const driveBtn = document.getElementById('lbDriveLink');
+  if (rec.drive_url) {
+    driveBtn.href = rec.drive_url;
+    driveBtn.classList.remove('hidden');
+  } else {
+    driveBtn.classList.add('hidden');
+  }
+  document.getElementById('lightbox').classList.remove('hidden');
+}
+
+function closeLightbox() {
+  currentLightboxId = null;
+  document.getElementById('lightbox').classList.add('hidden');
+}
+
+async function handleDeleteLightboxReceipt() {
+  if (!currentLightboxId) return;
+  if (!confirm('ยืนยันลบรูปหลักฐานนี้ออกจากคลังใช่ไหมคะ?')) return;
+  await ReceiptDB.remove(currentLightboxId);
+  state.transactions.forEach(t => {
+    if (t.local_receipt_id === currentLightboxId) t.local_receipt_id = '';
+  });
+  saveState();
+  closeLightbox();
+  await renderReceipts();
+  renderHome();
+  renderHistory();
+  showToast('ลบรูปออกจากคลังแล้วค่ะ');
+}
+
+// ==================== Google Sheets Sync ====================
+async function handleSaveConfig() {
+  config.apiUrl = document.getElementById('cfgApiUrl').value.trim();
+  config.apiToken = document.getElementById('cfgApiToken').value.trim();
+  localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+
+  if (!config.apiUrl || !config.apiToken) {
+    updateSyncBadge();
+    showToast('บันทึกค่าว่างแล้ว (โหมดเครื่อง)');
+    return;
+  }
+
+  try {
+    showToast('กำลังทดสอบเชื่อมต่อ...');
+    const url = `${config.apiUrl}?action=ping&token=${encodeURIComponent(config.apiToken)}`;
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json.ok) {
+      updateSyncBadge(true);
+      showToast('เชื่อมต่อ Google Sheets สำเร็จค่ะ');
+      await syncAll();
+    } else {
+      updateSyncBadge(false);
+      showToast('เชื่อมต่อไม่ได้: ' + (json.error || 'Token ผิด'));
+    }
+  } catch {
+    updateSyncBadge(false);
+    showToast('เชื่อมต่อไม่สำเร็จ เช็ก URL อีกทีนะคะ');
+  }
+}
+
+async function syncAll() {
+  if (!config.apiUrl || !config.apiToken) {
+    showToast('ยังไม่ได้ตั้งค่า Google Sheets ค่ะ');
+    return;
+  }
+  await flushQueue(true);
+  await pullFromSheet(false);
+}
+
+async function flushQueue(silent) {
+  if (!config.apiUrl || !config.apiToken || queue.length === 0) return;
+  const remaining = [];
+  for (const item of queue) {
+    try {
+      const payload = structuredClone(item);
+      // ดึงรูปสลิปจาก IndexedDB ตอนส่งซิงก์ (แทนการเก็บใน localStorage)
+      if ((payload.action === 'add_transaction' || payload.action === 'update_transaction') && payload.transaction && payload.transaction.local_receipt_id && !payload.transaction.receipt_url) {
+        const rec = await ReceiptDB.get(payload.transaction.local_receipt_id);
+        if (rec && rec.dataUrl) {
+          payload.transaction.receipt_base64 = rec.dataUrl;
+        }
+      }
+      const res = await fetch(config.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, token: config.apiToken }),
+      });
+      const json = await res.json();
+      if (json.ok) {
+        if (item.action === 'add_transaction' || item.action === 'update_transaction') {
+          const found = state.transactions.find(t => t.id === item.transaction.id);
+          if (found) {
+            found._synced = true;
+            if (json.receipt_url) {
+              found.receipt_url = json.receipt_url;
+              if (found.local_receipt_id) {
+                const rec = await ReceiptDB.get(found.local_receipt_id);
+                if (rec) {
+                  rec.drive_url = json.receipt_url;
+                  await ReceiptDB.put(rec);
+                }
+              }
+            }
+          }
+        }
+      } else {
+        remaining.push(item);
+      }
+    } catch {
+      remaining.push(item);
+    }
+  }
+  queue = remaining;
+  saveState();
+  renderHistory();
+  if (!silent) showToast(queue.length === 0 ? 'ซิงก์ครบทุกรายการแล้วค่ะ' : `ยังมีค้าง ${queue.length} รายการค่ะ`);
+}
+
+async function pullFromSheet(silent) {
+  if (!config.apiUrl || !config.apiToken) return;
+  try {
+    const url = `${config.apiUrl}?action=bootstrap&token=${encodeURIComponent(config.apiToken)}`;
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json.ok) {
+      if (json.books && json.books.length) state.books = json.books;
+      if (json.categories && json.categories.length) {
+        state.categories = json.categories.map(c => ({ ...c, color: c.color || CATEGORY_COLORS[c.id] || '#ffd400' }));
+      }
+      if (json.accounts && json.accounts.length) state.accounts = json.accounts;
+      if (Array.isArray(json.transactions)) {
+        const localMap = new Map(state.transactions.map(t => [t.id, t]));
+        const remote = json.transactions.map(t => ({
+          ...t,
+          local_receipt_id: (localMap.get(t.id) || {}).local_receipt_id || '',
+          _synced: true,
+        })).reverse();
+        const unsynced = state.transactions.filter(t => t._synced === false);
+        state.transactions = [...unsynced, ...remote];
+      }
+      saveState();
+      renderAll();
+      updateSyncBadge(true);
+      if (!silent) showToast('ดึงข้อมูลล่าสุดจาก Sheet แล้วค่ะ');
+    }
+  } catch {
+    updateSyncBadge(false);
+    if (!silent) showToast('ดึงข้อมูลจาก Sheet ไม่สำเร็จค่ะ');
+  }
+}
+
+function updateSyncBadge(connected) {
+  const badges = [document.getElementById('syncBadge'), document.getElementById('syncBadgeDesktop')];
+  badges.forEach(el => {
+    if (!el) return;
+    if (connected === true) {
+      el.textContent = 'เชื่อมต่อชีทแล้ว';
+      el.className = el.className.replace(/\b(online|offline)\b/g, '').trim() + ' online';
+    } else if (config.apiUrl && config.apiToken) {
+      el.textContent = 'รอซิงก์ข้อมูล';
+      el.className = el.className.replace(/\b(online|offline)\b/g, '').trim() + ' offline';
+    } else {
+      el.textContent = 'โหมดเครื่อง';
+      el.className = el.className.replace(/\b(online|offline)\b/g, '').trim() + ' offline';
+    }
+  });
+}
+
+// ==================== Utils ====================
+function exportCsv() {
+  const headers = ['id','date','type','amount','book_id','category_id','account_id','tax_type','counterparty','note','receipt_url'];
+  const rows = [headers.join(',')];
+  state.transactions.forEach(t => {
+    rows.push(headers.map(h => `"${String(t[h] ?? '').replace(/"/g, '""')}"`).join(','));
+  });
+  const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `moonwong_ledger_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+function compressImage(file, maxWidth, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function formatBaht(n) {
+  return '฿' + Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}

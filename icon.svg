@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0e0f12"/>
+  <rect x="28" y="28" width="456" height="456" fill="none" stroke="#282c36" stroke-width="6"/>
+  <path d="M28 96 V28 H96 M416 28 H484 V96 M484 416 V484 H416 M96 484 H28 V416" fill="none" stroke="#f5d90a" stroke-width="14"/>
+  <polygon points="84,120 428,120 428,352 384,396 84,396" fill="#f5d90a"/>
+  <text x="256" y="305" text-anchor="middle" font-size="168" font-family="sans-serif" font-weight="800" fill="#0e0f12">MW</text>
+</svg>

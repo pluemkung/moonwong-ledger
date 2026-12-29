@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MOONWONG LEDGER</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- ==================== แถบข้างบนคอม ==================== -->
+    <aside class="sidebar">
+      <div class="ef-accent-bar"></div>
+      <div class="sidebar-brand">
+        <div class="brand-mark">MW</div>
+        <div>
+          <div class="brand-title">MOONWONG</div>
+          <div class="brand-sub">สมุดบัญชีส่วนตัว</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="เมนูหลัก">
+        <button class="nav-item active" data-tab="home">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+          <span>หน้าหลัก</span>
+        </button>
+        <button class="nav-item" data-tab="add">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><rect x="3" y="3" width="18" height="18"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>จดรายการ</span>
+        </button>
+        <button class="nav-item" data-tab="history">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>
+          <span>รายการทั้งหมด</span>
+        </button>
+        <button class="nav-item" data-tab="receipts">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><rect x="3" y="4" width="18" height="16"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+          <span>คลังสลิป</span>
+        </button>
+        <button class="nav-item" data-tab="tax">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><rect x="4" y="2" width="16" height="20"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>
+          <span>คำนวณภาษี</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.83 2.83-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-4v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06-2.83-2.83.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06L7.04 4.3l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3h4v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.83 2.83-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21v4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
+          <span>ตั้งค่า</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span id="syncBadgeDesktop" class="sync-badge offline">โหมดเครื่อง</span>
+      </div>
+    </aside>
+
+    <!-- ==================== พื้นที่หลัก ==================== -->
+    <div class="app-shell">
+      <div class="ef-accent-bar mobile-only"></div>
+
+      <!-- แถบด้านบน (คลีน ไม่มีปุ่มรก) -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark mobile-only">MW</div>
+          <div>
+            <h1 id="pageTitle" class="brand-title">หน้าหลัก</h1>
+            <span id="syncBadge" class="sync-badge offline mobile-only">โหมดเครื่อง</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnTheme" class="icon-btn" title="สลับโหมดมืดและสว่าง" aria-label="สลับโหมดสี">
+            <svg id="iconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button id="btnTopSettings" class="icon-btn mobile-only" title="ตั้งค่า" aria-label="ตั้งค่า">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.83 2.83-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-4v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06-2.83-2.83.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06L7.04 4.3l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3h4v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.83 2.83-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21v4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
+          </button>
+          <button id="btnQuickJumpAdd" class="btn-ef-primary-sm" title="จดรายการใหม่">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg>
+            <span>จดรายการ</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+
+        <!-- ==================== หน้า 1: หน้าหลัก ==================== -->
+        <section id="tab-home" class="tab-panel active">
+          <div class="filter-bar">
+            <input id="dashMonth" type="month" />
+            <select id="dashBookFilter">
+              <option value="all">ทุกสมุด</option>
+            </select>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card income">
+              <span class="kpi-label">รายรับเดือนนี้</span>
+              <strong id="kpiIncome" class="kpi-val">฿0</strong>
+            </div>
+            <div class="kpi-card expense">
+              <span class="kpi-label">รายจ่ายเดือนนี้</span>
+              <strong id="kpiExpense" class="kpi-val">฿0</strong>
+            </div>
+            <div class="kpi-card net">
+              <span class="kpi-label">คงเหลือสุทธิ</span>
+              <strong id="kpiNet" class="kpi-val">฿0</strong>
+            </div>
+          </div>
+
+          <div class="desk-grid-2">
+            <div class="card ef-panel">
+              <div class="card-header">
+                <div class="section-tag">สรุปแยกตามสมุด (เดือนนี้)</div>
+                <button type="button" id="btnManageBooksShortcut" class="btn-link">แก้ไขสมุด</button>
+              </div>
+              <div id="bookSummaryList" class="summary-list"></div>
+            </div>
+
+            <div class="card ef-panel">
+              <div class="card-header">
+                <div class="section-tag">ยอดคงเหลือแยกตามกระเป๋า MAKE</div>
+                <button type="button" id="btnManageAccShortcut" class="btn-link">จัดการกระเป๋า</button>
+              </div>
+              <div id="accountBalanceList" class="summary-list"></div>
+            </div>
+          </div>
+
+          <div class="card ef-panel">
+            <div class="card-header">
+              <div class="section-tag">รายการล่าสุด</div>
+              <button type="button" id="btnSeeAllTx" class="btn-link">ดูทั้งหมด</button>
+            </div>
+            <div id="homeRecentList" class="tx-list"></div>
+          </div>
+        </section>
+
+        <!-- ==================== หน้า 2: จดรายการ ==================== -->
+        <section id="tab-add" class="tab-panel">
+          <form id="txForm" class="add-layout-grid">
+            <input type="hidden" id="editTxId" value="" />
+            <!-- ซ้าย -->
+            <div class="card ef-panel">
+              <div class="section-tag" id="txFormHeading">กรอกยอดและเลือกหมวด</div>
+
+              <div class="segmented" id="txTypeGroup">
+                <button type="button" class="seg-btn active" data-type="expense">รายจ่าย</button>
+                <button type="button" class="seg-btn" data-type="income">รายรับ</button>
+                <button type="button" class="seg-btn" data-type="transfer">โอนข้ามกระเป๋า</button>
+              </div>
+
+              <div class="amount-box">
+                <div class="currency-pill">บาท</div>
+                <input id="txAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required />
+              </div>
+
+              <div class="field">
+                <label id="lblBook">สมุดบัญชี</label>
+                <div id="bookPills" class="pill-grid"></div>
+              </div>
+
+              <div id="transferFields" class="field hidden">
+                <div class="row-2">
+                  <div class="field">
+                    <label>โอนไปยังสมุด</label>
+                    <select id="txToBook"></select>
+                  </div>
+                  <div class="field">
+                    <label>เข้ากระเป๋าเงิน</label>
+                    <select id="txToAccount"></select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="categoryField" class="field">
+                <label>หมวดหมู่</label>
+                <div id="catPills" class="cat-chip-grid"></div>
+                <input type="hidden" id="txCategory" />
+              </div>
+            </div>
+
+            <!-- ขวา -->
+            <div class="card ef-panel">
+              <div class="section-tag">วันที่และหลักฐาน</div>
+
+              <div class="row-2">
+                <div class="field">
+                  <label>วันที่</label>
+                  <input id="txDate" type="date" required />
+                </div>
+                <div class="field">
+                  <label>กระเป๋าเงิน</label>
+                  <select id="txAccount"></select>
+                </div>
+              </div>
+
+              <div class="row-2">
+                <div class="field">
+                  <label>ลูกค้า หรือ ร้านค้า</label>
+                  <input id="txCounterparty" type="text" placeholder="เช่น 7-11 หรือ ชื่อลูกค้า" />
+                </div>
+                <div class="field">
+                  <label>หมายเหตุ</label>
+                  <input id="txNote" type="text" placeholder="รายละเอียดเพิ่มเติม" />
+                </div>
+              </div>
+
+              <div id="cashEvidenceBox" class="cash-evidence hidden">
+                <div class="editor-title">จ่ายหรือรับเป็นเงินสด ต้องมีหลักฐานการใช้เงิน</div>
+                <div class="field">
+                  <label>หลักฐานที่จะแนบ</label>
+                  <select id="cashEvidenceType">
+                    <option value="บิลหรือใบเสร็จจากร้านค้า">บิลหรือใบเสร็จจากร้านค้า</option>
+                    <option value="รูปสินค้าหรือหน้างานจริง (ไม่มีบิล)">รูปสินค้าหรือหน้างานจริง (ไม่มีบิล)</option>
+                    <option value="ใบสำคัญจ่ายที่ผู้รับเซ็นชื่อ">ใบสำคัญจ่ายที่ผู้รับเซ็นชื่อ</option>
+                  </select>
+                </div>
+                <p class="muted-text">เงินสดต้องกรอกช่องลูกค้าหรือร้านค้า และหมายเหตุให้ครบด้วยค่ะ ว่าจ่ายให้ใครและซื้ออะไร</p>
+              </div>
+
+              <div class="field">
+                <label>แนบรูปสลิป หรือ ใบเสร็จ (จำเป็นทุกรายการ)</label>
+                <div class="receipt-upload">
+                  <label for="txReceipt" class="btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M14.5 4h-5L7 7H4v13h16V7h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+                    <span>เลือกรูปสลิป</span>
+                  </label>
+                  <input id="txReceipt" type="file" accept="image/*" class="hidden" />
+                  <span id="receiptName" class="muted-text">ยังไม่ได้เลือกรูป</span>
+                  <button type="button" id="btnClearReceipt" class="btn-danger-text hidden">ลบรูป</button>
+                </div>
+                <img id="receiptPreview" class="receipt-preview hidden" alt="ตัวอย่างสลิป" />
+              </div>
+
+              <div class="btn-row" style="margin-top:10px;">
+                <button type="submit" id="btnSubmitTx" class="btn-primary">บันทึกรายการ</button>
+                <button type="button" id="btnCancelEditTx" class="btn-outline hidden">ยกเลิกแก้ไข</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== หน้า 3: รายการทั้งหมด ==================== -->
+        <section id="tab-history" class="tab-panel">
+          <div class="filter-bar">
+            <input id="histSearch" type="search" placeholder="ค้นหาหมายเหตุ ลูกค้า หรือ วันที่..." />
+            <select id="histBookFilter">
+              <option value="all">ทุกสมุด</option>
+            </select>
+            <select id="histTypeFilter">
+              <option value="all">ทุกประเภท</option>
+              <option value="income">รายรับ</option>
+              <option value="expense">รายจ่าย</option>
+              <option value="transfer">โอนข้ามกระเป๋า</option>
+            </select>
+          </div>
+          <div id="txList" class="tx-list"></div>
+        </section>
+
+        <!-- ==================== หน้า 4: คลังสลิป ==================== -->
+        <section id="tab-receipts" class="tab-panel">
+          <div class="filter-bar">
+            <input id="recSearch" type="search" placeholder="ค้นหาสลิป..." />
+            <select id="recBookFilter">
+              <option value="all">ทุกสมุด</option>
+            </select>
+          </div>
+
+          <div class="card ef-panel">
+            <div class="card-header">
+              <div class="section-tag">คลังรูปสลิปและหลักฐาน (<span id="receiptTotalCount">0</span>)</div>
+              <label for="standaloneReceiptInput" class="btn-ef-primary-sm" style="cursor:pointer;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg>
+                <span>เพิ่มรูป</span>
+              </label>
+              <input id="standaloneReceiptInput" type="file" accept="image/*" class="hidden" />
+            </div>
+            <div id="receiptGrid" class="receipt-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== หน้า 5: คำนวณภาษี ==================== -->
+        <section id="tab-tax" class="tab-panel">
+          <div class="filter-bar">
+            <select id="taxYearSelect"></select>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card income">
+              <span class="kpi-label">รายได้รวมทั้งปี</span>
+              <strong id="taxTotalIncome" class="kpi-val">฿0</strong>
+            </div>
+            <div class="kpi-card net">
+              <span class="kpi-label">เงินได้สุทธิหลังหักลดหย่อน</span>
+              <strong id="taxNetIncome" class="kpi-val">฿0</strong>
+            </div>
+            <div class="kpi-card expense">
+              <span class="kpi-label">ภาษีที่คาดว่าต้องจ่าย</span>
+              <strong id="taxEstimated" class="kpi-val">฿0</strong>
+            </div>
+          </div>
+
+          <div class="desk-grid-2">
+            <!-- ซ้าย: รายได้ดึงอัตโนมัติจากที่จดไว้ -->
+            <div class="card ef-panel">
+              <div class="section-tag">รายได้สะสมแยกตามประเภท</div>
+              <div id="taxBreakdown" class="summary-list"></div>
+
+              <div class="vat-box">
+                <div class="vat-header">
+                  <span>เช็กเกณฑ์รายได้ธุรกิจเกิน 1.8 ล้านบาทต่อปี</span>
+                  <strong id="vatPercent" class="accent-num">0%</strong>
+                </div>
+                <div class="progress-track">
+                  <div id="vatBar" class="progress-fill" style="width:0%"></div>
+                </div>
+                <div class="muted-text mono" id="vatAmountText">฿0 จาก ฿1,800,000</div>
+              </div>
+            </div>
+
+            <!-- ขวา: กรอกค่าลดหย่อนเพื่อคำนวณภาษี -->
+            <div class="card ef-panel">
+              <div class="section-tag">กรอกค่าลดหย่อนเพื่อคำนวณภาษี</div>
+              <p class="muted-text" style="margin-bottom:12px;">
+                ระบบหักค่าลดหย่อนส่วนตัว 60,000 บาท และค่าใช้จ่ายตามเกณฑ์ให้อัตโนมัติแล้ว ใส่เพิ่มเฉพาะส่วนที่มีค่ะ
+              </p>
+
+              <div class="row-2">
+                <div class="field">
+                  <label>ประกันสังคมทั้งปี (ถ้าไม่มี ใส่ 0)</label>
+                  <input id="deductSso" type="number" min="0" max="9000" value="0" />
+                </div>
+                <div class="field">
+                  <label>ประกันชีวิตและสุขภาพ</label>
+                  <input id="deductInsure" type="number" min="0" value="0" />
+                </div>
+              </div>
+              <div class="row-2">
+                <div class="field">
+                  <label>กองทุนลดหย่อนภาษี</label>
+                  <input id="deductFund" type="number" min="0" value="0" />
+                </div>
+                <div class="field">
+                  <label>ลดหย่อนอื่นๆ (ดอกเบี้ยบ้าน ฯลฯ)</label>
+                  <input id="deductOther" type="number" min="0" value="0" />
+                </div>
+              </div>
+
+              <div class="tax-result-box">
+                <div class="tax-result-row">
+                  <span>ฐานภาษีปัจจุบัน</span>
+                  <strong id="taxBracketLabel">ได้รับการยกเว้น (0%)</strong>
+                </div>
+                <div class="tax-result-row">
+                  <span>ควรกันเงินภาษีไว้เดือนละประมาณ</span>
+                  <strong id="taxPerMonth" class="accent-num">฿0</strong>
+                </div>
+              </div>
+              <p class="muted-text" style="margin-top:10px;">
+                หมายเหตุ: เป็นการคำนวณเบื้องต้นเพื่อวางแผนกันเงิน ก่อนยื่นจริงควรตรวจสอบกับกรมสรรพากรอีกครั้งค่ะ
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== หน้า 6: ตั้งค่า ==================== -->
+        <section id="tab-settings" class="tab-panel">
+          <div class="card ef-panel">
+            <div class="section-tag">จัดการและแก้ไขสมุดบัญชี</div>
+            <div id="manageBooksList" class="manage-list"></div>
+
+            <form id="bookEditorForm" class="editor-box">
+              <input type="hidden" id="editBookId" value="" />
+              <div class="editor-title" id="bookEditorTitle">เพิ่มสมุดบัญชีใหม่</div>
+              <div class="row-2">
+                <div class="field">
+                  <label>ชื่อสมุดบัญชี</label>
+                  <input id="newBookName" type="text" placeholder="เช่น ธุรกิจ 3 ขายของออนไลน์" required />
+                </div>
+                <div class="field">
+                  <label>สีประจำสมุด</label>
+                  <input id="newBookColor" type="color" value="#ec4899" />
+                </div>
+              </div>
+              <div class="row-2">
+                <div class="field">
+                  <label>ประเภทรายได้สำหรับคำนวณภาษี</label>
+                  <select id="newBookTax">
+                    <option value="40(1)">เงินเดือนประจำและโบนัส</option>
+                    <option value="40(2)">งานรับจ้างและรับเล่นเกม</option>
+                    <option value="40(8)" selected>ค้าขายและฟาร์มไอดีขาย</option>
+                    <option value="INVEST">ลงทุนหุ้นและปันผล</option>
+                    <option value="">เงินออมและส่วนตัวทั่วไป</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>กระเป๋า MAKE ที่ผูกคู่กัน</label>
+                  <select id="newBookDefaultAcc"></select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" id="btnSaveBook" class="btn-primary">เพิ่มสมุดใหม่</button>
+                <button type="button" id="btnCancelEditBook" class="btn-outline hidden">ยกเลิกแก้ไข</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="desk-grid-2">
+            <div class="card ef-panel">
+              <div class="section-tag">จัดการหมวดหมู่ (เพิ่ม แก้ไข ลบ)</div>
+              <div id="manageCategoriesList" class="manage-list"></div>
+              <form id="categoryEditorForm" class="editor-box">
+                <input type="hidden" id="editCatId" value="" />
+                <div class="editor-title" id="catEditorTitle">เพิ่มหมวดหมู่ใหม่</div>
+                <div class="field">
+                  <label>ชื่อหมวดหมู่</label>
+                  <input id="newCatName" type="text" placeholder="เช่น ค่ากาแฟ" required />
+                </div>
+                <div class="row-2">
+                  <div class="field">
+                    <label>ประเภท</label>
+                    <select id="newCatType">
+                      <option value="expense">รายจ่าย</option>
+                      <option value="income">รายรับ</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>ใช้กับสมุด</label>
+                    <select id="newCatBook"></select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>สีของหมวด</label>
+                  <input id="newCatColor" type="color" value="#f97316" />
+                </div>
+                <div class="btn-row">
+                  <button type="submit" id="btnSaveCat" class="btn-primary">เพิ่มหมวดหมู่</button>
+                  <button type="button" id="btnCancelEditCat" class="btn-outline hidden">ยกเลิกแก้ไข</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card ef-panel">
+              <div class="section-tag">กระเป๋า MAKE by KBank และบัญชีเงิน</div>
+              <div id="manageAccountsList" class="manage-list"></div>
+              <form id="addAccountForm" class="editor-box">
+                <div class="editor-title">เพิ่มกระเป๋าเงินใหม่</div>
+                <div class="row-2">
+                  <div class="field">
+                    <label>ชื่อกระเป๋าเงิน</label>
+                    <input id="newAccName" type="text" placeholder="เช่น MAKE เงินเที่ยว" required />
+                  </div>
+                  <div class="field">
+                    <label>ประเภท</label>
+                    <select id="newAccType">
+                      <option value="make_pocket">กระเป๋า MAKE</option>
+                      <option value="bank">บัญชีธนาคาร</option>
+                      <option value="ewallet">วอลเล็ต</option>
+                      <option value="investment">พอร์ตหุ้น</option>
+                      <option value="cash">เงินสด</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn-outline" style="width:100%;">เพิ่มกระเป๋าเงิน</button>
+              </form>
+            </div>
+
+            <div class="card ef-panel">
+              <div class="section-tag">เชื่อมต่อ Google Sheets</div>
+              <div class="field">
+                <label>ลิงก์ Web App</label>
+                <input id="cfgApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <div class="field">
+                <label>รหัสลับ</label>
+                <input id="cfgApiToken" type="password" placeholder="ใส่รหัสลับที่ตั้งไว้" />
+              </div>
+              <div class="btn-row">
+                <button type="button" id="btnSaveConfig" class="btn-primary">บันทึกและเชื่อมต่อ</button>
+                <button type="button" id="btnPullSheet" class="btn-outline">ดึงข้อมูลจากชีท</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button type="button" id="btnExportCsv" class="btn-outline">ส่งออกไฟล์ CSV</button>
+                <button type="button" id="btnSyncQueue" class="btn-outline">ส่งรายการค้าง (<span id="pendingCount">0</span>)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ==================== แถบนำทางล่างบนมือถือ ==================== -->
+      <nav class="bottom-nav mobile-only" aria-label="แถบนำทางล่าง">
+        <button class="nav-item active" data-tab="home">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+          <span>หน้าหลัก</span>
+        </button>
+        <button class="nav-item" data-tab="add">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><rect x="3" y="3" width="18" height="18"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>จดรายการ</span>
+        </button>
+        <button class="nav-item" data-tab="history">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>
+          <span>รายการ</span>
+        </button>
+        <button class="nav-item" data-tab="receipts">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><rect x="3" y="4" width="18" height="16"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+          <span>คลังสลิป</span>
+        </button>
+        <button class="nav-item" data-tab="tax">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><rect x="4" y="2" width="16" height="20"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>
+          <span>ภาษี</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- หน้าต่างดูรูปสลิปเต็มจอ -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-card">
+      <div class="lightbox-head">
+        <strong id="lbTitle">หลักฐานสลิป</strong>
+        <button id="lbClose" class="icon-btn" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lbImage" alt="รูปสลิปเต็มจอ" />
+      </div>
+      <div class="lightbox-meta" id="lbMeta"></div>
+      <div class="lightbox-actions">
+        <a id="lbDownload" class="btn-outline" download="receipt.jpg">ดาวน์โหลดรูป</a>
+        <a id="lbDriveLink" class="btn-outline hidden" target="_blank" rel="noopener">เปิดใน Drive</a>
+        <button type="button" id="lbDelete" class="btn-danger">ลบรูปนี้</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="btnToTop" class="to-top hidden" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+  <div id="toast" class="toast hidden"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
