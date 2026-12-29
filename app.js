@@ -219,12 +219,18 @@ function saveState() {
   document.getElementById('pendingCount').textContent = queue.length;
 }
 
+function getNowTimeStr() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
 function initDates() {
   const today = new Date();
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, '0');
   const dd = String(today.getDate()).padStart(2, '0');
   document.getElementById('txDate').value = `${yyyy}-${mm}-${dd}`;
+  document.getElementById('txTime').value = getNowTimeStr();
   document.getElementById('dashMonth').value = `${yyyy}-${mm}`;
   document.getElementById('cfgApiUrl').value = config.apiUrl || '';
   document.getElementById('cfgApiToken').value = config.apiToken || '';
@@ -766,6 +772,7 @@ async function startEditTx(id) {
 
   document.getElementById('txAmount').value = t.amount;
   document.getElementById('txDate').value = t.date;
+  document.getElementById('txTime').value = t.time || getNowTimeStr();
   document.getElementById('txAccount').value = t.account_id || '';
   if (currentType === 'transfer') {
     document.getElementById('txToBook').value = t.to_book_id || '';
@@ -794,6 +801,7 @@ function resetTxForm() {
   document.getElementById('btnSubmitTx').textContent = 'บันทึกรายการ';
   document.getElementById('btnCancelEditTx').classList.add('hidden');
   document.getElementById('txAmount').value = '';
+  document.getElementById('txTime').value = getNowTimeStr();
   document.getElementById('txCounterparty').value = '';
   document.getElementById('txNote').value = '';
   clearReceipt();
@@ -837,6 +845,7 @@ async function handleAddTransaction(e) {
   const catId = currentType === 'transfer' ? '' : document.getElementById('txCategory').value;
   const catObj = state.categories.find(c => c.id === catId);
   const dateVal = document.getElementById('txDate').value;
+  const timeVal = document.getElementById('txTime').value || getNowTimeStr();
   const counterparty = document.getElementById('txCounterparty').value.trim();
   let note = document.getElementById('txNote').value.trim();
   if (isCash && !note.startsWith('[เงินสด:')) {
@@ -861,15 +870,20 @@ async function handleAddTransaction(e) {
   }
 
   const selectedBook = state.books.find(b => b.id === selectedBookId);
+  const selectedAcc = state.accounts.find(a => a.id === accVal);
   // ไม่เก็บ receipt_base64 ลง localStorage เพื่อไม่ให้เต็ม 5MB (ดึงจาก IndexedDB ตอนซิงก์แทน)
   const tx = {
     id: txId,
     date: dateVal,
+    time: timeVal,
     type: currentType,
     amount,
     book_id: selectedBookId,
+    book_name: selectedBook ? selectedBook.name : '',
     category_id: catId,
+    category_name: catObj ? catObj.name : (currentType === 'transfer' ? 'โอนข้ามกระเป๋า' : ''),
     account_id: accVal,
+    account_name: selectedAcc ? selectedAcc.name : '',
     to_book_id: currentType === 'transfer' ? toBookVal : '',
     to_account_id: currentType === 'transfer' ? toAccVal : '',
     tax_type: currentType === 'transfer' ? '' : ((selectedBook && selectedBook.default_tax_type) || ''),
@@ -1153,7 +1167,7 @@ function renderTxListInto(container, items) {
         <div style="min-width:0;">
           <div class="tx-title">${escapeHtml(title)}${t.counterparty ? ' · ' + escapeHtml(t.counterparty) : ''}</div>
           <div class="tx-meta">
-            <span>${t.date}</span>
+            <span>${t.date}${t.time ? ' ' + escapeHtml(t.time) + ' น.' : ''}</span>
             ${book ? `<span class="cat-tag" style="--tag-color:${book.color || '#ffd400'}">${escapeHtml(book.name)}</span>` : ''}
             ${acc ? `<span>${escapeHtml(acc.name)}</span>` : ''}
             ${t._synced === false ? `<span>รอซิงก์</span>` : ''}
@@ -1410,7 +1424,7 @@ function updateSyncBadge(connected) {
 
 // ==================== Utils ====================
 function exportCsv() {
-  const headers = ['id','date','type','amount','book_id','category_id','account_id','tax_type','counterparty','note','receipt_url'];
+  const headers = ['id','date','time','type','amount','book_name','category_name','account_name','tax_type','counterparty','note','receipt_url'];
   const rows = [headers.join(',')];
   state.transactions.forEach(t => {
     rows.push(headers.map(h => `"${String(t[h] ?? '').replace(/"/g, '""')}"`).join(','));
