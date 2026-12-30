@@ -1,9 +1,9 @@
-const CACHE_NAME = 'moonwong-ledger-v4';
+const CACHE_NAME = 'moonwong-ledger-v5';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=5',
+  './app.js?v=5',
   './manifest.webmanifest',
   './icon.svg',
 ];

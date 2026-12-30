@@ -271,6 +271,7 @@ function moveMobileNotch(tab) {
 }
 
 function switchTab(tab) {
+  if (!tab || !document.getElementById(`tab-${tab}`)) return;
   document.querySelectorAll('.nav-item').forEach(b => {
     // บนแถบล่างมือถือ: ถ้าอยู่หน้าคลังสลิป ให้ปุ่ม "รายการ" ไฮไลต์เป็นสีด้วย
     const isBottomNav = !!b.closest('.bottom-nav');
@@ -388,7 +389,7 @@ function bindEvents() {
   on('syncBadgeDesktop', 'click', onSheetIconClick);
   on('syncBadgeMobile', 'click', onSheetIconClick);
 
-  document.querySelectorAll('.sub-seg-btn').forEach(btn => {
+  document.querySelectorAll('.sub-seg-btn[data-subtab]').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.subtab));
   });
 
@@ -583,6 +584,12 @@ function bindEvents() {
   ['bookModal', 'catModal', 'accModal'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      ['bookModal', 'catModal', 'accModal'].forEach(closeModal);
+      closeLightbox();
+    }
   });
 
   // Filters
