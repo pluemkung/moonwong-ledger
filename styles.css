@@ -19,8 +19,8 @@
   --border: rgba(255, 255, 255, 0.10);
   --border-light: rgba(255, 255, 255, 0.20);
   --text: #f3f4f6;
-  --muted: #94a3b8;
-  --nav-inactive: #7b8498;
+  --muted: #a1adc0;
+  --nav-inactive: #8892a6;
   --nav-active: #ffffff;
 
   --yellow: #f5d00a;
@@ -47,17 +47,17 @@ html[data-theme="light"] {
   --bg: #eef1f6;
   --bg-glow-1: rgba(245, 196, 0, 0.14);
   --bg-glow-2: rgba(56, 189, 248, 0.10);
-  --surface: rgba(255, 255, 255, 0.76);
-  --surface-2: rgba(243, 246, 251, 0.85);
-  --input-bg: rgba(255, 255, 255, 0.72);
-  --glass-shine: linear-gradient(145deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.35) 55%, rgba(226, 232, 240, 0.25) 100%);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --nav-bg: rgba(18, 22, 31, 0.92);
-  --topbar-bg: rgba(255, 255, 255, 0.78);
-  --border: rgba(15, 23, 42, 0.09);
-  --border-light: rgba(15, 23, 42, 0.18);
-  --text: #111827;
-  --muted: #526071;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-2: rgba(241, 245, 249, 0.92);
+  --input-bg: rgba(255, 255, 255, 0.84);
+  --glass-shine: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.45) 55%, rgba(226, 232, 240, 0.25) 100%);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --nav-bg: rgba(18, 22, 31, 0.94);
+  --topbar-bg: rgba(255, 255, 255, 0.86);
+  --border: rgba(15, 23, 42, 0.11);
+  --border-light: rgba(15, 23, 42, 0.22);
+  --text: #0f172a;
+  --muted: #475569;
   --nav-inactive: #7b8494;
   --nav-active: #ffffff;
 
@@ -109,14 +109,19 @@ body {
   flex-shrink: 0;
 }
 
+/* Sticky Header Wrapper (ไม่ซ้อนกันทุกขนาดจอ + safe-area) */
+.sticky-header {
+  position: sticky; top: 0; z-index: 20;
+  padding-top: env(safe-area-inset-top);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
 /* Topbar */
 .topbar {
-  position: sticky; top: 0; z-index: 20;
   display: flex; justify-content: space-between; align-items: center;
-  padding: 12px 18px;
-  background: var(--topbar-bg);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
 }
 
 .brand { display: flex; align-items: center; gap: 12px; }
@@ -139,24 +144,25 @@ body {
 
 .topbar-actions { display: flex; align-items: center; gap: 8px; }
 .icon-btn {
-  width: 40px; height: 40px; border-radius: 11px;
+  width: 44px; height: 44px; border-radius: 12px;
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
   display: inline-flex; align-items: center; justify-content: center;
-  cursor: pointer; transition: border-color 0.15s, transform 0.12s;
+  cursor: pointer; transition: border-color 0.15s, background 0.15s, opacity 0.12s;
 }
 .icon-btn:hover { border-color: var(--yellow); }
-.icon-btn:active { transform: scale(0.96); }
-.icon-btn svg { width: 19px; height: 19px; }
+.icon-btn:active { opacity: 0.75; }
+.icon-btn svg { width: 20px; height: 20px; }
 
 .btn-ef-primary-sm {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 9px 16px; border: none; border-radius: 11px;
+  min-height: 44px;
+  padding: 10px 16px; border: none; border-radius: 12px;
   background: var(--yellow); color: var(--yellow-ink);
   font-family: inherit; font-size: 14.5px; font-weight: 700;
-  cursor: pointer; transition: background 0.15s, transform 0.12s;
+  cursor: pointer; transition: background 0.15s, opacity 0.12s;
 }
 .btn-ef-primary-sm:hover { background: var(--yellow-hover); }
-.btn-ef-primary-sm:active { transform: scale(0.97); }
+.btn-ef-primary-sm:active { opacity: 0.85; }
 .btn-ef-primary-sm svg { width: 16px; height: 16px; }
 
 /* Main Content */
@@ -416,8 +422,8 @@ body {
 
 /* ปุ่มไอคอนโทนเดียวสำหรับ ดูสลิป / แก้ไข / ลบ */
 .action-icon-btn {
-  width: 34px; height: 34px;
-  border-radius: 9px;
+  width: 40px; height: 40px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
@@ -425,7 +431,7 @@ body {
   cursor: pointer; text-decoration: none;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
-.action-icon-btn svg { width: 17px; height: 17px; stroke: currentColor; }
+.action-icon-btn svg { width: 18px; height: 18px; stroke: currentColor; }
 .action-icon-btn:hover { color: var(--text); border-color: var(--yellow); }
 .action-icon-btn.danger:hover { color: var(--expense); border-color: var(--expense); }
 
@@ -699,6 +705,111 @@ input[type="month"]::-webkit-calendar-picker-indicator:hover,
 input[type="time"]::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
   background: rgba(245, 208, 10, 0.18);
+}
+
+/* ==================== Top Tabs + Collapsible Left Slide Bar + Stagger Card Entrance ==================== */
+.top-tabs {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px 10px;
+  border-top: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+}
+.top-tabs::-webkit-scrollbar { display: none; }
+.top-tab {
+  flex-direction: row !important;
+  white-space: nowrap;
+  min-height: 40px;
+  padding: 8px 16px !important;
+  border-radius: 999px;
+  font-size: 14.5px !important;
+  font-weight: 600;
+  color: var(--muted) !important;
+  background: transparent;
+  border: 1px solid transparent !important;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+.top-tab:hover { color: var(--text) !important; background: var(--surface-2); }
+.top-tab.active {
+  color: var(--yellow-ink) !important;
+  background: var(--yellow) !important;
+  font-weight: 700 !important;
+}
+
+/* Focus Ring ชัดเจนสำหรับคีย์บอร์ด (WCAG Accessibility) */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* Hover lift เฉพาะอุปกรณ์มีเมาส์ (ไม่ค้างบนมือถือ) */
+@media (hover: none) {
+  .manage-row:hover { transform: none; }
+}
+
+/* รองรับ Reduced Motion (ปิดแอนิเมชันถ้าผู้ใช้ตั้งค่าในเครื่อง) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .stagger-card { opacity: 1 !important; animation: none !important; transform: none !important; }
+  .toast { animation: none !important; }
+}
+
+/* Slide Bar ซ้าย (เปิด-ปิดได้ทั้งมือถือและคอม) */
+.sidebar-backdrop {
+  position: fixed; inset: 0; z-index: 39;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+}
+@media (max-width: 899px) {
+  .sidebar {
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0; width: 256px; z-index: 40;
+    background: var(--nav-bg);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-right: 1px solid var(--border);
+    color: #f3f4f6;
+    transform: translateX(-105%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 20px 18px; border-bottom: 1px solid #2a303c; }
+  .side-nav { display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; flex: 1; }
+  .side-nav .nav-item {
+    flex-direction: row; justify-content: flex-start; gap: 12px;
+    padding: 12px 15px; border-radius: 10px; font-size: 15px;
+    color: var(--nav-inactive);
+  }
+  .side-nav .nav-item.active {
+    background: rgba(255,255,255,0.1); color: var(--nav-active);
+    border-left: 3px solid var(--yellow);
+  }
+  .sidebar-footer { padding: 16px; border-top: 1px solid #2a303c; }
+}
+
+@media (min-width: 900px) {
+  .sidebar {
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s, border-color 0.2s;
+    overflow: hidden;
+  }
+  .layout.sidebar-collapsed .sidebar {
+    width: 0; border-right-color: transparent; opacity: 0; pointer-events: none;
+  }
+}
+
+/* การ์ดสไลด์เข้ามาทีละใบจากฝั่งซ้าย (ฝั่ง Navbar) */
+@keyframes cardSlideFromLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-28px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+.stagger-card {
+  opacity: 0;
+  animation: cardSlideFromLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--stagger-delay, 0ms);
 }
 
 /* Helpers */

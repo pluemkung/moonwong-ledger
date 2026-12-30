@@ -185,6 +185,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initDates();
   bindEvents();
   renderAll();
+  animatePanelCards('tab-home');
   await renderReceipts();
   registerServiceWorker();
   if (config.apiUrl && config.apiToken) {
@@ -252,15 +253,84 @@ function initDates() {
 }
 
 function switchTab(tab) {
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.nav-item').forEach(b => {
+    const active = b.dataset.tab === tab;
+    b.classList.toggle('active', active);
+    if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', String(active));
+  });
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
   document.getElementById('pageTitle').textContent = PAGE_TITLES[tab] || 'MOONWONG';
+  closeMobileSidebar();
   if (tab === 'home') renderHome();
   if (tab === 'history') renderHistory();
   if (tab === 'receipts') renderReceipts();
   if (tab === 'tax') renderTaxCalculator();
   if (tab === 'settings') renderSettingsLists();
+  animatePanelCards(`tab-${tab}`);
   window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function toggleSidebar() {
+  const btn = document.getElementById('btnToggleSidebar');
+  if (window.innerWidth >= 900) {
+    const collapsed = document.querySelector('.layout').classList.toggle('sidebar-collapsed');
+    if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
+  } else {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    const isOpen = sb.classList.toggle('mobile-open');
+    bd.classList.toggle('hidden', !isOpen);
+    if (btn) btn.setAttribute('aria-expanded', String(isOpen));
+  }
+}
+
+function closeMobileSidebar() {
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if (sb) sb.classList.remove('mobile-open');
+  if (bd) bd.classList.add('hidden');
+}
+
+// อนิเมชันการ์ดทยอยสไลด์เข้ามาทีละใบจากฝั่งซ้าย (ฝั่ง Navbar)
+function animatePanelCards(panelId) {
+  const panel = document.getElementById(panelId);
+  if (!panel) return;
+  const cards = panel.querySelectorAll('.kpi-card, .card.ef-panel, .partner-owe-bar, .manage-row, .tx-item, .receipt-card');
+  cards.forEach((el, idx) => {
+    el.classList.remove('stagger-card');
+    void el.offsetWidth; // trigger reflow เพื่อเล่นแอนิเมชันซ้ำได้ทุกครั้งที่เปลี่ยนหน้า
+    el.style.setProperty('--stagger-delay', `${Math.min(idx, 12) * 55}ms`);
+    el.classList.add('stagger-card');
+  });
+}
+
+// อนิเมชันตัวเลขวิ่ง (Count-Up Ease-Out + รองรับ Reduced Motion)
+const _numAnimFrames = new Map();
+function animateBaht(elId, targetVal) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (_numAnimFrames.has(elId)) cancelAnimationFrame(_numAnimFrames.get(elId));
+  const end = Number(targetVal) || 0;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = formatBaht(end);
+    return;
+  }
+  const start = 0;
+  const duration = 560;
+  const startTime = performance.now();
+
+  const step = (now) => {
+    const progress = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+    const current = start + (end - start) * eased;
+    el.textContent = formatBaht(progress < 1 ? Math.round(current) : end);
+    if (progress < 1) {
+      _numAnimFrames.set(elId, requestAnimationFrame(step));
+    } else {
+      _numAnimFrames.delete(elId);
+    }
+  };
+  _numAnimFrames.set(elId, requestAnimationFrame(step));
 }
 
 function bindEvents() {
@@ -283,6 +353,8 @@ function bindEvents() {
       el.addEventListener('click', () => { try { el.showPicker(); } catch {} });
     }
   });
+  on('btnToggleSidebar', 'click', toggleSidebar);
+  on('sidebarBackdrop', 'click', closeMobileSidebar);
   on('btnTheme', 'click', () => {
     const cur = document.documentElement.getAttribute('data-theme') || 'dark';
     applyTheme(cur === 'dark' ? 'light' : 'dark');
@@ -1168,9 +1240,9 @@ function renderHome() {
     if (t.type === 'expense') exp += ownAmount(t);
   });
 
-  document.getElementById('kpiIncome').textContent = formatBaht(inc);
-  document.getElementById('kpiExpense').textContent = formatBaht(exp);
-  document.getElementById('kpiNet').textContent = formatBaht(inc - exp);
+  animateBaht('kpiIncome', inc);
+  animateBaht('kpiExpense', exp);
+  animateBaht('kpiNet', inc - exp);
 
   const bookList = document.getElementById('bookSummaryList');
   bookList.innerHTML = '';
@@ -1278,9 +1350,9 @@ function renderTaxCalculator() {
   const netIncome = Math.max(0, totalIncome - exp4012 - exp408 - totalDeduction);
   const { tax, bracket } = calcThaiTax(netIncome);
 
-  document.getElementById('taxTotalIncome').textContent = formatBaht(totalIncome);
-  document.getElementById('taxNetIncome').textContent = formatBaht(netIncome);
-  document.getElementById('taxEstimated').textContent = formatBaht(tax);
+  animateBaht('taxTotalIncome', totalIncome);
+  animateBaht('taxNetIncome', netIncome);
+  animateBaht('taxEstimated', tax);
   document.getElementById('taxBracketLabel').textContent = bracket;
   document.getElementById('taxPerMonth').textContent = formatBaht(Math.ceil(tax / 12));
 

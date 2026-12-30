@@ -2,7 +2,7 @@
 <html lang="th" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f1115" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -16,8 +16,9 @@
 </head>
 <body>
   <div class="layout">
-    <!-- ==================== แถบข้างบนคอม ==================== -->
-    <aside class="sidebar">
+    <!-- ==================== แถบข้างซ้าย (Slide Bar เปิด-ปิดได้) ==================== -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+    <aside id="sidebar" class="sidebar">
       <div class="ef-accent-bar"></div>
       <div class="sidebar-brand">
         <div class="brand-mark">MW</div>
@@ -63,29 +64,44 @@
     <div class="app-shell">
       <div class="ef-accent-bar mobile-only"></div>
 
-      <!-- แถบด้านบน (คลีน ไม่มีปุ่มรก) -->
-      <header class="topbar">
-        <div class="brand">
-          <div class="brand-mark mobile-only">MW</div>
-          <div>
-            <h1 id="pageTitle" class="brand-title">หน้าหลัก</h1>
-            <span id="syncBadge" class="sync-badge offline mobile-only">โหมดเครื่อง</span>
+      <!-- Sticky Header รวม Topbar + Top Tabs ไม่ซ้อนกันทุกขนาดจอ -->
+      <div class="sticky-header">
+        <header class="topbar">
+          <div class="brand">
+            <button id="btnToggleSidebar" class="icon-btn" title="เปิด/ปิดแถบเมนูด้านซ้าย" aria-label="เปิดปิดแถบซ้าย" aria-expanded="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+            <div class="brand-mark mobile-only" aria-hidden="true">MW</div>
+            <div>
+              <h1 id="pageTitle" class="brand-title">หน้าหลัก</h1>
+              <span id="syncBadge" class="sync-badge offline mobile-only">โหมดเครื่อง</span>
+            </div>
           </div>
-        </div>
-        <div class="topbar-actions">
-          <button id="btnTheme" class="icon-btn" title="สลับโหมดมืดและสว่าง" aria-label="สลับโหมดสี">
-            <svg id="iconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-            <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          </button>
-          <button id="btnTopSettings" class="icon-btn mobile-only" title="ตั้งค่า" aria-label="ตั้งค่า">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.83 2.83-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-4v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06-2.83-2.83.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06L7.04 4.3l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3h4v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.83 2.83-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21v4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
-          </button>
-          <button id="btnQuickJumpAdd" class="btn-ef-primary-sm" title="จดรายการใหม่">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg>
-            <span>จดรายการ</span>
-          </button>
-        </div>
-      </header>
+          <div class="topbar-actions">
+            <button id="btnTheme" class="icon-btn" title="สลับโหมดมืดและสว่าง" aria-label="สลับโหมดสี">
+              <svg id="iconSun" aria-hidden="true" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+              <svg id="iconMoon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <button id="btnTopSettings" class="icon-btn mobile-only" title="ตั้งค่า" aria-label="ตั้งค่า">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.83 2.83-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-4v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06-2.83-2.83.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06L7.04 4.3l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3h4v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.83 2.83-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21v4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
+            </button>
+            <button id="btnQuickJumpAdd" class="btn-ef-primary-sm" title="จดรายการใหม่">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg>
+              <span>จดรายการ</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- แถบ Tab ด้านบน -->
+        <nav class="top-tabs" role="tablist" aria-label="แท็บนำทางด้านบน">
+          <button class="nav-item top-tab active" role="tab" aria-selected="true" data-tab="home">หน้าหลัก</button>
+          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="add">จดรายการ</button>
+          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="history">รายการทั้งหมด</button>
+          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="receipts">คลังสลิป</button>
+          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="tax">คำนวณภาษี</button>
+          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="settings">ตั้งค่า</button>
+        </nav>
+      </div>
 
       <main class="main-content">
 
