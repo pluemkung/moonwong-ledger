@@ -560,16 +560,24 @@ body::after {
 .lightbox-actions { display: flex; gap: 8px; padding: 12px 16px; flex-wrap: wrap; }
 .lightbox-actions > * { flex: 1; text-align: center; }
 
-/* ==================== MONOCHROME NAV + CENTER FAB (ติดขอบล่างสนิทไร้ช่อง) ==================== */
+/* ==================== NOTCH BOTTOM NAV (ขาว=ไม่เลือก / เหลือง=กำลังเลือก / เว้าโค้ง Notch ตรงกลาง) ==================== */
 .bottom-nav {
   position: fixed; bottom: -1px; left: 0; right: 0;
   display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
-  background: #0e1118;
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
-  padding: 6px 4px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: transparent;
+  padding: 22px 4px calc(10px + env(safe-area-inset-bottom, 0px));
   transform: translateZ(0);
   overflow: visible;
   z-index: 30;
+}
+
+.bottom-nav-notch-bg {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  width: 100%; height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  filter: drop-shadow(0 -6px 18px rgba(0, 0, 0, 0.36));
 }
 
 .nav-item {
@@ -578,37 +586,55 @@ body::after {
   border: none; background: transparent;
   color: var(--nav-inactive);
   font-family: inherit; font-size: 11.5px; font-weight: 500;
-  padding: 6px 4px; cursor: pointer; transition: color 0.15s;
+  padding: 6px 4px; cursor: pointer; transition: color 0.16s ease, transform 0.12s;
 }
 .nav-item .nav-svg { width: 22px; height: 22px; stroke: currentColor; }
 .nav-item.active { color: var(--nav-active); font-weight: 700; }
-.bottom-nav .nav-item:not(.nav-fab).active::after {
-  content: '';
-  width: 5px; height: 5px; border-radius: 50%;
-  background: var(--yellow);
-  box-shadow: 0 0 8px rgba(245, 208, 10, 0.85);
-  margin-top: 1px;
-}
 
-/* ปุ่มกลาง + จดเงิน ลอยยกเด่น */
+/* สีบนแถบล่างมือถือ: ไม่ได้เลือก = สีขาว · เลือกอยู่ = สีเหลือง (ไม่มี dot ใต้หมวด) */
+.bottom-nav .nav-item { color: rgba(255, 255, 255, 0.88); }
+.bottom-nav .nav-item.active { color: var(--yellow); font-weight: 700; }
+
+/* ปุ่มกลาง + วงกลมลอยพอดีในหลุมโค้ง Notch */
 .nav-fab { padding-top: 0; }
 .nav-fab-btn {
-  width: 52px; height: 52px;
-  margin-top: -22px;
-  border-radius: 17px;
+  position: relative;
+  width: 54px; height: 54px;
+  margin-top: -40px;
+  margin-bottom: 2px;
+  border-radius: 50%;
   background: linear-gradient(145deg, #ffe033 0%, #f5c400 100%);
   color: #0e1118;
-  border: 4px solid #0e1118;
   display: inline-flex; align-items: center; justify-content: center;
-  box-shadow: 0 8px 20px rgba(245, 208, 10, 0.36);
-  transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 8px 22px rgba(245, 208, 10, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.15s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 .nav-fab-btn svg { width: 26px; height: 26px; stroke: currentColor; }
-.nav-fab:active .nav-fab-btn { transform: scale(0.93); }
+.nav-fab:active .nav-fab-btn { transform: scale(0.92); }
 .nav-fab.active .nav-fab-btn {
   background: #ffffff;
   color: #0e1118;
-  box-shadow: 0 8px 22px rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 24px rgba(255, 255, 255, 0.35);
+}
+
+/* แถบเครื่องมือจิ๋วเฉพาะหน้าหลักมือถือ + ปุ่มสลับ รายการ/คลังสลิป */
+.mobile-home-tools {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.sub-seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  background: var(--input-bg); border: 1px solid var(--border);
+  padding: 4px; border-radius: 12px; margin-bottom: 12px;
+}
+.sub-seg-btn {
+  border: none; background: transparent; color: var(--muted);
+  font-family: inherit; font-size: 14.5px; font-weight: 600;
+  padding: 9px 6px; border-radius: 9px; cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.sub-seg-btn.active {
+  background: var(--yellow); color: var(--yellow-ink); font-weight: 700;
 }
 
 /* ==================== DESKTOP AUTO RESPONSIVE (>= 900px) ==================== */
@@ -752,9 +778,9 @@ body { overscroll-behavior-y: none; overflow-x: clip; }
   .partner-owe-bar { flex-wrap: wrap; padding: 13px 14px; }
   .partner-owe-val { font-size: 22px; }
 
-  /* Bottom Nav มือถือคลีนแบบแอป Native (ติดขอบล่างสนิทไร้ช่องว่าง) */
+  /* Bottom Nav มือถือแบบ Notch (ติดขอบล่างสนิทไร้ช่องว่าง) */
   .bottom-nav {
-    padding: 8px 2px calc(11px + env(safe-area-inset-bottom, 0px));
+    padding: 22px 2px calc(10px + env(safe-area-inset-bottom, 0px));
   }
   .bottom-nav .nav-item { font-size: 11px; padding: 5px 2px; gap: 3px; }
   .bottom-nav .nav-svg { width: 21px; height: 21px; }
@@ -891,7 +917,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .desktop-collapsed-only { display: none !important; }
 
 @media (max-width: 899px) {
-  .sidebar, .sidebar-backdrop { display: none !important; }
+  .desktop-header, .sidebar, .sidebar-backdrop { display: none !important; }
+  .main-content { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
 }
 
 @media (min-width: 900px) {

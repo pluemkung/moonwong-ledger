@@ -202,8 +202,12 @@ function initTheme() {
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem(STORAGE_KEYS.THEME, theme);
-  document.getElementById('iconMoon').classList.toggle('hidden', theme !== 'dark');
-  document.getElementById('iconSun').classList.toggle('hidden', theme !== 'light');
+  const iconMoon = document.getElementById('iconMoon');
+  const iconSun = document.getElementById('iconSun');
+  if (iconMoon) iconMoon.classList.toggle('hidden', theme !== 'dark');
+  if (iconSun) iconSun.classList.toggle('hidden', theme !== 'light');
+  document.querySelectorAll('.icon-moon').forEach(el => el.classList.toggle('hidden', theme !== 'dark'));
+  document.querySelectorAll('.icon-sun').forEach(el => el.classList.toggle('hidden', theme !== 'light'));
 }
 
 function loadJson(key, fallback) {
@@ -254,7 +258,9 @@ function initDates() {
 
 function switchTab(tab) {
   document.querySelectorAll('.nav-item').forEach(b => {
-    const active = b.dataset.tab === tab;
+    // บนแถบล่างมือถือ: ถ้าอยู่หน้าคลังสลิป ให้ปุ่ม "รายการ" ไฮไลต์เป็นสีด้วย
+    const isBottomNav = !!b.closest('.bottom-nav');
+    const active = b.dataset.tab === tab || (isBottomNav && tab === 'receipts' && b.dataset.tab === 'history');
     b.classList.toggle('active', active);
     if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', String(active));
   });
@@ -365,7 +371,13 @@ function bindEvents() {
   };
   on('syncBadge', 'click', onSheetIconClick);
   on('syncBadgeDesktop', 'click', onSheetIconClick);
-  on('btnTheme', 'click', (e) => {
+  on('syncBadgeMobile', 'click', onSheetIconClick);
+
+  document.querySelectorAll('.sub-seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.subtab));
+  });
+
+  const handleThemeToggle = (e) => {
     const cur = document.documentElement.getAttribute('data-theme') || 'dark';
     const next = cur === 'dark' ? 'light' : 'dark';
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -374,8 +386,7 @@ function bindEvents() {
       return;
     }
 
-    // หาจุดศูนย์กลางของปุ่มเปลี่ยนธีม แล้วแผ่วงสีน้ำไหลไปทั่วจอ
-    const btn = document.getElementById('btnTheme');
+    const btn = e.currentTarget;
     const rect = btn ? btn.getBoundingClientRect() : { left: e.clientX, top: e.clientY, width: 0, height: 0 };
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
@@ -402,7 +413,9 @@ function bindEvents() {
         }
       );
     });
-  });
+  };
+  on('btnTheme', 'click', handleThemeToggle);
+  on('btnThemeMobile', 'click', handleThemeToggle);
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
@@ -1836,7 +1849,11 @@ async function pullFromSheet(silent) {
 }
 
 function updateSyncBadge(connected) {
-  const badges = [document.getElementById('syncBadge'), document.getElementById('syncBadgeDesktop')];
+  const badges = [
+    document.getElementById('syncBadge'),
+    document.getElementById('syncBadgeDesktop'),
+    document.getElementById('syncBadgeMobile'),
+  ];
   let status = 'offline';
   let label = 'ยังไม่เชื่อมต่อชีท (แตะเพื่อตั้งค่า)';
   if (connected === true || connected === 'online') {
