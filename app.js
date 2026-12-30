@@ -185,6 +185,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initDates();
   bindEvents();
   renderAll();
+  moveMobileNotch('home');
   animatePanelCards('tab-home');
   await renderReceipts();
   registerServiceWorker();
@@ -256,6 +257,16 @@ function initDates() {
   }
 }
 
+function moveMobileNotch(tab) {
+  const nav = document.getElementById('mobileBottomNav');
+  if (!nav) return;
+  const tabIndexMap = { home: 0, history: 1, receipts: 1, add: 2, tax: 3, settings: 4 };
+  const idx = tabIndexMap[tab] ?? 0;
+  // แผ่น SVG กว้าง 200% -> 1 ช่อง (20vw) = 10% ของ SVG
+  const shift = (idx - 2) * 10;
+  nav.style.setProperty('--notch-shift', `${shift}%`);
+}
+
 function switchTab(tab) {
   document.querySelectorAll('.nav-item').forEach(b => {
     // บนแถบล่างมือถือ: ถ้าอยู่หน้าคลังสลิป ให้ปุ่ม "รายการ" ไฮไลต์เป็นสีด้วย
@@ -264,6 +275,7 @@ function switchTab(tab) {
     b.classList.toggle('active', active);
     if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', String(active));
   });
+  moveMobileNotch(tab);
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
   document.getElementById('pageTitle').textContent = PAGE_TITLES[tab] || 'MOONWONG';
   closeMobileSidebar();

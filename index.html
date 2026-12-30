@@ -618,34 +618,42 @@
 
       </main>
 
-      <!-- ==================== แถบนำทางล่างมือถือแบบเว้าโค้ง Notch ==================== -->
-      <nav class="bottom-nav mobile-only" aria-label="แถบนำทางล่าง">
-        <!-- พื้นหลังแถบล่างพร้อมหลุมเว้าโค้ง Notch ตรงกลาง -->
-        <svg class="bottom-nav-notch-bg" viewBox="0 0 390 78" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,18 L142,18 C156,18 161,44 195,44 C229,44 234,18 248,18 L390,18 L390,78 L0,78 Z" fill="#0e1118" />
-          <path d="M0,18 L142,18 C156,18 161,44 195,44 C229,44 234,18 248,18 L390,18" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+      <!-- ==================== แถบนำทางล่างมือถือแบบ Dynamic Moving Notch (เว้าตามปุ่มที่เลือก) ==================== -->
+      <nav class="bottom-nav mobile-only" id="mobileBottomNav" aria-label="แถบนำทางล่าง">
+        <!-- แผ่นพื้นหลังกว้าง 200% มีหลุมเว้าโค้งตรงกลาง สไลด์ตามปุ่มที่เลือก -->
+        <svg id="notchBg" class="bottom-nav-notch-bg" viewBox="0 0 800 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,20 L356,20 C370,20 374,52 400,52 C426,52 430,20 444,20 L800,20 L800,80 L0,80 Z" fill="#0e1118" />
+          <path d="M0,20 L356,20 C370,20 374,52 400,52 C426,52 430,20 444,20 L800,20" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="1" />
         </svg>
 
-        <button class="nav-item active" data-tab="home">
-          <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        <button class="nav-item active" data-tab="home" data-idx="0">
+          <span class="nav-icon-wrap">
+            <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+          </span>
           <span>หน้าหลัก</span>
         </button>
-        <button class="nav-item" data-tab="history">
-          <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>
+        <button class="nav-item" data-tab="history" data-idx="1">
+          <span class="nav-icon-wrap">
+            <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>
+          </span>
           <span>รายการ</span>
         </button>
-        <button class="nav-item nav-fab" data-tab="add" aria-label="จดรายการ">
-          <span class="nav-fab-btn">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <button class="nav-item" data-tab="add" data-idx="2" aria-label="จดรายการ">
+          <span class="nav-icon-wrap">
+            <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           </span>
           <span>จดเงิน</span>
         </button>
-        <button class="nav-item" data-tab="tax">
-          <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>
+        <button class="nav-item" data-tab="tax" data-idx="3">
+          <span class="nav-icon-wrap">
+            <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>
+          </span>
           <span>ภาษี</span>
         </button>
-        <button class="nav-item" data-tab="settings">
-          <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
+        <button class="nav-item" data-tab="settings" data-idx="4">
+          <span class="nav-icon-wrap">
+            <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
+          </span>
           <span>ตั้งค่า</span>
         </button>
       </nav>

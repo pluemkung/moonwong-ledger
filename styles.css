@@ -560,12 +560,13 @@ body::after {
 .lightbox-actions { display: flex; gap: 8px; padding: 12px 16px; flex-wrap: wrap; }
 .lightbox-actions > * { flex: 1; text-align: center; }
 
-/* ==================== NOTCH BOTTOM NAV (ขาว=ไม่เลือก / เหลือง=กำลังเลือก / เว้าโค้ง Notch ตรงกลาง) ==================== */
+/* ==================== DYNAMIC MOVING NOTCH BOTTOM NAV ==================== */
+/* ปุ่มไม่เลือก = สีขาวทั้งหมด · ปุ่มที่เลือก = ลอยเป็นวงกลมสีเหลือง + หลุมเว้า Notch วิ่งตาม! */
 .bottom-nav {
   position: fixed; bottom: -1px; left: 0; right: 0;
   display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
   background: transparent;
-  padding: 22px 4px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 24px 0 calc(8px + env(safe-area-inset-bottom, 0px));
   transform: translateZ(0);
   overflow: visible;
   z-index: 30;
@@ -573,11 +574,15 @@ body::after {
 
 .bottom-nav-notch-bg {
   position: absolute;
-  left: 0; right: 0; bottom: 0;
-  width: 100%; height: 100%;
+  left: -50%;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
   z-index: -1;
   pointer-events: none;
-  filter: drop-shadow(0 -6px 18px rgba(0, 0, 0, 0.36));
+  transform: translateX(var(--notch-shift, -20%));
+  transition: transform 0.38s cubic-bezier(0.34, 1.32, 0.64, 1);
+  filter: drop-shadow(0 -6px 18px rgba(0, 0, 0, 0.38));
 }
 
 .nav-item {
@@ -586,35 +591,32 @@ body::after {
   border: none; background: transparent;
   color: var(--nav-inactive);
   font-family: inherit; font-size: 11.5px; font-weight: 500;
-  padding: 6px 4px; cursor: pointer; transition: color 0.16s ease, transform 0.12s;
+  padding: 6px 2px; cursor: pointer;
+  transition: color 0.2s ease;
 }
 .nav-item .nav-svg { width: 22px; height: 22px; stroke: currentColor; }
 .nav-item.active { color: var(--nav-active); font-weight: 700; }
 
-/* สีบนแถบล่างมือถือ: ไม่ได้เลือก = สีขาว · เลือกอยู่ = สีเหลือง (ไม่มี dot ใต้หมวด) */
-.bottom-nav .nav-item { color: rgba(255, 255, 255, 0.88); }
-.bottom-nav .nav-item.active { color: var(--yellow); font-weight: 700; }
-
-/* ปุ่มกลาง + วงกลมลอยพอดีในหลุมโค้ง Notch */
-.nav-fab { padding-top: 0; }
-.nav-fab-btn {
-  position: relative;
-  width: 54px; height: 54px;
-  margin-top: -40px;
-  margin-bottom: 2px;
+/* แถบล่างมือถือ: ปุ่มที่ไม่ได้เลือก = สีขาวสะอาดทุกปุ่ม */
+.bottom-nav .nav-item { color: rgba(255, 255, 255, 0.92); padding-top: 2px; }
+.bottom-nav .nav-icon-wrap {
+  width: 44px; height: 30px;
   border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 0.34s cubic-bezier(0.34, 1.45, 0.64, 1),
+              width 0.25s ease, height 0.25s ease,
+              background 0.22s ease, color 0.22s ease, box-shadow 0.25s ease;
+}
+
+/* ปุ่มที่กำลังเลือก: ลอยยกเป็นวงกลมสีเหลืองพอดีหลุมเว้า Notch */
+.bottom-nav .nav-item.active { color: var(--yellow); font-weight: 700; }
+.bottom-nav .nav-item.active .nav-icon-wrap {
+  width: 50px; height: 50px;
+  margin-top: -20px;
+  transform: translateY(-10px);
   background: linear-gradient(145deg, #ffe033 0%, #f5c400 100%);
   color: #0e1118;
-  display: inline-flex; align-items: center; justify-content: center;
   box-shadow: 0 8px 22px rgba(245, 208, 10, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transition: transform 0.15s ease, background 0.16s ease, box-shadow 0.16s ease;
-}
-.nav-fab-btn svg { width: 26px; height: 26px; stroke: currentColor; }
-.nav-fab:active .nav-fab-btn { transform: scale(0.92); }
-.nav-fab.active .nav-fab-btn {
-  background: #ffffff;
-  color: #0e1118;
-  box-shadow: 0 8px 24px rgba(255, 255, 255, 0.35);
 }
 
 /* แถบเครื่องมือจิ๋วเฉพาะหน้าหลักมือถือ + ปุ่มสลับ รายการ/คลังสลิป */
@@ -778,9 +780,9 @@ body { overscroll-behavior-y: none; overflow-x: clip; }
   .partner-owe-bar { flex-wrap: wrap; padding: 13px 14px; }
   .partner-owe-val { font-size: 22px; }
 
-  /* Bottom Nav มือถือแบบ Notch (ติดขอบล่างสนิทไร้ช่องว่าง) */
+  /* Bottom Nav มือถือแบบ Dynamic Moving Notch (ติดขอบล่างสนิท ตรงศูนย์กลางปุ่มเป๊ะ) */
   .bottom-nav {
-    padding: 22px 2px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 24px 0 calc(8px + env(safe-area-inset-bottom, 0px));
   }
   .bottom-nav .nav-item { font-size: 11px; padding: 5px 2px; gap: 3px; }
   .bottom-nav .nav-svg { width: 21px; height: 21px; }
