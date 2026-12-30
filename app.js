@@ -264,43 +264,52 @@ function switchTab(tab) {
 }
 
 function bindEvents() {
+  const on = (id, ev, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(ev, fn);
+  };
+
   const toTop = document.getElementById('btnToTop');
-  window.addEventListener('scroll', () => toTop.classList.toggle('hidden', window.scrollY < 400), { passive: true });
-  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  document.getElementById('txAccount').addEventListener('change', toggleCashEvidence);
-  // แตะตรงไหนก็ได้ในช่องวันที่/เดือน/เวลา ให้เปิดปฏิทินทันที (ไม่ต้องเล็งเฉพาะไอคอนเล็กๆ)
+  if (toTop) {
+    window.addEventListener('scroll', () => toTop.classList.toggle('hidden', window.scrollY < 400), { passive: true });
+    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+  on('txAccount', 'change', toggleCashEvidence);
+
+  // แตะตรงไหนก็ได้ในช่องวันที่/เดือน/เวลา ให้เปิดปฏิทินทันที
   ['dashMonth', 'txDate', 'txTime'].forEach(id => {
     const el = document.getElementById(id);
     if (el && typeof el.showPicker === 'function') {
       el.addEventListener('click', () => { try { el.showPicker(); } catch {} });
     }
   });
-  document.getElementById('btnTheme').addEventListener('click', () => {
+  on('btnTheme', 'click', () => {
     const cur = document.documentElement.getAttribute('data-theme') || 'dark';
     applyTheme(cur === 'dark' ? 'light' : 'dark');
   });
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
-  document.getElementById('btnQuickJumpAdd').addEventListener('click', () => switchTab('add'));
-  document.getElementById('btnTopSettings').addEventListener('click', () => switchTab('settings'));
-  document.getElementById('btnSeeAllTx').addEventListener('click', () => switchTab('history'));
-  document.getElementById('btnManageBooksShortcut').addEventListener('click', () => switchTab('settings'));
-  document.getElementById('btnManageAccShortcut').addEventListener('click', () => switchTab('settings'));
-  document.getElementById('btnCancelEditTx').addEventListener('click', resetTxForm);
+  on('btnQuickJumpAdd', 'click', () => switchTab('add'));
+  on('btnTopSettings', 'click', () => switchTab('settings'));
+  on('btnSeeAllTx', 'click', () => switchTab('history'));
+  on('btnManageBooksShortcut', 'click', () => switchTab('settings'));
+  on('btnManageAccShortcut', 'click', () => switchTab('settings'));
+  on('btnCancelEditTx', 'click', resetTxForm);
 
   // คำนวณยอดหักส่วนของแฟนแบบเรียลไทม์ + สวิตช์เปิด-ปิด + ปุ่มหารครึ่ง
-  document.getElementById('txHasPartner').addEventListener('change', (e) => {
-    const on = e.target.checked;
-    document.getElementById('partnerSplitFields').classList.toggle('hidden', !on);
-    if (!on) {
-      document.getElementById('txPartnerAmt').value = '';
-    } else {
-      document.getElementById('txPartnerAmt').focus();
+  on('txHasPartner', 'change', (e) => {
+    const onState = e.target.checked;
+    const fields = document.getElementById('partnerSplitFields');
+    if (fields) fields.classList.toggle('hidden', !onState);
+    const amtEl = document.getElementById('txPartnerAmt');
+    if (amtEl) {
+      if (!onState) amtEl.value = '';
+      else amtEl.focus();
     }
     updatePartnerPreview();
   });
-  document.getElementById('btnPartnerHalf').addEventListener('click', () => {
+  on('btnPartnerHalf', 'click', () => {
     const full = parseFloat(document.getElementById('txAmount').value) || 0;
     if (full <= 0) {
       showToast('กรุณาใส่ยอดเงินเต็มก่อนกดหารครึ่งค่ะ');
@@ -310,18 +319,18 @@ function bindEvents() {
     document.getElementById('txPartnerAmt').value = half;
     updatePartnerPreview();
   });
-  document.getElementById('txAmount').addEventListener('input', updatePartnerPreview);
-  document.getElementById('txPartnerAmt').addEventListener('input', updatePartnerPreview);
-  document.getElementById('btnSettlePartner').addEventListener('click', handleSettlePartner);
-  document.getElementById('txMerchantSelect').addEventListener('change', updateCounterpartyField);
-  document.getElementById('txBook').addEventListener('change', (e) => {
+  on('txAmount', 'input', updatePartnerPreview);
+  on('txPartnerAmt', 'input', updatePartnerPreview);
+  on('btnSettlePartner', 'click', handleSettlePartner);
+  on('txMerchantSelect', 'change', updateCounterpartyField);
+  on('txBook', 'change', (e) => {
     selectedBookId = e.target.value;
     localStorage.setItem(STORAGE_KEYS.LAST_BOOK, selectedBookId);
     updateSelectColors();
     renderCategoryChips();
     syncBookDefaults();
   });
-  document.getElementById('txCategory').addEventListener('change', (e) => {
+  on('txCategory', 'change', (e) => {
     selectedCatId = e.target.value;
     updateSelectColors();
   });
@@ -337,8 +346,8 @@ function bindEvents() {
       }));
       renderTaxCalculator();
     };
-    document.getElementById(id).addEventListener('input', onTaxInput);
-    document.getElementById(id).addEventListener('change', onTaxInput);
+    on(id, 'input', onTaxInput);
+    on(id, 'change', onTaxInput);
   });
 
   // Tx Type Switcher
@@ -351,7 +360,7 @@ function bindEvents() {
   });
 
   // Auto-select destination MAKE pocket when choosing To Book in transfer
-  document.getElementById('txToBook').addEventListener('change', (e) => {
+  on('txToBook', 'change', (e) => {
     const toBook = state.books.find(b => b.id === e.target.value);
     if (toBook && toBook.default_account_id) {
       document.getElementById('txToAccount').value = toBook.default_account_id;
@@ -359,7 +368,7 @@ function bindEvents() {
   });
 
   // Receipt photo on transaction form
-  document.getElementById('txReceipt').addEventListener('change', async (e) => {
+  on('txReceipt', 'change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     try {
@@ -375,10 +384,10 @@ function bindEvents() {
       showToast('อ่านรูปไม่สำเร็จค่ะ');
     }
   });
-  document.getElementById('btnClearReceipt').addEventListener('click', clearReceipt);
+  on('btnClearReceipt', 'click', clearReceipt);
 
   // Standalone receipt upload in Vault
-  document.getElementById('standaloneReceiptInput').addEventListener('change', async (e) => {
+  on('standaloneReceiptInput', 'change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     try {
@@ -404,35 +413,35 @@ function bindEvents() {
   });
 
   // Forms
-  document.getElementById('txForm').addEventListener('submit', handleAddTransaction);
-  document.getElementById('bookEditorForm').addEventListener('submit', handleSaveBook);
-  document.getElementById('btnCancelEditBook').addEventListener('click', resetBookEditor);
-  document.getElementById('addAccountForm').addEventListener('submit', handleAddAccount);
-  document.getElementById('categoryEditorForm').addEventListener('submit', handleSaveCat);
-  document.getElementById('btnCancelEditCat').addEventListener('click', resetCatEditor);
+  on('txForm', 'submit', handleAddTransaction);
+  on('bookEditorForm', 'submit', handleSaveBook);
+  on('btnCancelEditBook', 'click', resetBookEditor);
+  on('addAccountForm', 'submit', handleAddAccount);
+  on('categoryEditorForm', 'submit', handleSaveCat);
+  on('btnCancelEditCat', 'click', resetCatEditor);
 
   // Filters
-  document.getElementById('dashMonth').addEventListener('change', renderHome);
-  document.getElementById('dashBookFilter').addEventListener('change', renderHome);
-  document.getElementById('histSearch').addEventListener('input', renderHistory);
-  document.getElementById('histBookFilter').addEventListener('change', renderHistory);
-  document.getElementById('histTypeFilter').addEventListener('change', renderHistory);
-  document.getElementById('recSearch').addEventListener('input', renderReceipts);
-  document.getElementById('recBookFilter').addEventListener('change', renderReceipts);
+  on('dashMonth', 'change', renderHome);
+  on('dashBookFilter', 'change', renderHome);
+  on('histSearch', 'input', renderHistory);
+  on('histBookFilter', 'change', renderHistory);
+  on('histTypeFilter', 'change', renderHistory);
+  on('recSearch', 'input', renderReceipts);
+  on('recBookFilter', 'change', renderReceipts);
 
   // Settings
-  document.getElementById('btnSaveConfig').addEventListener('click', handleSaveConfig);
-  document.getElementById('btnPullSheet').addEventListener('click', () => pullFromSheet(false));
-  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
-  document.getElementById('btnExportTaxReport').addEventListener('click', exportRdCashReport);
-  document.getElementById('btnSyncQueue').addEventListener('click', () => flushQueue(false));
+  on('btnSaveConfig', 'click', handleSaveConfig);
+  on('btnPullSheet', 'click', () => pullFromSheet(false));
+  on('btnExportCsv', 'click', exportCsv);
+  on('btnExportTaxReport', 'click', exportRdCashReport);
+  on('btnSyncQueue', 'click', () => flushQueue(false));
 
   // Lightbox
-  document.getElementById('lbClose').addEventListener('click', closeLightbox);
-  document.getElementById('lightbox').addEventListener('click', (e) => {
+  on('lbClose', 'click', closeLightbox);
+  on('lightbox', 'click', (e) => {
     if (e.target.id === 'lightbox') closeLightbox();
   });
-  document.getElementById('lbDelete').addEventListener('click', handleDeleteLightboxReceipt);
+  on('lbDelete', 'click', handleDeleteLightboxReceipt);
 }
 
 // ==================== Render ====================

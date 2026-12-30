@@ -168,13 +168,19 @@
                 <input id="txAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required />
               </div>
 
-              <!-- ช่องจ่ายแทนแฟน (โผล่เฉพาะรายจ่าย — ปล่อยว่างถ้าไม่มี) -->
+              <!-- ติ๊กจ่ายแทนแฟน (ซ่อนช่องกรอกไว้จนกว่าจะติ๊ก) -->
               <div id="partnerSplitWrap" class="partner-split-box">
-                <div class="partner-split-row">
-                  <label for="txPartnerAmt">จ่ายแทนแฟน (ถ้ามี)</label>
-                  <input id="txPartnerAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" />
+                <label class="partner-toggle">
+                  <input id="txHasPartner" type="checkbox" />
+                  <span>มีส่วนที่จ่ายแทนแฟน</span>
+                </label>
+                <div id="partnerSplitFields" class="partner-split-fields hidden">
+                  <div class="partner-split-row">
+                    <input id="txPartnerAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="ยอดส่วนของแฟน (บาท)" />
+                    <button type="button" id="btnPartnerHalf" class="btn-outline btn-half">หารครึ่ง</button>
+                  </div>
+                  <div id="partnerSplitPreview" class="partner-split-preview hidden"></div>
                 </div>
-                <div id="partnerSplitPreview" class="partner-split-preview hidden"></div>
               </div>
 
               <div class="field">
