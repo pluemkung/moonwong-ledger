@@ -286,6 +286,7 @@ function bindEvents() {
   document.getElementById('txAmount').addEventListener('input', updatePartnerPreview);
   document.getElementById('txPartnerAmt').addEventListener('input', updatePartnerPreview);
   document.getElementById('btnSettlePartner').addEventListener('click', handleSettlePartner);
+  document.getElementById('txMerchantSelect').addEventListener('change', updateCounterpartyField);
 
   // Tax calculator live inputs (พร้อมเซฟลงเครื่อง)
   ['taxYearSelect', 'deductSso', 'deductInsure', 'deductFund', 'deductOther'].forEach(id => {
@@ -490,7 +491,53 @@ function updateFormByType() {
     renderCategoryChips();
   }
   updatePartnerPreview();
+  updateCounterpartyField();
   syncBookDefaults();
+}
+
+function updateCounterpartyField() {
+  const sel = document.getElementById('txMerchantSelect');
+  const inp = document.getElementById('txCounterparty');
+  const lbl = document.getElementById('lblCounterparty');
+  if (currentType === 'expense') {
+    lbl.textContent = 'ร้านค้า';
+    sel.classList.remove('hidden');
+    inp.classList.toggle('hidden', sel.value !== '__other__');
+  } else {
+    lbl.textContent = 'ลูกค้า / คู่ค้า';
+    sel.classList.add('hidden');
+    inp.classList.remove('hidden');
+  }
+}
+
+function getCounterpartyValue() {
+  if (currentType === 'expense') {
+    const selVal = document.getElementById('txMerchantSelect').value;
+    if (selVal === '__other__') return document.getElementById('txCounterparty').value.trim();
+    return selVal;
+  }
+  return document.getElementById('txCounterparty').value.trim();
+}
+
+function setCounterpartyValue(val) {
+  const v = (val || '').trim();
+  const sel = document.getElementById('txMerchantSelect');
+  const inp = document.getElementById('txCounterparty');
+  if (currentType === 'expense') {
+    if (!v) {
+      sel.value = '';
+      inp.value = '';
+    } else if (v === '7-Eleven' || v === 'CJ More') {
+      sel.value = v;
+      inp.value = '';
+    } else {
+      sel.value = '__other__';
+      inp.value = v;
+    }
+  } else {
+    inp.value = v;
+  }
+  updateCounterpartyField();
 }
 
 function updatePartnerPreview() {
@@ -827,7 +874,7 @@ async function startEditTx(id) {
     document.getElementById('txToBook').value = t.to_book_id || '';
     document.getElementById('txToAccount').value = t.to_account_id || '';
   }
-  document.getElementById('txCounterparty').value = t.counterparty || '';
+  setCounterpartyValue(t.counterparty || '');
   document.getElementById('txNote').value = t.note || '';
   toggleCashEvidence();
 
@@ -853,7 +900,7 @@ function resetTxForm() {
   document.getElementById('txPartnerAmt').value = '';
   document.getElementById('partnerSplitPreview').classList.add('hidden');
   document.getElementById('txTime').value = getNowTimeStr();
-  document.getElementById('txCounterparty').value = '';
+  setCounterpartyValue('');
   document.getElementById('txNote').value = '';
   clearReceipt();
 }
@@ -894,9 +941,10 @@ async function handleAddTransaction(e) {
   }
 
   // เงินสดต้องบอกด้วยว่าจ่ายให้ใคร และเพื่ออะไร
+  const counterparty = getCounterpartyValue();
   const isCash = isCashAccount(accVal);
-  if (isCash && (!document.getElementById('txCounterparty').value.trim() || !document.getElementById('txNote').value.trim())) {
-    showToast('เงินสดต้องกรอกลูกค้าหรือร้านค้า และหมายเหตุให้ครบค่ะ');
+  if (isCash && (!counterparty || !document.getElementById('txNote').value.trim())) {
+    showToast('เงินสดต้องระบุร้านค้า/ลูกค้า และหมายเหตุให้ครบค่ะ');
     return;
   }
 
@@ -905,7 +953,6 @@ async function handleAddTransaction(e) {
   const catObj = state.categories.find(c => c.id === catId);
   const dateVal = document.getElementById('txDate').value;
   const timeVal = document.getElementById('txTime').value || getNowTimeStr();
-  const counterparty = document.getElementById('txCounterparty').value.trim();
   let note = document.getElementById('txNote').value.trim();
   if (partnerAmt > 0 && !note.includes('จ่ายแทนแฟน')) {
     note = `${note ? note + ' ' : ''}(สลิปเต็ม ${formatBaht(fullAmount)} จ่ายแทนแฟน ${formatBaht(partnerAmt)})`;

@@ -256,8 +256,14 @@
                     <select id="txAccount"></select>
                   </div>
                   <div class="field">
-                    <label>ลูกค้า หรือ ร้านค้า</label>
-                    <input id="txCounterparty" type="text" placeholder="เช่น CJ / 7-11" />
+                    <label id="lblCounterparty">ร้านค้า</label>
+                    <select id="txMerchantSelect">
+                      <option value="">ไม่ระบุ</option>
+                      <option value="7-Eleven">7-Eleven</option>
+                      <option value="CJ More">CJ More</option>
+                      <option value="__other__">อื่นๆ (พิมพ์เอง)</option>
+                    </select>
+                    <input id="txCounterparty" type="text" placeholder="พิมพ์ชื่อร้านค้า หรือ ลูกค้า" class="hidden" style="margin-top:8px;" />
                   </div>
                 </div>
               </details>
