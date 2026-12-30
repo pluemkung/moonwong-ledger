@@ -268,6 +268,13 @@ function bindEvents() {
   window.addEventListener('scroll', () => toTop.classList.toggle('hidden', window.scrollY < 400), { passive: true });
   toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   document.getElementById('txAccount').addEventListener('change', toggleCashEvidence);
+  // แตะตรงไหนก็ได้ในช่องวันที่/เดือน/เวลา ให้เปิดปฏิทินทันที (ไม่ต้องเล็งเฉพาะไอคอนเล็กๆ)
+  ['dashMonth', 'txDate', 'txTime'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && typeof el.showPicker === 'function') {
+      el.addEventListener('click', () => { try { el.showPicker(); } catch {} });
+    }
+  });
   document.getElementById('btnTheme').addEventListener('click', () => {
     const cur = document.documentElement.getAttribute('data-theme') || 'dark';
     applyTheme(cur === 'dark' ? 'light' : 'dark');
@@ -282,7 +289,27 @@ function bindEvents() {
   document.getElementById('btnManageAccShortcut').addEventListener('click', () => switchTab('settings'));
   document.getElementById('btnCancelEditTx').addEventListener('click', resetTxForm);
 
-  // คำนวณยอดหักส่วนของแฟนแบบเรียลไทม์
+  // คำนวณยอดหักส่วนของแฟนแบบเรียลไทม์ + สวิตช์เปิด-ปิด + ปุ่มหารครึ่ง
+  document.getElementById('txHasPartner').addEventListener('change', (e) => {
+    const on = e.target.checked;
+    document.getElementById('partnerSplitFields').classList.toggle('hidden', !on);
+    if (!on) {
+      document.getElementById('txPartnerAmt').value = '';
+    } else {
+      document.getElementById('txPartnerAmt').focus();
+    }
+    updatePartnerPreview();
+  });
+  document.getElementById('btnPartnerHalf').addEventListener('click', () => {
+    const full = parseFloat(document.getElementById('txAmount').value) || 0;
+    if (full <= 0) {
+      showToast('กรุณาใส่ยอดเงินเต็มก่อนกดหารครึ่งค่ะ');
+      return;
+    }
+    const half = Number((full / 2).toFixed(2));
+    document.getElementById('txPartnerAmt').value = half;
+    updatePartnerPreview();
+  });
   document.getElementById('txAmount').addEventListener('input', updatePartnerPreview);
   document.getElementById('txPartnerAmt').addEventListener('input', updatePartnerPreview);
   document.getElementById('btnSettlePartner').addEventListener('click', handleSettlePartner);
@@ -563,9 +590,10 @@ function setCounterpartyValue(val) {
 
 function updatePartnerPreview() {
   const preview = document.getElementById('partnerSplitPreview');
+  const checked = document.getElementById('txHasPartner').checked;
   const full = parseFloat(document.getElementById('txAmount').value) || 0;
-  const partner = parseFloat(document.getElementById('txPartnerAmt').value) || 0;
-  if (currentType !== 'expense' || partner <= 0 || full <= 0) {
+  const partner = checked ? (parseFloat(document.getElementById('txPartnerAmt').value) || 0) : 0;
+  if (currentType !== 'expense' || !checked || partner <= 0 || full <= 0) {
     preview.classList.add('hidden');
     return;
   }
@@ -898,7 +926,10 @@ async function startEditTx(id) {
   updateFormByType();
 
   document.getElementById('txAmount').value = t.amount;
-  document.getElementById('txPartnerAmt').value = Number(t.partner_amount) > 0 ? t.partner_amount : '';
+  const hasPartner = Number(t.partner_amount) > 0;
+  document.getElementById('txHasPartner').checked = hasPartner;
+  document.getElementById('partnerSplitFields').classList.toggle('hidden', !hasPartner);
+  document.getElementById('txPartnerAmt').value = hasPartner ? t.partner_amount : '';
   updatePartnerPreview();
   document.getElementById('txDate').value = t.date;
   document.getElementById('txTime').value = t.time || getNowTimeStr();
@@ -930,6 +961,8 @@ function resetTxForm() {
   document.getElementById('btnSubmitTx').textContent = 'บันทึกรายการ';
   document.getElementById('btnCancelEditTx').classList.add('hidden');
   document.getElementById('txAmount').value = '';
+  document.getElementById('txHasPartner').checked = false;
+  document.getElementById('partnerSplitFields').classList.add('hidden');
   document.getElementById('txPartnerAmt').value = '';
   document.getElementById('partnerSplitPreview').classList.add('hidden');
   document.getElementById('txTime').value = getNowTimeStr();
@@ -949,8 +982,9 @@ async function handleAddTransaction(e) {
     return;
   }
 
-  // หักส่วนที่จ่ายแทนแฟนออกให้อัตโนมัติ (เฉพาะรายจ่าย)
-  const partnerAmt = currentType === 'expense' ? (parseFloat(document.getElementById('txPartnerAmt').value) || 0) : 0;
+  // หักส่วนที่จ่ายแทนแฟนออกให้อัตโนมัติ (เฉพาะรายจ่ายและติ๊กเปิดอยู่)
+  const hasPartnerChecked = currentType === 'expense' && document.getElementById('txHasPartner').checked;
+  const partnerAmt = hasPartnerChecked ? (parseFloat(document.getElementById('txPartnerAmt').value) || 0) : 0;
   if (partnerAmt < 0 || partnerAmt > fullAmount) {
     showToast('ยอดจ่ายแทนแฟนต้องไม่เกินยอดเต็มค่ะ');
     return;
