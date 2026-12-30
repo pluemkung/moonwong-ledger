@@ -1,81 +1,81 @@
 /* ================================================================
-   MOONWONG LEDGER — Emerald Private Bank × Liquid Glass
-   Minimalist Luxury, Soft Frosted Glass, Eye-Friendly WCAG AA+
+   MOONWONG LEDGER — VisionOS Titanium × Spatial Liquid Glass
+   Ultra-Clean Apple Minimalism, Frosted Glass, Eye-Friendly WCAG AA+
    ================================================================ */
 
 :root {
   color-scheme: dark;
-  /* โหมดมืด: Emerald Private Bank + กระจกฝ้า Liquid Glass นุ่มตา */
-  --bg: #080d0c;
-  --aurora-1: rgba(16, 185, 129, 0.13);
-  --aurora-2: rgba(20, 184, 166, 0.09);
-  --aurora-3: rgba(212, 180, 117, 0.06);
-  --surface: rgba(14, 23, 21, 0.74);
-  --surface-2: rgba(22, 35, 31, 0.80);
-  --input-bg: rgba(9, 16, 14, 0.72);
-  --glass-shine: linear-gradient(150deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 48%, rgba(0, 0, 0, 0.10) 100%);
-  --glass-inset: inset 0 1px 0 rgba(209, 250, 229, 0.12);
-  --nav-bg: rgba(9, 15, 14, 0.92);
-  --topbar-bg: rgba(9, 15, 14, 0.80);
-  --border: rgba(209, 250, 229, 0.09);
-  --border-light: rgba(209, 250, 229, 0.18);
-  --text: #f0f5f3;
-  --muted: #96aaa3;
-  --nav-inactive: #82968f;
+  /* โหมดมืด: Space Black Titanium + กระจกฝ้า VisionOS นุ่มตาไร้แสงจ้า */
+  --bg: #0c0d10;
+  --aurora-1: rgba(226, 232, 240, 0.09);
+  --aurora-2: rgba(148, 163, 184, 0.07);
+  --aurora-3: rgba(186, 230, 253, 0.05);
+  --surface: rgba(26, 28, 34, 0.68);
+  --surface-2: rgba(40, 43, 52, 0.74);
+  --input-bg: rgba(15, 17, 22, 0.68);
+  --glass-shine: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.035) 100%);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --nav-bg: rgba(14, 15, 19, 0.90);
+  --topbar-bg: rgba(14, 15, 19, 0.76);
+  --border: rgba(255, 255, 255, 0.11);
+  --border-light: rgba(255, 255, 255, 0.22);
+  --text: #f5f5f7;
+  --muted: #a1a1aa;
+  --nav-inactive: #8e8e93;
   --nav-active: #ffffff;
 
-  --yellow: #2dd49c;
-  --yellow-hover: #4ae3af;
-  --yellow-ink: #061a14;
-  --accent-text: #34d399;
+  --yellow: #e5e7eb;
+  --yellow-hover: #ffffff;
+  --yellow-ink: #0c0d10;
+  --accent-text: #f5f5f7;
 
   --income: #34d399;
-  --expense: #f47280;
-  --transfer: #67e8f9;
+  --expense: #f87171;
+  --transfer: #64d2ff;
 
-  --seg-expense-bg: #be2d46;
-  --seg-income-bg: #0f8a60;
-  --seg-transfer-bg: #0e7490;
+  --seg-expense-bg: #c93445;
+  --seg-income-bg: #1f8a5b;
+  --seg-transfer-bg: #2563eb;
 
   --radius: 12px;
   --radius-lg: 18px;
-  --card-shadow: 0 12px 34px rgba(0, 0, 0, 0.38);
+  --card-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  /* โหมดสว่าง: Frosted Mint-Alabaster Private Bank สบายตาไม่แสบตา */
-  --bg: #f2f6f4;
-  --aurora-1: rgba(16, 185, 129, 0.14);
-  --aurora-2: rgba(20, 184, 166, 0.10);
-  --aurora-3: rgba(212, 180, 117, 0.09);
-  --surface: rgba(255, 255, 255, 0.84);
-  --surface-2: rgba(235, 243, 239, 0.90);
-  --input-bg: rgba(255, 255, 255, 0.88);
-  --glass-shine: linear-gradient(150deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.56) 55%, rgba(220, 235, 228, 0.24) 100%);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 1);
-  --nav-bg: rgba(10, 20, 17, 0.95);
-  --topbar-bg: rgba(242, 246, 244, 0.82);
-  --border: rgba(13, 42, 34, 0.09);
-  --border-light: rgba(13, 42, 34, 0.18);
-  --text: #0d1f1a;
-  --muted: #4a635b;
-  --nav-inactive: #7d938b;
+  /* โหมดสว่าง: Frosted Pearl Silver × Natural Titanium สะอาดหรูสบายตา */
+  --bg: #eef0f4;
+  --aurora-1: rgba(255, 255, 255, 0.75);
+  --aurora-2: rgba(148, 163, 184, 0.18);
+  --aurora-3: rgba(186, 230, 253, 0.16);
+  --surface: rgba(255, 255, 255, 0.76);
+  --surface-2: rgba(235, 238, 244, 0.88);
+  --input-bg: rgba(255, 255, 255, 0.84);
+  --glass-shine: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.55) 52%, rgba(226, 232, 240, 0.26) 100%);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  --nav-bg: rgba(16, 17, 22, 0.94);
+  --topbar-bg: rgba(238, 240, 244, 0.78);
+  --border: rgba(15, 23, 42, 0.09);
+  --border-light: rgba(15, 23, 42, 0.18);
+  --text: #111216;
+  --muted: #525560;
+  --nav-inactive: #8a8d98;
   --nav-active: #ffffff;
 
-  --yellow: #0f7a5a;
-  --yellow-hover: #0b664b;
+  --yellow: #181a20;
+  --yellow-hover: #2b2e38;
   --yellow-ink: #ffffff;
-  --accent-text: #0b6b4f;
+  --accent-text: #181a20;
 
-  --income: #0d7a55;
-  --expense: #be2240;
-  --transfer: #0e7490;
+  --income: #147a4c;
+  --expense: #c4273b;
+  --transfer: #1d5fa7;
 
-  --seg-expense-bg: #be2240;
-  --seg-income-bg: #0d7a55;
-  --seg-transfer-bg: #0e7490;
-  --card-shadow: 0 8px 26px rgba(10, 32, 26, 0.07);
+  --seg-expense-bg: #c4273b;
+  --seg-income-bg: #147a4c;
+  --seg-transfer-bg: #1d5fa7;
+  --card-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -137,8 +137,8 @@ body::after {
 }
 
 .ef-accent-bar {
-  height: 2px; width: 100%;
-  background: linear-gradient(90deg, transparent 0%, rgba(45, 212, 156, 0.65) 50%, transparent 100%);
+  height: 1.5px; width: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.42) 50%, transparent 100%);
   flex-shrink: 0;
 }
 
@@ -239,12 +239,12 @@ body::after {
   display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start;
 }
 
-/* Panel Card — Liquid Frosted Glass */
+/* Panel Card — VisionOS Spatial Frosted Glass */
 .card.ef-panel {
   position: relative;
   background: var(--glass-shine), var(--surface);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 20px;
@@ -408,17 +408,17 @@ body::after {
 }
 .kpi-card.net {
   background:
-    radial-gradient(circle at 100% 0%, rgba(45, 212, 156, 0.14), transparent 62%),
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.10), transparent 62%),
     var(--glass-shine), var(--surface);
 }
 .kpi-card.income {
   background:
-    radial-gradient(circle at 100% 0%, rgba(52, 211, 153, 0.11), transparent 62%),
+    radial-gradient(circle at 100% 0%, rgba(52, 211, 153, 0.09), transparent 62%),
     var(--glass-shine), var(--surface);
 }
 .kpi-card.expense {
   background:
-    radial-gradient(circle at 100% 0%, rgba(244, 114, 128, 0.12), transparent 62%),
+    radial-gradient(circle at 100% 0%, rgba(248, 113, 113, 0.09), transparent 62%),
     var(--glass-shine), var(--surface);
 }
 .kpi-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
@@ -453,7 +453,7 @@ body::after {
 .tax-result-box {
   margin-top: 12px; padding: 14px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(45, 212, 156, 0.11), transparent 60%),
+    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.08), transparent 60%),
     var(--glass-shine), var(--input-bg);
   border: 1px solid var(--border); border-radius: 13px;
   box-shadow: var(--glass-inset);
@@ -607,7 +607,7 @@ body::after {
   filter: drop-shadow(0 -6px 16px rgba(0, 0, 0, 0.4));
 }
 
-/* วงกลมหยกเมทัลลิกที่สไลด์วิ่งตามคลื่นโค้งไปทุกแท็บ (ศูนย์กลาง y = 6 + 24 = 30px) */
+/* วงกลมไทเทเนียมเงินที่สไลด์วิ่งตามคลื่นโค้งไปทุกแท็บ (ศูนย์กลาง y = 6 + 24 = 30px) */
 .notch-orb {
   position: absolute;
   top: 6px;
@@ -615,8 +615,8 @@ body::after {
   width: 48px; height: 48px;
   margin-left: -24px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #4ce6b3 0%, #15996e 100%);
-  box-shadow: 0 6px 18px rgba(45, 212, 156, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  background: linear-gradient(145deg, #ffffff 0%, #cfd4dc 100%);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transform: translateX(var(--orb-x, 10vw));
   transition: transform 0.42s cubic-bezier(0.32, 1.22, 0.56, 1);
   z-index: 1;
@@ -642,7 +642,7 @@ body::after {
   display: inline-flex; align-items: center; justify-content: center;
   transition: transform 0.34s cubic-bezier(0.32, 1.28, 0.56, 1), color 0.2s ease;
 }
-.bottom-nav .nav-item.active { color: var(--yellow); font-weight: 700; }
+.bottom-nav .nav-item.active { color: #ffffff; font-weight: 700; }
 .bottom-nav .nav-item.active .nav-icon-wrap {
   transform: translateY(-20px);
   color: #0e1118;
@@ -693,7 +693,7 @@ body::after {
   .side-nav .nav-item:hover { background: rgba(255,255,255,0.06); color: #d1d5db; }
   .side-nav .nav-item.active {
     background: rgba(255,255,255,0.1); color: var(--nav-active);
-    border-left: 3px solid var(--yellow);
+    border-left: 3px solid #e5e7eb;
   }
   .sidebar-footer { padding: 16px; border-top: 1px solid #2a303c; }
 
@@ -1213,9 +1213,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   cursor: pointer;
   animation: livePillIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.toast.is-success { --pill-bg: linear-gradient(135deg, rgba(15, 138, 96, 0.94), rgba(11, 107, 75, 0.94)); --pill-ink: #ffffff; }
-.toast.is-error   { --pill-bg: linear-gradient(135deg, rgba(190, 45, 70, 0.94), rgba(159, 28, 52, 0.94)); --pill-ink: #ffffff; }
-.toast.is-info    { --pill-bg: linear-gradient(135deg, rgba(45, 212, 156, 0.95), rgba(20, 168, 122, 0.95)); --pill-ink: #061a14; }
+.toast.is-success { --pill-bg: linear-gradient(135deg, rgba(31, 138, 91, 0.94), rgba(20, 112, 72, 0.94)); --pill-ink: #ffffff; }
+.toast.is-error   { --pill-bg: linear-gradient(135deg, rgba(201, 52, 69, 0.94), rgba(168, 34, 51, 0.94)); --pill-ink: #ffffff; }
+.toast.is-info    { --pill-bg: linear-gradient(135deg, rgba(235, 238, 244, 0.96), rgba(209, 215, 224, 0.96)); --pill-ink: #0c0d10; }
 
 .live-pill-icon {
   width: 20px; height: 20px; flex-shrink: 0;
