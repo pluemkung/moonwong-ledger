@@ -715,9 +715,20 @@ function updatePartnerPreview() {
   const own = full - partner;
   preview.classList.remove('hidden');
   if (own < 0) {
-    preview.textContent = 'ยอดจ่ายแทนแฟนมากกว่ายอดเต็มไม่ได้ค่ะ';
+    preview.innerHTML = `<div class="split-err">ยอดของแฟนเกินยอดเต็มค่ะ</div>`;
   } else {
-    preview.textContent = `บันทึกยอดตามสลิป ${formatBaht(full)} (รายจ่ายจริงของคุณ ${formatBaht(own)} · รอแฟนโอนคืน ${formatBaht(partner)})`;
+    preview.innerHTML = `
+      <div class="split-summary-grid">
+        <div class="split-chip">
+          <span>ของคุณ</span>
+          <strong>${formatBaht(own)}</strong>
+        </div>
+        <div class="split-chip partner">
+          <span>แฟนคืน</span>
+          <strong>${formatBaht(partner)}</strong>
+        </div>
+      </div>
+    `;
   }
 }
 
@@ -1198,7 +1209,7 @@ async function handleAddTransaction(e) {
     state.transactions.unshift(tx);
     queue.push({ action: 'add_transaction', transaction: tx });
     showToast(partnerAmt > 0
-      ? `บันทึกแล้ว ของคุณ ${formatBaht(fullAmount - partnerAmt)} รอแฟนคืน ${formatBaht(partnerAmt)}`
+      ? `บันทึกแล้ว · คุณ ${formatBaht(fullAmount - partnerAmt)} / แฟนคืน ${formatBaht(partnerAmt)}`
       : (catId === REFUND_CAT ? 'บันทึกเงินแฟนโอนคืนแล้วค่ะ' : 'บันทึกรายการเรียบร้อยแล้วค่ะ'));
   }
 

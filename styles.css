@@ -787,9 +787,21 @@ body { overscroll-behavior-y: none; overflow-x: clip; }
 .partner-split-row input:focus { border-color: #ec4899; }
 .btn-half { padding: 9px 12px; font-size: 13.5px; white-space: nowrap; flex-shrink: 0; }
 .partner-split-preview {
-  margin-top: 8px; font-size: 13px; font-weight: 500; color: var(--accent-text);
-  word-break: break-word;
+  margin-top: 10px;
 }
+.split-summary-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.split-chip {
+  padding: 8px 10px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.split-chip span { font-size: 11.5px; color: var(--muted); }
+.split-chip strong { font-family: 'JetBrains Mono', 'Kanit', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); }
+.split-chip.partner { border-color: rgba(236, 72, 153, 0.38); }
+.split-chip.partner strong { color: #ec4899; }
+.split-err { font-size: 13px; font-weight: 600; color: var(--expense); }
 
 .ef-details {
   border: 1px solid var(--border); border-radius: 12px;
