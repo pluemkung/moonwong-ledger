@@ -865,6 +865,49 @@ body { overscroll-behavior-y: none; overflow-x: clip; }
   border-left: 4px solid var(--yellow); border-radius: var(--radius);
 }
 
+/* Unified Cross-Platform Select & Date Inputs (iOS = Android = Desktop เท่ากันเป๊ะ ลูกศรไม่ชิดขอบ) */
+.field input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+.field select,
+.filter-bar input,
+.filter-bar select {
+  min-height: 48px;
+  line-height: 1.35;
+}
+
+.field select,
+.filter-bar select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding: 11px 42px 11px 14px !important;
+  background-color: var(--input-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 17px 17px;
+  cursor: pointer;
+}
+
+html[data-theme="light"] .field select,
+html[data-theme="light"] .filter-bar select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.field select.color-select {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 0% 50%, color-mix(in srgb, var(--select-color, var(--yellow)) 16%, transparent), transparent 55%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 14px center, 0 0;
+  background-size: 17px 17px, 100% 100%;
+}
+
+html[data-theme="light"] .field select.color-select {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 0% 50%, color-mix(in srgb, var(--select-color, var(--yellow)) 16%, transparent), transparent 55%);
+}
+
 /* ไอคอนปฏิทินและนาฬิกาให้เห็นชัดและกดง่าย (ใช้ color-scheme ให้สีไอคอนตรงโหมดอัตโนมัติ) */
 input[type="date"], input[type="month"], input[type="time"] { cursor: pointer; }
 input[type="date"]::-webkit-calendar-picker-indicator,
