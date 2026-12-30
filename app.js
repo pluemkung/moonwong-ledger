@@ -1904,10 +1904,45 @@ function escapeHtml(str) {
 }
 
 let toastTimer;
-function showToast(msg) {
+function showToast(msg, forceType) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.remove('hidden');
+  if (!el) return;
+
+  // แยกประเภทสีและป้ายสถานะอัตโนมัติ
+  let type = forceType;
+  if (!type) {
+    if (/ไม่สำเร็จ|ไม่ได้|ต้อง|กรุณา|เกิน|ไม่สามารถ|ไม่พบ|ผิด|ค้าง/.test(msg)) type = 'error';
+    else if (/กำลัง|แนบสลิป/.test(msg)) type = 'info';
+    else type = 'success';
+  }
+
+  const meta = {
+    success: {
+      cls: 'is-success',
+      badge: 'สำเร็จ',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+    },
+    error: {
+      cls: 'is-error',
+      badge: 'แจ้งเตือน',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>`,
+    },
+    info: {
+      cls: 'is-info',
+      badge: 'สถานะ',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`,
+    },
+  }[type] || { cls: 'is-success', badge: 'แจ้งเตือน', icon: '' };
+
+  el.className = `toast ${meta.cls}`;
+  el.innerHTML = `
+    <div class="toast-icon" aria-hidden="true">${meta.icon}</div>
+    <div class="toast-content">
+      <span class="toast-badge">${meta.badge}</span>
+      <div class="toast-msg">${escapeHtml(msg)}</div>
+    </div>
+  `;
+  el.onclick = () => el.classList.add('hidden');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
 }
