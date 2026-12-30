@@ -355,6 +355,16 @@ function bindEvents() {
   });
   on('btnToggleSidebar', 'click', toggleSidebar);
   on('sidebarBackdrop', 'click', closeMobileSidebar);
+  const onSheetIconClick = () => {
+    if (!config.apiUrl || !config.apiToken) {
+      switchTab('settings');
+      showToast('ยังไม่ได้เชื่อมต่อชีท กรุณาตั้งค่าก่อนค่ะ');
+    } else {
+      syncAll();
+    }
+  };
+  on('syncBadge', 'click', onSheetIconClick);
+  on('syncBadgeDesktop', 'click', onSheetIconClick);
   on('btnTheme', 'click', (e) => {
     const cur = document.documentElement.getAttribute('data-theme') || 'dark';
     const next = cur === 'dark' ? 'light' : 'dark';
@@ -1827,18 +1837,25 @@ async function pullFromSheet(silent) {
 
 function updateSyncBadge(connected) {
   const badges = [document.getElementById('syncBadge'), document.getElementById('syncBadgeDesktop')];
+  let status = 'offline';
+  let label = 'ยังไม่เชื่อมต่อชีท (แตะเพื่อตั้งค่า)';
+  if (connected === true || connected === 'online') {
+    status = 'online';
+    label = 'เชื่อมต่อชีทปกติ (แตะเพื่อซิงก์)';
+  } else if (connected === false || connected === 'error') {
+    status = (config.apiUrl && config.apiToken) ? 'error' : 'offline';
+    label = status === 'error' ? 'เชื่อมต่อชีทมีปัญหา (แตะเพื่อลองใหม่)' : 'ยังไม่เชื่อมต่อชีท (แตะเพื่อตั้งค่า)';
+  } else if (config.apiUrl && config.apiToken) {
+    status = 'offline';
+    label = 'รอซิงก์กับชีท (แตะเพื่อซิงก์)';
+  }
+
   badges.forEach(el => {
     if (!el) return;
-    if (connected === true) {
-      el.textContent = 'เชื่อมต่อชีทแล้ว';
-      el.className = el.className.replace(/\b(online|offline)\b/g, '').trim() + ' online';
-    } else if (config.apiUrl && config.apiToken) {
-      el.textContent = 'รอซิงก์ข้อมูล';
-      el.className = el.className.replace(/\b(online|offline)\b/g, '').trim() + ' offline';
-    } else {
-      el.textContent = 'โหมดเครื่อง';
-      el.className = el.className.replace(/\b(online|offline)\b/g, '').trim() + ' offline';
-    }
+    el.classList.remove('online', 'offline', 'error');
+    el.classList.add(status);
+    el.title = label;
+    el.setAttribute('aria-label', label);
   });
 }
 
