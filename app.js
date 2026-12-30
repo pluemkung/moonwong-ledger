@@ -1558,8 +1558,10 @@ async function handleDeleteLightboxReceipt() {
 
 // ==================== Google Sheets Sync ====================
 async function handleSaveConfig() {
-  config.apiUrl = document.getElementById('cfgApiUrl').value.trim();
+  const rawUrl = document.getElementById('cfgApiUrl').value.trim();
+  config.apiUrl = rawUrl ? rawUrl.split('?')[0].trim() : '';
   config.apiToken = document.getElementById('cfgApiToken').value.trim();
+  document.getElementById('cfgApiUrl').value = config.apiUrl;
   localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
 
   if (!config.apiUrl || !config.apiToken) {
@@ -1571,19 +1573,27 @@ async function handleSaveConfig() {
   try {
     showToast('กำลังทดสอบเชื่อมต่อ...');
     const url = `${config.apiUrl}?action=ping&token=${encodeURIComponent(config.apiToken)}`;
-    const res = await fetch(url);
-    const json = await res.json();
+    const res = await fetch(url, { redirect: 'follow', credentials: 'omit' });
+    const text = await res.text();
+    let json;
+    try { json = JSON.parse(text); } catch {
+      updateSyncBadge(false);
+      showToast('ตอบกลับไม่ใช่ JSON (เช็กสิทธิ์ Web App ต้องเป็น "ทุกคน")');
+      console.error('Ping non-JSON response:', text.slice(0, 300));
+      return;
+    }
     if (json.ok) {
       updateSyncBadge(true);
       showToast('เชื่อมต่อ Google Sheets สำเร็จค่ะ');
       await syncAll();
     } else {
       updateSyncBadge(false);
-      showToast('เชื่อมต่อไม่ได้: ' + (json.error || 'Token ผิด'));
+      showToast('เชื่อมต่อไม่ได้: ' + (json.error || 'รหัสลับไม่ตรง'));
     }
-  } catch {
+  } catch (err) {
+    console.error('Ping error:', err);
     updateSyncBadge(false);
-    showToast('เชื่อมต่อไม่สำเร็จ เช็ก URL อีกทีนะคะ');
+    showToast('เชื่อมต่อไม่สำเร็จ: ' + (err && err.message ? err.message : 'เช็ก URL หรือเน็ต'));
   }
 }
 
@@ -1611,6 +1621,8 @@ async function flushQueue(silent) {
       }
       const res = await fetch(config.apiUrl, {
         method: 'POST',
+        redirect: 'follow',
+        credentials: 'omit',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ ...payload, token: config.apiToken }),
       });
@@ -1649,7 +1661,7 @@ async function pullFromSheet(silent) {
   if (!config.apiUrl || !config.apiToken) return;
   try {
     const url = `${config.apiUrl}?action=bootstrap&token=${encodeURIComponent(config.apiToken)}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { redirect: 'follow', credentials: 'omit' });
     const json = await res.json();
     if (json.ok) {
       if (json.books && json.books.length) state.books = json.books;
@@ -1676,10 +1688,14 @@ async function pullFromSheet(silent) {
       renderAll();
       updateSyncBadge(true);
       if (!silent) showToast('ดึงข้อมูลล่าสุดจาก Sheet แล้วค่ะ');
+    } else {
+      updateSyncBadge(false);
+      if (!silent) showToast('ดึงข้อมูลไม่ได้: ' + (json.error || 'เกิดข้อผิดพลาด'));
     }
-  } catch {
+  } catch (err) {
+    console.error('Pull error:', err);
     updateSyncBadge(false);
-    if (!silent) showToast('ดึงข้อมูลจาก Sheet ไม่สำเร็จค่ะ');
+    if (!silent) showToast('ดึงข้อมูลไม่สำเร็จ: ' + (err && err.message ? err.message : 'เช็กการเชื่อมต่อ'));
   }
 }
 
