@@ -386,6 +386,7 @@ function bindEvents() {
   document.getElementById('btnSaveConfig').addEventListener('click', handleSaveConfig);
   document.getElementById('btnPullSheet').addEventListener('click', () => pullFromSheet(false));
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnExportTaxReport').addEventListener('click', exportRdCashReport);
   document.getElementById('btnSyncQueue').addEventListener('click', () => flushQueue(false));
 
   // Lightbox
@@ -397,7 +398,26 @@ function bindEvents() {
 }
 
 // ==================== Render ====================
+// ==================== เงินแฟนโอนคืน (ไม่นับเป็นรายได้ ไม่คิดภาษี) ====================
+const REFUND_CAT = 'inc_partner_refund';
+
+function isRefund(t) {
+  return t.type === 'income' && t.category_id === REFUND_CAT;
+}
+
+// รายจ่ายจริงของมาสเตอร์ = ยอดเต็มตามสลิป - ส่วนที่จ่ายแทนแฟน
+function ownAmount(t) {
+  return Math.max(0, (Number(t.amount) || 0) - (Number(t.partner_amount) || 0));
+}
+
+function ensureRefundCategory() {
+  if (!state.categories.some(c => c.id === REFUND_CAT)) {
+    state.categories.push({ id: REFUND_CAT, name: 'แฟนโอนคืน (ไม่นับเป็นรายได้)', type: 'income', book_id: 'all', color: '#ec4899', tax_deductible: false });
+  }
+}
+
 function renderAll() {
+  ensureRefundCategory();
   if (!state.books.some(b => b.id === selectedBookId)) {
     selectedBookId = state.books[0] ? state.books[0].id : 'personal';
   }
@@ -553,17 +573,18 @@ function updatePartnerPreview() {
   if (own < 0) {
     preview.textContent = 'ยอดจ่ายแทนแฟนมากกว่ายอดเต็มไม่ได้ค่ะ';
   } else {
-    preview.textContent = `ระบบจะบันทึกเป็นรายจ่ายของคุณ ${formatBaht(own)} (รอแฟนโอนคืน ${formatBaht(partner)})`;
+    preview.textContent = `บันทึกยอดตามสลิป ${formatBaht(full)} (รายจ่ายจริงของคุณ ${formatBaht(own)} · รอแฟนโอนคืน ${formatBaht(partner)})`;
   }
 }
 
+// ยอดที่แฟนค้าง = ส่วนที่จ่ายแทนทั้งหมด - เงินที่แฟนโอนคืนแล้ว (คำนวณจากรายการจริง ซิงก์ได้ทุกเครื่อง)
 function getPartnerOwe() {
-  return Number(localStorage.getItem(STORAGE_KEYS.PARTNER_OWE)) || 0;
-}
-
-function setPartnerOwe(val) {
-  localStorage.setItem(STORAGE_KEYS.PARTNER_OWE, String(Math.max(0, Number(val) || 0)));
-  renderPartnerOweBanner();
+  let paid = 0, refunded = 0;
+  state.transactions.forEach(t => {
+    if (t.type === 'expense') paid += Number(t.partner_amount) || 0;
+    if (isRefund(t)) refunded += Number(t.amount) || 0;
+  });
+  return Math.max(0, Number((paid - refunded).toFixed(2)));
 }
 
 function renderPartnerOweBanner() {
@@ -573,12 +594,21 @@ function renderPartnerOweBanner() {
   document.getElementById('partnerOweTotal').textContent = formatBaht(owe);
 }
 
+// กด "รับโอนคืนแล้ว" = เปิดฟอร์มรายรับที่กรอกไว้ให้แล้ว แค่แนบสลิปเงินเข้าแล้วกดบันทึก
 function handleSettlePartner() {
   const owe = getPartnerOwe();
   if (owe <= 0) return;
-  if (!confirm(`ยืนยันว่าแฟนโอนคืนครบ ${formatBaht(owe)} แล้วใช่ไหมคะ?`)) return;
-  setPartnerOwe(0);
-  showToast('เคลียร์ยอดโอนคืนเรียบร้อยแล้วค่ะ');
+  resetTxForm();
+  switchTab('add');
+  currentType = 'income';
+  document.querySelectorAll('#txTypeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === 'income'));
+  if (state.books.some(b => b.id === 'personal')) selectedBookId = 'personal';
+  selectedCatId = REFUND_CAT;
+  renderBookPills();
+  updateFormByType();
+  document.getElementById('txAmount').value = owe;
+  document.getElementById('txNote').value = 'แฟนโอนคืน';
+  showToast(`แนบสลิปเงินเข้า ${formatBaht(owe)} แล้วกดบันทึกได้เลยค่ะ`);
 }
 
 function syncBookDefaults() {
@@ -867,6 +897,8 @@ async function startEditTx(id) {
   updateFormByType();
 
   document.getElementById('txAmount').value = t.amount;
+  document.getElementById('txPartnerAmt').value = Number(t.partner_amount) > 0 ? t.partner_amount : '';
+  updatePartnerPreview();
   document.getElementById('txDate').value = t.date;
   document.getElementById('txTime').value = t.time || getNowTimeStr();
   document.getElementById('txAccount').value = t.account_id || '';
@@ -922,7 +954,8 @@ async function handleAddTransaction(e) {
     showToast('ยอดจ่ายแทนแฟนต้องไม่เกินยอดเต็มค่ะ');
     return;
   }
-  const amount = Number((fullAmount - partnerAmt).toFixed(2));
+  // เก็บยอดเต็มตามสลิป (ตรงสเตทเมนต์) ส่วนรายจ่ายจริงของมาสเตอร์ = ยอดเต็ม - ส่วนแฟน
+  const amount = fullAmount;
 
   // กันโอนจากสมุดและกระเป๋าเดิมไปอันเดิม
   const accVal = document.getElementById('txAccount').value;
@@ -955,7 +988,7 @@ async function handleAddTransaction(e) {
   const timeVal = document.getElementById('txTime').value || getNowTimeStr();
   let note = document.getElementById('txNote').value.trim();
   if (partnerAmt > 0 && !note.includes('จ่ายแทนแฟน')) {
-    note = `${note ? note + ' ' : ''}(สลิปเต็ม ${formatBaht(fullAmount)} จ่ายแทนแฟน ${formatBaht(partnerAmt)})`;
+    note = `${note ? note + ' ' : ''}(จ่ายแทนแฟน ${formatBaht(partnerAmt)} ของฉัน ${formatBaht(fullAmount - partnerAmt)})`;
   }
   if (isCash && !note.startsWith('[เงินสด:')) {
     note = `[เงินสด: ${document.getElementById('cashEvidenceType').value}] ${note}`;
@@ -987,6 +1020,7 @@ async function handleAddTransaction(e) {
     time: timeVal,
     type: currentType,
     amount,
+    partner_amount: partnerAmt,
     book_id: selectedBookId,
     book_name: selectedBook ? selectedBook.name : '',
     category_id: catId,
@@ -995,7 +1029,7 @@ async function handleAddTransaction(e) {
     account_name: selectedAcc ? selectedAcc.name : '',
     to_book_id: currentType === 'transfer' ? toBookVal : '',
     to_account_id: currentType === 'transfer' ? toAccVal : '',
-    tax_type: currentType === 'transfer' ? '' : ((selectedBook && selectedBook.default_tax_type) || ''),
+    tax_type: (currentType === 'transfer' || catId === REFUND_CAT) ? '' : ((selectedBook && selectedBook.default_tax_type) || ''),
     counterparty,
     note,
     receipt_url: (existingTx && existingTx.receipt_url) || '',
@@ -1013,10 +1047,9 @@ async function handleAddTransaction(e) {
   } else {
     state.transactions.unshift(tx);
     queue.push({ action: 'add_transaction', transaction: tx });
-    if (partnerAmt > 0) {
-      setPartnerOwe(getPartnerOwe() + partnerAmt);
-    }
-    showToast(partnerAmt > 0 ? `บันทึกยอดของคุณ ${formatBaht(amount)} (รอแฟนคืน ${formatBaht(partnerAmt)})` : 'บันทึกรายการเรียบร้อยแล้วค่ะ');
+    showToast(partnerAmt > 0
+      ? `บันทึกแล้ว ของคุณ ${formatBaht(fullAmount - partnerAmt)} รอแฟนคืน ${formatBaht(partnerAmt)}`
+      : (catId === REFUND_CAT ? 'บันทึกเงินแฟนโอนคืนแล้วค่ะ' : 'บันทึกรายการเรียบร้อยแล้วค่ะ'));
   }
 
   saveState();
@@ -1084,10 +1117,11 @@ function renderHome() {
     return matchMonth && matchBook;
   });
 
+  // รายรับไม่นับเงินแฟนโอนคืน / รายจ่ายนับเฉพาะส่วนของมาสเตอร์
   let inc = 0, exp = 0;
   monthTxs.forEach(t => {
-    if (t.type === 'income') inc += Number(t.amount) || 0;
-    if (t.type === 'expense') exp += Number(t.amount) || 0;
+    if (t.type === 'income' && !isRefund(t)) inc += Number(t.amount) || 0;
+    if (t.type === 'expense') exp += ownAmount(t);
   });
 
   document.getElementById('kpiIncome').textContent = formatBaht(inc);
@@ -1098,8 +1132,8 @@ function renderHome() {
   bookList.innerHTML = '';
   state.books.forEach(b => {
     const mTxs = state.transactions.filter(t => String(t.date || '').startsWith(month));
-    const bInc = mTxs.filter(t => t.type === 'income' && t.book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
-    const bExp = mTxs.filter(t => t.type === 'expense' && t.book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const bInc = mTxs.filter(t => t.type === 'income' && !isRefund(t) && t.book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const bExp = mTxs.filter(t => t.type === 'expense' && t.book_id === b.id).reduce((s, t) => s + ownAmount(t), 0);
     const tIn = mTxs.filter(t => t.type === 'transfer' && t.to_book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
     const tOut = mTxs.filter(t => t.type === 'transfer' && t.book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
     const net = (bInc + tIn) - (bExp + tOut);
@@ -1169,8 +1203,8 @@ function renderTaxCalculator() {
   taxWrap.innerHTML = '';
 
   groups.forEach(g => {
-    const gInc = yearTxs.filter(t => t.type === 'income' && t.tax_type === g.code).reduce((s, t) => s + Number(t.amount || 0), 0);
-    const gExp = yearTxs.filter(t => t.type === 'expense' && t.tax_type === g.code).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const gInc = yearTxs.filter(t => t.type === 'income' && !isRefund(t) && t.tax_type === g.code).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const gExp = yearTxs.filter(t => t.type === 'expense' && t.tax_type === g.code).reduce((s, t) => s + ownAmount(t), 0);
     sums[g.code] = { inc: gInc, exp: gExp };
 
     const row = document.createElement('div');
@@ -1212,6 +1246,102 @@ function renderTaxCalculator() {
   document.getElementById('vatPercent').textContent = vatPct.toFixed(1) + '%';
   document.getElementById('vatBar').style.width = vatPct + '%';
   document.getElementById('vatAmountText').textContent = `${formatBaht(vatRevenue)} จาก ฿1,800,000`;
+
+  // ตารางลอกลงเว็บ ภ.ง.ด.90 (สิ้นปี)
+  const flat408 = sums['40(8)'].inc * 0.6;
+  const actual408 = sums['40(8)'].exp;
+  const best408Text = actual408 > flat408
+    ? `แนะนำหักตามจริง (${formatBaht(actual408)}) คุ้มกว่าแบบเหมา (${formatBaht(flat408)})`
+    : `แนะนำหักแบบเหมา 60% (${formatBaht(flat408)}) คุ้มกว่าตามจริง (${formatBaht(actual408)})`;
+
+  const pnd90Rows = [
+    { title: 'ช่องเงินเดือนและโบนัส 40(1)', sub: 'ตรวจสอบยอดให้ตรงใบ 50 ทวิ จากที่ทำงาน', val: formatBaht(sums['40(1)'].inc), color: '#38bdf8' },
+    { title: 'ช่องงานรับจ้าง/รับเล่นเกม 40(2)', sub: 'หักเหมารวมกับเงินเดือนไม่เกิน 100,000 บาท', val: formatBaht(sums['40(2)'].inc), color: '#a855f7' },
+    { title: 'ช่องค้าขาย/ฟาร์มไอดี 40(8)', sub: sums['40(8)'].inc > 0 ? best408Text : 'ยังไม่มีรายได้ส่วนนี้', val: formatBaht(sums['40(8)'].inc), color: '#22c55e' },
+    { title: 'ช่องเงินปันผลหุ้น 40(4)', sub: 'เลือกนำมารวมขอเครดิตภาษี หรือปล่อยหัก 10% จบ', val: formatBaht(sums['INVEST'].inc), color: '#f97316' },
+    { title: 'ยอดรวมค่าลดหย่อนทั้งหมด', sub: 'รวมส่วนตัว 60,000 + ที่กรอกด้านบน', val: formatBaht(totalDeduction), color: '#f5c400' },
+  ];
+  document.getElementById('pnd90Guide').innerHTML = pnd90Rows.map(r => `
+    <div class="summary-row" style="--row-color:${r.color}">
+      <div>
+        <div class="summary-title">${r.title}</div>
+        <div class="summary-sub">${r.sub}</div>
+      </div>
+      <div class="summary-nums">${r.val}</div>
+    </div>
+  `).join('');
+
+  // ตาราง ภ.ง.ด.94 (ครึ่งปี ม.ค. - มิ.ย. เฉพาะ 40(8))
+  const h1Txs = yearTxs.filter(t => {
+    const m = parseInt(String(t.date || '').slice(5, 7), 10);
+    return m >= 1 && m <= 6;
+  });
+  const h1Inc408 = h1Txs.filter(t => t.type === 'income' && !isRefund(t) && t.tax_type === '40(8)').reduce((s, t) => s + Number(t.amount || 0), 0);
+  const h1Exp408 = h1Txs.filter(t => t.type === 'expense' && t.tax_type === '40(8)').reduce((s, t) => s + ownAmount(t), 0);
+  const needPnd94 = h1Inc408 > 60000;
+  document.getElementById('pnd94Guide').innerHTML = `
+    <div class="summary-row" style="--row-color:${needPnd94 ? '#f43f5e' : '#22c55e'}">
+      <div>
+        <div class="summary-title">สถานะการยื่นครึ่งปี (ม.ค. - มิ.ย.)</div>
+        <div class="summary-sub">${needPnd94 ? 'รายได้ธุรกิจครึ่งปีเกิน 60,000 บาท ต้องยื่น ภ.ง.ด.94 ภายใน ก.ย.' : 'รายได้ธุรกิจครึ่งปียังไม่เกิน 60,000 บาท ยังไม่ต้องยื่นค่ะ'}</div>
+      </div>
+      <div class="summary-nums" style="color:${needPnd94 ? 'var(--expense)' : 'var(--income)'}">${needPnd94 ? 'ต้องยื่น' : 'ยังไม่ถึงเกณฑ์'}</div>
+    </div>
+    <div class="summary-row" style="--row-color:#22c55e">
+      <div>
+        <div class="summary-title">รายได้ค้าขาย/ฟาร์มไอดี (ม.ค. - มิ.ย.)</div>
+        <div class="summary-sub">รายจ่ายธุรกิจครึ่งปีแรก ${formatBaht(h1Exp408)}</div>
+      </div>
+      <div class="summary-nums">${formatBaht(h1Inc408)}</div>
+    </div>
+  `;
+}
+
+// ส่งออกรายงานเงินสดรับ-จ่ายตามแบบกรมสรรพากร (เฉพาะรายการธุรกิจ 40(2) และ 40(8))
+function exportRdCashReport() {
+  const year = document.getElementById('taxYearSelect').value || String(new Date().getFullYear());
+  const bizTxs = state.transactions
+    .filter(t => String(t.date || '').startsWith(year) && !isRefund(t) && (t.tax_type === '40(2)' || t.tax_type === '40(8)'))
+    .sort((a, b) => `${a.date} ${a.time || ''}`.localeCompare(`${b.date} ${b.time || ''}`));
+
+  if (!bizTxs.length) {
+    showToast(`ปี ${Number(year) + 543} ยังไม่มีรายการธุรกิจสำหรับส่งออกค่ะ`);
+    return;
+  }
+
+  const headers = ['วันที่', 'เวลา', 'ประเภทเงินได้', 'สมุดธุรกิจ', 'รายการ/หมวดหมู่', 'คู่ค้า/ลูกค้า', 'หมายเหตุ', 'รายรับ (บาท)', 'รายจ่าย (บาท)', 'ยอดสุทธิสะสม (บาท)', 'ลิงก์สลิปหลักฐาน'];
+  const rows = [headers.join(',')];
+  let running = 0;
+
+  bizTxs.forEach(t => {
+    const book = state.books.find(b => b.id === t.book_id);
+    const cat = state.categories.find(c => c.id === t.category_id);
+    const incVal = t.type === 'income' ? Number(t.amount || 0) : 0;
+    const expVal = t.type === 'expense' ? ownAmount(t) : 0;
+    running += incVal - expVal;
+
+    const cols = [
+      t.date || '',
+      t.time || '',
+      t.tax_type || '',
+      (book && book.name) || t.book_name || '',
+      (cat && cat.name) || t.category_name || '',
+      t.counterparty || '',
+      t.note || '',
+      incVal ? incVal.toFixed(2) : '',
+      expVal ? expVal.toFixed(2) : '',
+      running.toFixed(2),
+      t.receipt_url || '',
+    ];
+    rows.push(cols.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+  });
+
+  const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `รายงานรับจ่ายสรรพากร_ปี${Number(year) + 543}.csv`;
+  a.click();
+  showToast(`ส่งออกรายงานรับ-จ่ายปี ${Number(year) + 543} แล้วค่ะ`);
 }
 
 function calcThaiTax(net) {
@@ -1537,7 +1667,7 @@ function updateSyncBadge(connected) {
 
 // ==================== Utils ====================
 function exportCsv() {
-  const headers = ['id','date','time','type','amount','book_name','category_name','account_name','tax_type','counterparty','note','receipt_url'];
+  const headers = ['id','date','time','type','amount','partner_amount','book_name','category_name','account_name','tax_type','counterparty','note','receipt_url'];
   const rows = [headers.join(',')];
   state.transactions.forEach(t => {
     rows.push(headers.map(h => `"${String(t[h] ?? '').replace(/"/g, '""')}"`).join(','));
