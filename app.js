@@ -264,7 +264,9 @@ function moveMobileNotch(tab) {
   const idx = tabIndexMap[tab] ?? 0;
   // แผ่น SVG กว้าง 200% -> 1 ช่อง (20vw) = 10% ของ SVG
   const shift = (idx - 2) * 10;
+  const orbX = `${idx * 20 + 10}vw`;
   nav.style.setProperty('--notch-shift', `${shift}%`);
+  nav.style.setProperty('--orb-x', orbX);
 }
 
 function switchTab(tab) {
