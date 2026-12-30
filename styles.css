@@ -95,10 +95,10 @@ body::before,
 body::after {
   content: '';
   position: fixed;
-  inset: -25%;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  filter: blur(88px);
+  filter: blur(72px);
   will-change: transform;
 }
 body::before {
@@ -600,8 +600,9 @@ body::after {
 }
 
 /* ==================== แถบเลื่อน (Scrollbar) ==================== */
-html { scroll-behavior: smooth; scrollbar-gutter: stable; scroll-padding-top: 72px; }
-body { overscroll-behavior-y: none; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; overflow-x: clip; }
+body { overscroll-behavior-y: none; overflow-x: clip; }
+@media (min-width: 900px) { html { scrollbar-gutter: stable; } }
 
 * { scrollbar-width: thin; scrollbar-color: var(--border-light) transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -619,18 +620,11 @@ body { overscroll-behavior-y: none; }
 /* หน้าต่างป๊อปอัปเลื่อนในตัวเอง ไม่ลากหน้าหลังตาม */
 .lightbox-card, .lightbox-body, .tax-guide-body { overscroll-behavior: contain; }
 
-/* รายการยาวๆ เลื่อนในกรอบ ไม่ดันหน้ายาวเกินไป */
-#homeRecentList, #bookSummaryList { max-height: 460px; overflow-y: auto; padding-right: 4px; }
-.cat-chip-grid { max-height: 240px; overflow-y: auto; padding-right: 4px; }
-.receipt-grid { max-height: 70dvh; overflow-y: auto; padding-right: 4px; }
-.manage-list { max-height: 460px; overflow-y: auto; padding-right: 4px; }
-
-/* มือถือ: ปุ่มบันทึกลอยติดล่าง ไม่ต้องเลื่อนไปหา */
-@media (max-width: 899px) {
-  #btnSubmitTx {
-    position: sticky; bottom: 78px; z-index: 15;
-    box-shadow: 0 -10px 18px var(--bg);
-  }
+/* รายการยาวๆ เลื่อนในกรอบเฉพาะบนคอม (บนมือถือให้เลื่อนทั้งหน้าไม่ให้สกอลล์ซ้อนกัน) */
+@media (min-width: 900px) {
+  #homeRecentList, #bookSummaryList { max-height: 460px; overflow-y: auto; padding-right: 4px; }
+  .receipt-grid { max-height: 70dvh; overflow-y: auto; padding-right: 4px; }
+  .manage-list { max-height: 460px; overflow-y: auto; padding-right: 4px; }
 }
 
 /* ปุ่มกลับขึ้นบนสุด */
@@ -643,20 +637,81 @@ body { overscroll-behavior-y: none; }
 .to-top svg { width: 18px; height: 18px; }
 @media (min-width: 900px) { .to-top { bottom: 24px; } }
 
-/* ==================== การ์ดตัวเลขหลัก (ขยายใหญ่ให้อ่านง่าย) ==================== */
-.kpi-grid { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
-.kpi-card { padding: 18px 16px; border-top-width: 4px; }
-.kpi-card.net { grid-column: 1 / -1; order: -1; padding: 22px 18px; }
-.kpi-label { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
-.kpi-val { font-size: 30px; line-height: 1.15; }
-.kpi-card.net .kpi-val { font-size: 40px; }
+/* ==================== การ์ดตัวเลขหลัก (Fluid Responsive ด้วย clamp()) ==================== */
+.kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi-card { padding: 14px; min-width: 0; }
+.kpi-card.net { grid-column: 1 / -1; order: -1; padding: 18px 16px; }
+.kpi-label { font-size: clamp(12.5px, 3.4vw, 15px); font-weight: 600; margin-bottom: 6px; }
+.kpi-val { font-size: clamp(20px, 5.8vw, 30px); line-height: 1.15; }
+.kpi-card.net .kpi-val { font-size: clamp(28px, 8vw, 40px); }
 
 @media (min-width: 900px) {
-  .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
   .kpi-card { padding: 22px 20px; }
   .kpi-card.net { grid-column: auto; order: 0; padding: 22px 20px; }
   .kpi-label { font-size: 16px; }
-  .kpi-val, .kpi-card.net .kpi-val { font-size: 36px; }
+  .kpi-val, .kpi-card.net .kpi-val { font-size: clamp(26px, 2.4vw, 36px); }
+}
+
+/* ==================== MOBILE APP LAYOUT FIXES (< 640px) ==================== */
+@media (max-width: 640px) {
+  .app-shell { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .topbar { padding: 10px 14px; gap: 8px; }
+  .brand { gap: 10px; min-width: 0; }
+  .brand-mark { width: 34px; height: 34px; font-size: 13px; flex-shrink: 0; }
+  .brand-title { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sync-badge { font-size: 10.5px; padding: 2px 8px; }
+  .icon-btn { width: 40px; height: 40px; }
+
+  .main-content { padding: 12px 12px 20px; }
+  .card.ef-panel { padding: 14px; margin-bottom: 12px; border-radius: 16px; }
+  .section-tag { font-size: 15.5px; margin-bottom: 12px; }
+  .card-header { margin-bottom: 12px; }
+
+  /* ป้องกันทุก input/select และ 2-column grid ดันล้นจอมือถือ */
+  .desk-grid-2, .add-layout-grid { gap: 12px; }
+  .desk-grid-2 > *, .add-layout-grid > *, .row-2 > * { min-width: 0; }
+  .row-2 { grid-template-columns: 1fr; gap: 0; }
+  .filter-bar { flex-direction: column; gap: 8px; }
+  .filter-bar input, .filter-bar select { width: 100%; min-width: 0; font-size: 15px; }
+
+  /* ปรับขนาดปุ่มและยอดเงินให้พอดีจอมือถือ */
+  .segmented { gap: 4px; padding: 4px; }
+  .seg-btn { font-size: 14px; padding: 10px 4px; }
+  .amount-box { padding: 10px 12px; gap: 10px; }
+  .amount-box input { font-size: clamp(24px, 7vw, 30px); min-width: 0; }
+  .field label { font-size: 13.5px; }
+  .field input, .field select { padding: 11px 12px; font-size: 15.5px; max-width: 100%; }
+
+  /* การ์ดรายการ / สรุป / ตั้งค่า พอดีจอมือถือไม่ล้น */
+  .summary-row { padding: 11px 12px; gap: 8px; }
+  .summary-title { font-size: 14.5px; }
+  .summary-sub { font-size: 12px; }
+  .summary-nums { font-size: 14.5px; flex-shrink: 0; }
+
+  .tx-item { padding: 12px; gap: 8px; align-items: flex-start; }
+  .tx-title { font-size: 14.5px; }
+  .tx-meta { font-size: 12px; }
+  .tx-amt { font-size: 15.5px; }
+  .action-icon-btn { width: 34px; height: 34px; }
+  .action-icon-btn svg { width: 16px; height: 16px; }
+
+  .manage-list { grid-template-columns: 1fr; gap: 10px; }
+  .manage-row { padding: 13px 14px; }
+  .manage-row-title { font-size: 15px; }
+  .receipt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .receipt-thumb { height: 124px; }
+
+  .partner-owe-bar { flex-wrap: wrap; padding: 13px 14px; }
+  .partner-owe-val { font-size: 22px; }
+
+  /* Bottom Nav มือถือคลีนแบบแอป Native */
+  .bottom-nav {
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    padding: 6px 2px calc(8px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav .nav-item { font-size: 11px; padding: 5px 2px; gap: 3px; }
+  .bottom-nav .nav-svg { width: 21px; height: 21px; }
 }
 
 .partner-owe-bar {
