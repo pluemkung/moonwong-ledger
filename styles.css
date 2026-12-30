@@ -740,33 +740,14 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover {
   background: rgba(245, 208, 10, 0.18);
 }
 
-/* ==================== Top Tabs + Collapsible Left Slide Bar + Stagger Card Entrance ==================== */
-.top-tabs {
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px 16px 10px;
-  border-top: 1px solid var(--border);
-  overflow-x: auto; scrollbar-width: none;
+/* ==================== Theme Ink-Spread Transition (สีน้ำไหลจากปุ่มไปทั่วเว็บ) ==================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
-.top-tabs::-webkit-scrollbar { display: none; }
-.top-tab {
-  flex-direction: row !important;
-  white-space: nowrap;
-  min-height: 40px;
-  padding: 8px 16px !important;
-  border-radius: 999px;
-  font-size: 14.5px !important;
-  font-weight: 600;
-  color: var(--muted) !important;
-  background: transparent;
-  border: 1px solid transparent !important;
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
-}
-.top-tab:hover { color: var(--text) !important; background: var(--surface-2); }
-.top-tab.active {
-  color: var(--yellow-ink) !important;
-  background: var(--yellow) !important;
-  font-weight: 700 !important;
-}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
 
 /* Focus Ring ชัดเจนสำหรับคีย์บอร์ด (WCAG Accessibility) */
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
