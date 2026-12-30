@@ -287,6 +287,17 @@ function bindEvents() {
   document.getElementById('txPartnerAmt').addEventListener('input', updatePartnerPreview);
   document.getElementById('btnSettlePartner').addEventListener('click', handleSettlePartner);
   document.getElementById('txMerchantSelect').addEventListener('change', updateCounterpartyField);
+  document.getElementById('txBook').addEventListener('change', (e) => {
+    selectedBookId = e.target.value;
+    localStorage.setItem(STORAGE_KEYS.LAST_BOOK, selectedBookId);
+    updateSelectColors();
+    renderCategoryChips();
+    syncBookDefaults();
+  });
+  document.getElementById('txCategory').addEventListener('change', (e) => {
+    selectedCatId = e.target.value;
+    updateSelectColors();
+  });
 
   // Tax calculator live inputs (พร้อมเซฟลงเครื่อง)
   ['taxYearSelect', 'deductSso', 'deductInsure', 'deductFund', 'deductOther'].forEach(id => {
@@ -436,50 +447,40 @@ function getCatColor(cat) {
   return cat.color || CATEGORY_COLORS[cat.id] || '#ffd400';
 }
 
+function updateSelectColors() {
+  const bookSel = document.getElementById('txBook');
+  const book = state.books.find(b => b.id === selectedBookId);
+  if (bookSel) bookSel.style.setProperty('--select-color', (book && book.color) || '#f5c400');
+
+  const catSel = document.getElementById('txCategory');
+  const cat = state.categories.find(c => c.id === selectedCatId);
+  if (catSel) catSel.style.setProperty('--select-color', getCatColor(cat));
+}
+
 function renderBookPills() {
-  const wrap = document.getElementById('bookPills');
-  wrap.innerHTML = '';
-  state.books.filter(b => b.active !== false).forEach(book => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'book-pill' + (book.id === selectedBookId ? ' active' : '');
-    btn.style.setProperty('--pill-color', book.color || '#ffd400');
-    btn.innerHTML = `<span class="book-dot"></span><span>${escapeHtml(book.name)}</span>`;
-    btn.addEventListener('click', () => {
-      selectedBookId = book.id;
-      localStorage.setItem(STORAGE_KEYS.LAST_BOOK, selectedBookId);
-      renderBookPills();
-      renderCategoryChips();
-      syncBookDefaults();
-    });
-    wrap.appendChild(btn);
-  });
+  const sel = document.getElementById('txBook');
+  const activeBooks = state.books.filter(b => b.active !== false);
+  sel.innerHTML = activeBooks.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+  if (activeBooks.some(b => b.id === selectedBookId)) {
+    sel.value = selectedBookId;
+  } else if (activeBooks[0]) {
+    selectedBookId = activeBooks[0].id;
+    sel.value = selectedBookId;
+  }
+  updateSelectColors();
 }
 
 function renderCategoryChips() {
-  const wrap = document.getElementById('catPills');
+  const sel = document.getElementById('txCategory');
   const filtered = state.categories.filter(c =>
     c.type === currentType && (c.book_id === 'all' || c.book_id === selectedBookId)
   );
   if (!filtered.some(c => c.id === selectedCatId)) {
     selectedCatId = filtered[0] ? filtered[0].id : '';
   }
-  document.getElementById('txCategory').value = selectedCatId;
-  wrap.innerHTML = '';
-  filtered.forEach(cat => {
-    const color = getCatColor(cat);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'cat-chip' + (cat.id === selectedCatId ? ' active' : '');
-    btn.style.setProperty('--cat-color', color);
-    btn.innerHTML = `<span class="cat-dot"></span><span>${escapeHtml(cat.name)}</span>`;
-    btn.addEventListener('click', () => {
-      selectedCatId = cat.id;
-      document.getElementById('txCategory').value = selectedCatId;
-      renderCategoryChips();
-    });
-    wrap.appendChild(btn);
-  });
+  sel.innerHTML = filtered.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  sel.value = selectedCatId;
+  updateSelectColors();
 }
 
 function renderDropdowns() {

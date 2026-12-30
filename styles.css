@@ -227,6 +227,10 @@ body {
   font-family: inherit; font-size: 14px; outline: none;
 }
 .field input:focus, .field select:focus { border-color: var(--yellow); }
+.field select.color-select {
+  border-left: 5px solid var(--select-color, var(--yellow));
+  font-weight: 600;
+}
 .field input[type="color"] { height: 42px; padding: 3px; cursor: pointer; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
