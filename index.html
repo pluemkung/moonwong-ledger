@@ -113,6 +113,15 @@
             </div>
           </div>
 
+          <!-- แถบยอดที่แฟนค้างโอนคืน (โผล่เฉพาะตอนมียอดค้าง) -->
+          <div id="partnerOweBanner" class="partner-owe-bar hidden">
+            <div>
+              <div class="partner-owe-label">ยอดจ่ายแทนแฟน (รอโอนคืน)</div>
+              <strong id="partnerOweTotal" class="partner-owe-val">฿0</strong>
+            </div>
+            <button type="button" id="btnSettlePartner" class="btn-ef-primary-sm">รับโอนคืนแล้ว</button>
+          </div>
+
           <div class="desk-grid-2">
             <div class="card ef-panel">
               <div class="card-header">
@@ -159,6 +168,15 @@
                 <input id="txAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required />
               </div>
 
+              <!-- ช่องจ่ายแทนแฟน (โผล่เฉพาะรายจ่าย — ปล่อยว่างถ้าไม่มี) -->
+              <div id="partnerSplitWrap" class="partner-split-box">
+                <div class="partner-split-row">
+                  <label for="txPartnerAmt">จ่ายแทนแฟน (ถ้ามี)</label>
+                  <input id="txPartnerAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" />
+                </div>
+                <div id="partnerSplitPreview" class="partner-split-preview hidden"></div>
+              </div>
+
               <div class="field">
                 <label id="lblBook">สมุดบัญชี</label>
                 <div id="bookPills" class="pill-grid"></div>
@@ -184,36 +202,9 @@
               </div>
             </div>
 
-            <!-- ขวา -->
+            <!-- ขวา: สลิป + ปุ่มบันทึก (พับช่องรายละเอียดที่ระบบกรอกให้แล้ว) -->
             <div class="card ef-panel">
-              <div class="section-tag">วันที่และหลักฐาน</div>
-
-              <div class="row-2">
-                <div class="field">
-                  <label>วันที่</label>
-                  <input id="txDate" type="date" required />
-                </div>
-                <div class="field">
-                  <label>เวลาที่ซื้อ / รับเงิน</label>
-                  <input id="txTime" type="time" required />
-                </div>
-              </div>
-
-              <div class="field">
-                <label>กระเป๋าเงิน</label>
-                <select id="txAccount"></select>
-              </div>
-
-              <div class="row-2">
-                <div class="field">
-                  <label>ลูกค้า หรือ ร้านค้า</label>
-                  <input id="txCounterparty" type="text" placeholder="เช่น 7-11 หรือ ชื่อลูกค้า" />
-                </div>
-                <div class="field">
-                  <label>หมายเหตุ</label>
-                  <input id="txNote" type="text" placeholder="รายละเอียดเพิ่มเติม" />
-                </div>
-              </div>
+              <div class="section-tag">แนบสลิปและบันทึก</div>
 
               <div id="cashEvidenceBox" class="cash-evidence hidden">
                 <div class="editor-title">จ่ายหรือรับเป็นเงินสด ต้องมีหลักฐานการใช้เงิน</div>
@@ -225,7 +216,7 @@
                     <option value="ใบสำคัญจ่ายที่ผู้รับเซ็นชื่อ">ใบสำคัญจ่ายที่ผู้รับเซ็นชื่อ</option>
                   </select>
                 </div>
-                <p class="muted-text">เงินสดต้องกรอกช่องลูกค้าหรือร้านค้า และหมายเหตุให้ครบด้วยค่ะ ว่าจ่ายให้ใครและซื้ออะไร</p>
+                <p class="muted-text">เงินสดต้องกรอกชื่อร้านค้าและหมายเหตุในช่อง "รายละเอียดเพิ่มเติม" ให้ครบด้วยค่ะ</p>
               </div>
 
               <div class="field">
@@ -242,7 +233,36 @@
                 <img id="receiptPreview" class="receipt-preview hidden" alt="ตัวอย่างสลิป" />
               </div>
 
-              <div class="btn-row" style="margin-top:10px;">
+              <div class="field">
+                <label>หมายเหตุสั้นๆ (ไม่บังคับ)</label>
+                <input id="txNote" type="text" placeholder="เช่น ซื้อของ CJ / ค่าข้าว" />
+              </div>
+
+              <details id="txMoreDetails" class="ef-details">
+                <summary>รายละเอียดเพิ่มเติม (วันที่ เวลา กระเป๋าเงิน ร้านค้า)</summary>
+                <div class="ef-details-body">
+                  <div class="row-2">
+                    <div class="field">
+                      <label>วันที่</label>
+                      <input id="txDate" type="date" required />
+                    </div>
+                    <div class="field">
+                      <label>เวลา</label>
+                      <input id="txTime" type="time" required />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>กระเป๋าเงิน (เปลี่ยนอัตโนมัติตามสมุด)</label>
+                    <select id="txAccount"></select>
+                  </div>
+                  <div class="field">
+                    <label>ลูกค้า หรือ ร้านค้า</label>
+                    <input id="txCounterparty" type="text" placeholder="เช่น CJ / 7-11" />
+                  </div>
+                </div>
+              </details>
+
+              <div class="btn-row" style="margin-top:14px;">
                 <button type="submit" id="btnSubmitTx" class="btn-primary">บันทึกรายการ</button>
                 <button type="button" id="btnCancelEditTx" class="btn-outline hidden">ยกเลิกแก้ไข</button>
               </div>
@@ -308,6 +328,15 @@
               <span class="kpi-label">ภาษีที่คาดว่าต้องจ่าย</span>
               <strong id="taxEstimated" class="kpi-val">฿0</strong>
             </div>
+          </div>
+
+          <!-- แถบยอดที่แฟนค้างโอนคืน (โผล่เฉพาะตอนมียอดค้าง) -->
+          <div id="partnerOweBanner" class="partner-owe-bar hidden">
+            <div>
+              <div class="partner-owe-label">ยอดจ่ายแทนแฟน (รอโอนคืน)</div>
+              <strong id="partnerOweTotal" class="partner-owe-val">฿0</strong>
+            </div>
+            <button type="button" id="btnSettlePartner" class="btn-ef-primary-sm">รับโอนคืนแล้ว</button>
           </div>
 
           <div class="desk-grid-2">
@@ -413,6 +442,15 @@
                 <button type="button" id="btnCancelEditBook" class="btn-outline hidden">ยกเลิกแก้ไข</button>
               </div>
             </form>
+          </div>
+
+          <!-- แถบยอดที่แฟนค้างโอนคืน (โผล่เฉพาะตอนมียอดค้าง) -->
+          <div id="partnerOweBanner" class="partner-owe-bar hidden">
+            <div>
+              <div class="partner-owe-label">ยอดจ่ายแทนแฟน (รอโอนคืน)</div>
+              <strong id="partnerOweTotal" class="partner-owe-val">฿0</strong>
+            </div>
+            <button type="button" id="btnSettlePartner" class="btn-ef-primary-sm">รับโอนคืนแล้ว</button>
           </div>
 
           <div class="desk-grid-2">

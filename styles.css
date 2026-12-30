@@ -549,6 +549,47 @@ body { overscroll-behavior-y: none; }
   .kpi-val, .kpi-card.net .kpi-val { font-size: 36px; }
 }
 
+.partner-owe-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 16px; margin-bottom: 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 4px solid #ec4899; border-radius: var(--radius);
+}
+.partner-owe-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.partner-owe-val { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; color: #ec4899; }
+
+.partner-split-box {
+  margin-bottom: 14px; padding: 10px 12px;
+  background: var(--input-bg); border: 1px solid var(--border);
+  border-left: 3px solid #ec4899; border-radius: var(--radius);
+}
+.partner-split-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.partner-split-row label { font-size: 13px; font-weight: 600; color: var(--text); margin: 0; white-space: nowrap; }
+.partner-split-row input {
+  max-width: 150px; padding: 7px 10px; text-align: right;
+  font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700;
+  border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); outline: none;
+}
+.partner-split-row input:focus { border-color: #ec4899; }
+.partner-split-preview {
+  margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+  font-size: 12.5px; font-weight: 600; color: var(--accent-text);
+}
+
+.ef-details {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--input-bg); margin-top: 8px;
+}
+.ef-details summary {
+  padding: 10px 12px; font-size: 12.5px; font-weight: 600; color: var(--muted);
+  cursor: pointer; user-select: none;
+}
+.ef-details[open] summary { color: var(--text); border-bottom: 1px solid var(--border); }
+.ef-details-body { padding: 12px; }
+
 .cash-evidence {
   margin-bottom: 12px; padding: 12px;
   background: var(--input-bg); border: 1px solid var(--border);

@@ -13,6 +13,7 @@ const STORAGE_KEYS = {
   LAST_BOOK: 'kita_fin_last_book_v1',
   THEME: 'kita_fin_theme_v1',
   TAX_DEDUCT: 'moonwong_tax_deduct_v1',
+  PARTNER_OWE: 'moonwong_partner_owe_v1',
 };
 
 const ACCOUNT_TYPE_LABELS = {
@@ -281,6 +282,11 @@ function bindEvents() {
   document.getElementById('btnManageAccShortcut').addEventListener('click', () => switchTab('settings'));
   document.getElementById('btnCancelEditTx').addEventListener('click', resetTxForm);
 
+  // คำนวณยอดหักส่วนของแฟนแบบเรียลไทม์
+  document.getElementById('txAmount').addEventListener('input', updatePartnerPreview);
+  document.getElementById('txPartnerAmt').addEventListener('input', updatePartnerPreview);
+  document.getElementById('btnSettlePartner').addEventListener('click', handleSettlePartner);
+
   // Tax calculator live inputs (พร้อมเซฟลงเครื่อง)
   ['taxYearSelect', 'deductSso', 'deductInsure', 'deductFund', 'deductOther'].forEach(id => {
     const onTaxInput = () => {
@@ -478,11 +484,54 @@ function updateFormByType() {
   const isTransfer = currentType === 'transfer';
   document.getElementById('transferFields').classList.toggle('hidden', !isTransfer);
   document.getElementById('categoryField').classList.toggle('hidden', isTransfer);
+  document.getElementById('partnerSplitWrap').classList.toggle('hidden', currentType !== 'expense');
   document.getElementById('lblBook').textContent = isTransfer ? 'โอนจากสมุด' : 'สมุดบัญชี';
   if (!isTransfer) {
     renderCategoryChips();
   }
+  updatePartnerPreview();
   syncBookDefaults();
+}
+
+function updatePartnerPreview() {
+  const preview = document.getElementById('partnerSplitPreview');
+  const full = parseFloat(document.getElementById('txAmount').value) || 0;
+  const partner = parseFloat(document.getElementById('txPartnerAmt').value) || 0;
+  if (currentType !== 'expense' || partner <= 0 || full <= 0) {
+    preview.classList.add('hidden');
+    return;
+  }
+  const own = full - partner;
+  preview.classList.remove('hidden');
+  if (own < 0) {
+    preview.textContent = 'ยอดจ่ายแทนแฟนมากกว่ายอดเต็มไม่ได้ค่ะ';
+  } else {
+    preview.textContent = `ระบบจะบันทึกเป็นรายจ่ายของคุณ ${formatBaht(own)} (รอแฟนโอนคืน ${formatBaht(partner)})`;
+  }
+}
+
+function getPartnerOwe() {
+  return Number(localStorage.getItem(STORAGE_KEYS.PARTNER_OWE)) || 0;
+}
+
+function setPartnerOwe(val) {
+  localStorage.setItem(STORAGE_KEYS.PARTNER_OWE, String(Math.max(0, Number(val) || 0)));
+  renderPartnerOweBanner();
+}
+
+function renderPartnerOweBanner() {
+  const owe = getPartnerOwe();
+  const bar = document.getElementById('partnerOweBanner');
+  bar.classList.toggle('hidden', owe <= 0);
+  document.getElementById('partnerOweTotal').textContent = formatBaht(owe);
+}
+
+function handleSettlePartner() {
+  const owe = getPartnerOwe();
+  if (owe <= 0) return;
+  if (!confirm(`ยืนยันว่าแฟนโอนคืนครบ ${formatBaht(owe)} แล้วใช่ไหมคะ?`)) return;
+  setPartnerOwe(0);
+  showToast('เคลียร์ยอดโอนคืนเรียบร้อยแล้วค่ะ');
 }
 
 function syncBookDefaults() {
@@ -801,6 +850,8 @@ function resetTxForm() {
   document.getElementById('btnSubmitTx').textContent = 'บันทึกรายการ';
   document.getElementById('btnCancelEditTx').classList.add('hidden');
   document.getElementById('txAmount').value = '';
+  document.getElementById('txPartnerAmt').value = '';
+  document.getElementById('partnerSplitPreview').classList.add('hidden');
   document.getElementById('txTime').value = getNowTimeStr();
   document.getElementById('txCounterparty').value = '';
   document.getElementById('txNote').value = '';
@@ -812,11 +863,19 @@ async function handleAddTransaction(e) {
   const editId = document.getElementById('editTxId').value;
   const existingTx = editId ? state.transactions.find(x => x.id === editId) : null;
 
-  const amount = parseFloat(document.getElementById('txAmount').value);
-  if (!amount || amount <= 0) {
+  const fullAmount = parseFloat(document.getElementById('txAmount').value);
+  if (!fullAmount || fullAmount <= 0) {
     showToast('กรุณาใส่จำนวนเงินมากกว่า 0 ค่ะ');
     return;
   }
+
+  // หักส่วนที่จ่ายแทนแฟนออกให้อัตโนมัติ (เฉพาะรายจ่าย)
+  const partnerAmt = currentType === 'expense' ? (parseFloat(document.getElementById('txPartnerAmt').value) || 0) : 0;
+  if (partnerAmt < 0 || partnerAmt > fullAmount) {
+    showToast('ยอดจ่ายแทนแฟนต้องไม่เกินยอดเต็มค่ะ');
+    return;
+  }
+  const amount = Number((fullAmount - partnerAmt).toFixed(2));
 
   // กันโอนจากสมุดและกระเป๋าเดิมไปอันเดิม
   const accVal = document.getElementById('txAccount').value;
@@ -848,6 +907,9 @@ async function handleAddTransaction(e) {
   const timeVal = document.getElementById('txTime').value || getNowTimeStr();
   const counterparty = document.getElementById('txCounterparty').value.trim();
   let note = document.getElementById('txNote').value.trim();
+  if (partnerAmt > 0 && !note.includes('จ่ายแทนแฟน')) {
+    note = `${note ? note + ' ' : ''}(สลิปเต็ม ${formatBaht(fullAmount)} จ่ายแทนแฟน ${formatBaht(partnerAmt)})`;
+  }
   if (isCash && !note.startsWith('[เงินสด:')) {
     note = `[เงินสด: ${document.getElementById('cashEvidenceType').value}] ${note}`;
   }
@@ -904,7 +966,10 @@ async function handleAddTransaction(e) {
   } else {
     state.transactions.unshift(tx);
     queue.push({ action: 'add_transaction', transaction: tx });
-    showToast('บันทึกรายการเรียบร้อยแล้วค่ะ');
+    if (partnerAmt > 0) {
+      setPartnerOwe(getPartnerOwe() + partnerAmt);
+    }
+    showToast(partnerAmt > 0 ? `บันทึกยอดของคุณ ${formatBaht(amount)} (รอแฟนคืน ${formatBaht(partnerAmt)})` : 'บันทึกรายการเรียบร้อยแล้วค่ะ');
   }
 
   saveState();
@@ -1036,6 +1101,7 @@ function renderHome() {
   });
 
   renderTxListInto(document.getElementById('homeRecentList'), state.transactions.slice(0, 5));
+  renderPartnerOweBanner();
   renderTaxCalculator();
 }
 
