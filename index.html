@@ -68,7 +68,7 @@
       <div class="sticky-header">
         <header class="topbar">
           <div class="brand">
-            <button id="btnToggleSidebar" class="icon-btn" title="เปิด/ปิดแถบเมนูด้านซ้าย" aria-label="เปิดปิดแถบซ้าย" aria-expanded="false">
+            <button id="btnToggleSidebar" class="icon-btn desktop-only" title="สลับเมนูด้านซ้าย / แถบด้านบน" aria-label="สลับรูปแบบเมนู" aria-expanded="true">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
             </button>
             <div class="brand-mark mobile-only" aria-hidden="true">MW</div>
@@ -91,6 +91,16 @@
             </button>
           </div>
         </header>
+
+        <!-- แถบ Tab ด้านบน: แสดงเฉพาะบนคอมตอนพับ Slide Bar ซ้ายเก็บ (ไม่ซ้ำกับแถบซ้าย และไม่แสดงบนมือถือ) -->
+        <nav class="top-tabs desktop-collapsed-only" role="tablist" aria-label="แท็บนำทางด้านบน">
+          <button class="nav-item top-tab active" role="tab" aria-selected="true" data-tab="home">หน้าหลัก</button>
+          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="add">จดรายการ</button>
+          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="history">รายการทั้งหมด</button>
+          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="receipts">คลังสลิป</button>
+          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="tax">คำนวณภาษี</button>
+          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="settings">ตั้งค่า</button>
+        </nav>
       </div>
 
       <main class="main-content">

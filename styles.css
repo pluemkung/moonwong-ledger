@@ -768,45 +768,49 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .toast { animation: none !important; }
 }
 
-/* Slide Bar ซ้าย (เปิด-ปิดได้ทั้งมือถือและคอม) */
-.sidebar-backdrop {
-  position: fixed; inset: 0; z-index: 39;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(3px);
-}
+/* สลับเมนูอัตโนมัติ: มือถือใช้ปุ่มล่างล้วน / คอมเปิดแถบซ้าย=ไม่โชว์แท็บบน / คอมพับแถบซ้าย=โชว์แท็บบนแทน */
+.desktop-only { display: none !important; }
+.desktop-collapsed-only { display: none !important; }
+
 @media (max-width: 899px) {
-  .sidebar {
-    display: flex; flex-direction: column;
-    position: fixed; top: 0; left: 0; bottom: 0; width: 256px; z-index: 40;
-    background: var(--nav-bg);
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border-right: 1px solid var(--border);
-    color: #f3f4f6;
-    transform: translateX(-105%);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .sidebar.mobile-open { transform: translateX(0); }
-  .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 20px 18px; border-bottom: 1px solid #2a303c; }
-  .side-nav { display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; flex: 1; }
-  .side-nav .nav-item {
-    flex-direction: row; justify-content: flex-start; gap: 12px;
-    padding: 12px 15px; border-radius: 10px; font-size: 15px;
-    color: var(--nav-inactive);
-  }
-  .side-nav .nav-item.active {
-    background: rgba(255,255,255,0.1); color: var(--nav-active);
-    border-left: 3px solid var(--yellow);
-  }
-  .sidebar-footer { padding: 16px; border-top: 1px solid #2a303c; }
+  .sidebar, .sidebar-backdrop { display: none !important; }
 }
 
 @media (min-width: 900px) {
+  .desktop-only { display: inline-flex !important; }
   .sidebar {
     transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s, border-color 0.2s;
     overflow: hidden;
   }
   .layout.sidebar-collapsed .sidebar {
     width: 0; border-right-color: transparent; opacity: 0; pointer-events: none;
+  }
+  .layout.sidebar-collapsed .desktop-collapsed-only {
+    display: flex !important;
+  }
+  .top-tabs {
+    align-items: center; gap: 8px;
+    padding: 8px 18px 10px;
+    border-top: 1px solid var(--border);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .top-tab {
+    flex-direction: row !important;
+    white-space: nowrap;
+    min-height: 38px;
+    padding: 7px 16px !important;
+    border-radius: 999px;
+    font-size: 14.5px !important;
+    font-weight: 600;
+    color: var(--muted) !important;
+    background: transparent;
+    transition: color 0.15s, background 0.15s;
+  }
+  .top-tab:hover { color: var(--text) !important; background: var(--surface-2); }
+  .top-tab.active {
+    color: var(--yellow-ink) !important;
+    background: var(--yellow) !important;
+    font-weight: 700 !important;
   }
 }
 
