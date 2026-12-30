@@ -1916,10 +1916,16 @@ function showToast(msg, forceType) {
   }
 
   const cls = type === 'error' ? 'is-error' : (type === 'info' ? 'is-info' : 'is-success');
+  const iconSvg = type === 'error'
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>`
+    : type === 'info'
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+
   el.className = 'toast hidden';
-  void el.offsetWidth; // เล่นแอนิเมชันเด้ง Live Pill ใหม่ทุกครั้ง
+  void el.offsetWidth;
   el.className = `toast ${cls}`;
-  el.innerHTML = `<span class="live-dot" aria-hidden="true"></span><span class="live-pill-msg">${escapeHtml(msg)}</span>`;
+  el.innerHTML = `<span class="live-pill-icon" aria-hidden="true">${iconSvg}</span><span class="live-pill-msg">${escapeHtml(msg)}</span>`;
   el.onclick = () => el.classList.add('hidden');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
