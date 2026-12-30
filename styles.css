@@ -16,6 +16,10 @@
   --glass-shine: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.035) 100%);
   --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
   --nav-bg: rgba(14, 15, 19, 0.90);
+  --nav-border: rgba(255, 255, 255, 0.08);
+  --nav-text: #f3f4f6;
+  --notch-fill: #0e0f13;
+  --notch-stroke: rgba(255, 255, 255, 0.16);
   --topbar-bg: rgba(14, 15, 19, 0.76);
   --border: rgba(255, 255, 255, 0.11);
   --border-light: rgba(255, 255, 255, 0.22);
@@ -54,14 +58,18 @@ html[data-theme="light"] {
   --input-bg: rgba(255, 255, 255, 0.84);
   --glass-shine: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.55) 52%, rgba(226, 232, 240, 0.26) 100%);
   --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
-  --nav-bg: rgba(16, 17, 22, 0.94);
-  --topbar-bg: rgba(238, 240, 244, 0.78);
+  --nav-bg: rgba(255, 255, 255, 0.84);
+  --nav-border: rgba(15, 23, 42, 0.09);
+  --nav-text: #111216;
+  --notch-fill: rgba(255, 255, 255, 0.97);
+  --notch-stroke: rgba(15, 23, 42, 0.10);
+  --topbar-bg: rgba(238, 240, 244, 0.80);
   --border: rgba(15, 23, 42, 0.09);
   --border-light: rgba(15, 23, 42, 0.18);
   --text: #111216;
   --muted: #525560;
-  --nav-inactive: #8a8d98;
-  --nav-active: #ffffff;
+  --nav-inactive: #64748b;
+  --nav-active: #111216;
 
   --yellow: #181a20;
   --yellow-hover: #2b2e38;
@@ -381,7 +389,14 @@ body::after {
   font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
 }
 .btn-danger-text { background: none; border: none; color: var(--expense); font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-.btn-link { background: none; border: none; color: var(--accent-text); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.btn-link {
+  background: none; border: none; color: var(--muted);
+  font-family: inherit; font-size: 13.5px; font-weight: 600;
+  cursor: pointer; text-decoration: none;
+  padding: 4px 6px; border-radius: 8px;
+  transition: color 0.15s, background 0.15s;
+}
+.btn-link:hover { color: var(--text); background: var(--surface-2); }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn-row > * { flex: 1; min-width: 130px; }
 
@@ -604,7 +619,12 @@ body::after {
   pointer-events: none;
   transform: translateX(var(--notch-shift, -20%));
   transition: transform 0.42s cubic-bezier(0.32, 1.22, 0.56, 1);
-  filter: drop-shadow(0 -6px 16px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 -6px 16px rgba(0, 0, 0, 0.32));
+}
+.notch-wave-fill { fill: var(--notch-fill); transition: fill 0.25s ease; }
+.notch-wave-stroke { stroke: var(--notch-stroke); transition: stroke 0.25s ease; }
+html[data-theme="light"] .bottom-nav-notch-bg {
+  filter: drop-shadow(0 -6px 18px rgba(15, 23, 42, 0.10));
 }
 
 /* วงกลมไทเทเนียมเงินที่สไลด์วิ่งตามคลื่นโค้งไปทุกแท็บ (ศูนย์กลาง y = 6 + 24 = 30px) */
@@ -622,6 +642,10 @@ body::after {
   z-index: 1;
   pointer-events: none;
 }
+html[data-theme="light"] .notch-orb {
+  background: linear-gradient(145deg, #272a33 0%, #111216 100%);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
 
 .nav-item {
   position: relative; z-index: 2;
@@ -635,8 +659,8 @@ body::after {
 .nav-item .nav-svg { width: 22px; height: 22px; stroke: currentColor; }
 .nav-item.active { color: var(--nav-active); font-weight: 700; }
 
-/* แถบล่างมือถือ: ไม่เลือก = สีขาวทั้งหมด · เลือกอยู่ = ไอคอนยกเข้าศูนย์กลางวงกลมสีเหลืองเป๊ะ (y = 36 + 14 - 20 = 30px) */
-.bottom-nav .nav-item { color: rgba(255, 255, 255, 0.92); padding: 0; gap: 2px; font-size: 11px; }
+/* แถบล่างมือถือ: ปรับโทนตามโหมดมืด/สว่าง + ไอคอนยกเข้าศูนย์กลางวงกลมเป๊ะ (y = 30px) */
+.bottom-nav .nav-item { color: rgba(255, 255, 255, 0.88); padding: 0; gap: 2px; font-size: 11px; }
 .bottom-nav .nav-icon-wrap {
   width: 44px; height: 28px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -645,8 +669,11 @@ body::after {
 .bottom-nav .nav-item.active { color: #ffffff; font-weight: 700; }
 .bottom-nav .nav-item.active .nav-icon-wrap {
   transform: translateY(-20px);
-  color: #0e1118;
+  color: #0c0d10;
 }
+html[data-theme="light"] .bottom-nav .nav-item { color: #64748b; }
+html[data-theme="light"] .bottom-nav .nav-item.active { color: #111216; }
+html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #ffffff; }
 
 /* แถบเครื่องมือจิ๋วเฉพาะหน้าหลักมือถือ + ปุ่มสลับ รายการ/คลังสลิป */
 .mobile-home-tools {
@@ -676,29 +703,36 @@ body::after {
   .sidebar {
     display: flex; flex-direction: column;
     width: 232px; flex-shrink: 0;
-    background: var(--nav-bg); border-right: 1px solid #2a303c;
+    background: var(--nav-bg);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border-right: 1px solid var(--nav-border);
     position: sticky; top: 0; height: 100dvh;
-    color: #f3f4f6;
+    color: var(--nav-text);
   }
   .sidebar-brand {
     display: flex; align-items: center; gap: 12px;
-    padding: 20px 18px; border-bottom: 1px solid #2a303c;
+    padding: 20px 18px; border-bottom: 1px solid var(--nav-border);
   }
-  .side-nav { display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; flex: 1; }
+  .side-nav { display: flex; flex-direction: column; gap: 3px; padding: 14px 10px; flex: 1; }
   .side-nav .nav-item {
     flex-direction: row; justify-content: flex-start; gap: 12px;
-    padding: 12px 15px; border-radius: 10px; font-size: 15px;
+    padding: 12px 15px; border-radius: 11px; font-size: 15px;
     color: var(--nav-inactive);
   }
-  .side-nav .nav-item:hover { background: rgba(255,255,255,0.06); color: #d1d5db; }
+  .side-nav .nav-item:hover { background: color-mix(in srgb, var(--nav-text) 6%, transparent); color: var(--nav-text); }
   .side-nav .nav-item.active {
-    background: rgba(255,255,255,0.1); color: var(--nav-active);
-    border-left: 3px solid #e5e7eb;
+    background: color-mix(in srgb, var(--nav-text) 9%, transparent); color: var(--nav-active);
+    border-left: 3px solid var(--yellow);
   }
-  .sidebar-footer { padding: 16px; border-top: 1px solid #2a303c; }
+  .sidebar-footer { padding: 14px 18px; border-top: 1px solid var(--nav-border); }
+  .sidebar-footnote { font-size: 11.5px; color: var(--muted); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; }
 
   .desk-grid-2 { grid-template-columns: 1fr 1fr; }
-  .add-layout-grid { grid-template-columns: 1.15fr 1fr; }
+  .add-layout-grid { grid-template-columns: 1.12fr 1fr; }
+  #accountBalanceList.summary-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  #accountBalanceList .summary-row { padding: 11px 12px; gap: 8px; }
+  #accountBalanceList .summary-title { font-size: 14px; }
+  #accountBalanceList .summary-nums { font-size: 14.5px; }
   .kpi-val { font-size: 22px; }
   .receipt-grid { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); }
 }
@@ -748,23 +782,36 @@ body { overscroll-behavior-y: none; overflow-x: clip; }
 /* Brand App Squircle Icons (MAKE, KBank, TrueMoney, Dime/Stock, Cash) — CSS gradient ปลอดภัยบน iOS/Safari */
 .acc-row-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .brand-app-icon {
+  position: relative;
   width: 34px; height: 34px; border-radius: 10px;
   flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.30);
-  overflow: hidden;
 }
-.brand-app-icon svg { width: 24px; height: 24px; display: block; }
+.brand-corner-dot {
+  position: absolute; right: -3px; bottom: -3px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--dot-color, #22c55e);
+  border: 2px solid var(--bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.brand-app-icon svg { width: 22px; height: 22px; display: block; }
 .brand-app-icon.brand-make  { background: linear-gradient(145deg, #00dfa8 0%, #009b82 100%); }
 .brand-app-icon.brand-kbank { background: linear-gradient(145deg, #19a838 0%, #0c6e22 100%); }
 .brand-app-icon.brand-true  { background: linear-gradient(145deg, #ff7a00 0%, #e52420 100%); }
 .brand-app-icon.brand-stock { background: linear-gradient(145deg, #0f3d3e 0%, #0c7a65 100%); }
 .brand-app-icon.brand-cash  { background: linear-gradient(145deg, #275647 0%, #143229 100%); }
 .brand-app-icon.brand-bank  { background: linear-gradient(145deg, #1e3a3a 0%, #0f2024 100%); }
-.compact-acc-head { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.compact-acc-head .brand-app-icon { width: 30px; height: 30px; border-radius: 8px; }
-.compact-acc-head .brand-app-icon svg { width: 20px; height: 20px; }
-.compact-acc-head .compact-card-title::before { display: none; }
+
+/* การ์ดกระเป๋าในหน้าตั้งค่า: ไอคอนบนซ้าย + ปุ่มลบบนขวา ชื่อเต็มความกว้างไม่ตัดคำ */
+.compact-acc-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.compact-acc-top .brand-app-icon { width: 32px; height: 32px; border-radius: 9px; }
+.compact-acc-top .brand-app-icon svg { width: 20px; height: 20px; }
+.compact-acc-card .compact-card-title::before { display: none; }
+.compact-acc-card .action-icon-btn { width: 30px; height: 30px; border-radius: 8px; }
+.compact-acc-card .action-icon-btn svg { width: 14px; height: 14px; }
 
 /* ==================== การ์ดตัวเลขหลัก (Fluid Responsive ด้วย clamp()) ==================== */
 .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -802,7 +849,21 @@ body { overscroll-behavior-y: none; overflow-x: clip; }
   .desk-grid-2 > *, .add-layout-grid > *, .row-2 > * { min-width: 0; }
   .row-2 { grid-template-columns: 1fr; gap: 0; }
   .filter-bar { flex-direction: column; gap: 8px; }
-  .filter-bar input, .filter-bar select { width: 100%; min-width: 0; font-size: 15px; }
+  .filter-bar.filter-bar-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .filter-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .filter-bar input, .filter-bar select { width: 100%; min-width: 0; font-size: 14.5px; }
+
+  /* หน้าจดเงินบนมือถือ: กะทัดรัดขึ้นให้ปุ่มบันทึกมองเห็นได้แทบไม่ต้องเลื่อน */
+  #tab-add .add-layout-grid { gap: 10px; }
+  #tab-add .card.ef-panel { padding: 13px; margin-bottom: 0; }
+  #tab-add .add-heading-primary { font-size: 14.5px; margin-bottom: 10px; }
+  #tab-add .desktop-section-tag, .desktop-paste-hint { display: none; }
+  #tab-add .segmented { margin-bottom: 10px; }
+  #tab-add .amount-box { margin-bottom: 10px; padding: 8px 12px; }
+  #tab-add .add-select-pair { grid-template-columns: 1fr 1fr; gap: 8px; }
+  #tab-add .field { margin-bottom: 10px; }
+  #tab-add .partner-split-box { margin-bottom: 0; padding: 9px 12px; }
+  #tab-add .add-submit-row { margin-top: 10px; }
 
   /* ปรับขนาดปุ่มและยอดเงินให้พอดีจอมือถือ */
   .segmented { gap: 4px; padding: 4px; }
@@ -907,12 +968,81 @@ body { overscroll-behavior-y: none; overflow-x: clip; }
   border: 1px solid var(--border); border-radius: 12px;
   background: var(--input-bg); margin-top: 8px;
 }
-.ef-details summary {
-  padding: 12px 14px; font-size: 14px; font-weight: 600; color: var(--muted);
-  cursor: pointer; user-select: none;
+.ef-details summary { list-style: none; cursor: pointer; user-select: none; }
+.ef-details summary::-webkit-details-marker { display: none; }
+.ef-details-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 13px;
 }
-.ef-details[open] summary { color: var(--text); border-bottom: 1px solid var(--border); }
+.ef-details-title-wrap {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+}
+.ef-details-title-wrap > span:first-child { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.ef-details-preview {
+  font-size: 12px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ef-details[open] .ef-details-head { border-bottom: 1px solid var(--border); }
+.ef-details[open] .collapse-chevron { transform: rotate(180deg); }
 .ef-details-body { padding: 12px; }
+
+.add-submit-row { margin-top: 14px; }
+.desktop-paste-hint { font-size: 12px; font-weight: 400; color: var(--muted); }
+.filter-pair { display: flex; gap: 8px; flex: 1.4; min-width: 220px; }
+.filter-pair select { flex: 1; min-width: 0; }
+.field-hint { font-size: 12px; font-weight: 400; color: var(--muted); }
+
+/* ธีมในหน้าตั้งค่า */
+.theme-pref-card { padding: 14px 16px !important; }
+.theme-pref-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.theme-mini-seg { margin-bottom: 0; min-width: 196px; flex-shrink: 0; }
+.theme-mini-seg .sub-seg-btn { padding: 7px 12px; font-size: 13.5px; }
+
+/* ตัวเลือกสีแบบ Curated Swatches (หรู สะอาด แตะง่ายแทนกล่องสีเดิม) */
+.color-swatch-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--input-bg);
+}
+.color-swatch {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--sw, #38bdf8);
+  cursor: pointer; padding: 0;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.color-swatch:hover { transform: scale(1.1); }
+.color-swatch.active {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sw);
+  transform: scale(1.06);
+}
+.color-custom-wrap {
+  position: relative; width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px dashed var(--border-light);
+  overflow: hidden; cursor: pointer; margin: 0 !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: conic-gradient(#fb7185, #f97316, #eab308, #22c55e, #38bdf8, #a855f7, #fb7185);
+}
+.color-custom-wrap input[type="color"] {
+  position: absolute; inset: -6px; width: 44px; height: 44px;
+  opacity: 0; cursor: pointer; padding: 0; border: none;
+}
+
+/* ปุ่มคัดลอก 1 แตะ ในตารางยื่นภาษี ภ.ง.ด.90 / 94 */
+.tax-num-wrap { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.copy-mini-btn {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.copy-mini-btn:hover { color: var(--text); border-color: var(--yellow); }
+.copy-mini-btn svg { width: 14px; height: 14px; }
 
 .cash-evidence {
   margin-bottom: 12px; padding: 12px;

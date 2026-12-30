@@ -4,29 +4,38 @@ const ICONS = {
   receipt: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><rect x="3" y="4" width="18" height="16"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>`,
   edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
   trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>`,
+  copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
 };
 
-// ไอคอนแบรนด์แอปการเงินทรง Squircle (MAKE by KBank, KBank, TrueMoney, Dime/หุ้น, เงินสด)
-function getAccountBrandIcon(acc) {
+// ไอคอนแบรนด์แอปการเงินทรง Squircle (MAKE by KBank, KBank, TrueMoney, Dime/หุ้น, เงินสด) + จุดสีสมุดที่ผูก
+function getAccountBrandIcon(acc, linkedColor) {
   const hay = `${(acc && acc.id) || ''} ${(acc && acc.name) || ''}`.toLowerCase();
   const type = (acc && acc.type) || '';
+  const cornerDot = linkedColor ? `<span class="brand-corner-dot" style="--dot-color:${linkedColor}"></span>` : '';
 
   if (hay.includes('make') || type === 'make_pocket') {
-    return `<span class="brand-app-icon brand-make" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 17.5V7.5a1 1 0 0 1 1.7-.7L12 12.2l5.8-5.4a1 1 0 0 1 1.7.7v10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6.5" r="1.6" fill="#e6fff7"/></svg></span>`;
+    return `<span class="brand-app-icon brand-make" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 17.5V7.5a1 1 0 0 1 1.7-.7L12 12.2l5.8-5.4a1 1 0 0 1 1.7.7v10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6.5" r="1.6" fill="#e6fff7"/></svg>${cornerDot}</span>`;
   }
   if (hay.includes('kbank') || hay.includes('k+') || hay.includes('กสิกร')) {
-    return `<span class="brand-app-icon brand-kbank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6v12M6 12l6-6M8.8 9.4 13 18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 8.5v5M15 11h5" stroke="#d9f99d" stroke-width="2.2" stroke-linecap="round"/></svg></span>`;
+    return `<span class="brand-app-icon brand-kbank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6v12M6 12l6-6M8.8 9.4 13 18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 8.5v5M15 11h5" stroke="#d9f99d" stroke-width="2.2" stroke-linecap="round"/></svg>${cornerDot}</span>`;
   }
   if (hay.includes('true') || hay.includes('ทรู') || type === 'ewallet') {
-    return `<span class="brand-app-icon brand-true" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6.5" width="16" height="11" rx="2.8" stroke="#ffffff" stroke-width="2.1"/><path d="M14.5 12h5.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/><circle cx="14.5" cy="12" r="1.3" fill="#fff4e6"/></svg></span>`;
+    return `<span class="brand-app-icon brand-true" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6.5" width="16" height="11" rx="2.8" stroke="#ffffff" stroke-width="2.1"/><path d="M14.5 12h5.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/><circle cx="14.5" cy="12" r="1.3" fill="#fff4e6"/></svg>${cornerDot}</span>`;
   }
   if (hay.includes('dime') || hay.includes('stock') || hay.includes('หุ้น') || hay.includes('innovest') || type === 'investment') {
-    return `<span class="brand-app-icon brand-stock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 16.5 9.5 11.5 13 14.8 19.5 7.5" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7.5h4v4" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    return `<span class="brand-app-icon brand-stock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 16.5 9.5 11.5 13 14.8 19.5 7.5" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7.5h4v4" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${cornerDot}</span>`;
   }
   if (hay.includes('cash') || hay.includes('เงินสด') || type === 'cash') {
-    return `<span class="brand-app-icon brand-cash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="7" width="17" height="10" rx="2.2" stroke="#a7f3d0" stroke-width="2"/><circle cx="12" cy="12" r="2.6" stroke="#a7f3d0" stroke-width="2"/></svg></span>`;
+    return `<span class="brand-app-icon brand-cash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="7" width="17" height="10" rx="2.2" stroke="#a7f3d0" stroke-width="2"/><circle cx="12" cy="12" r="2.6" stroke="#a7f3d0" stroke-width="2"/></svg>${cornerDot}</span>`;
   }
-  return `<span class="brand-app-icon brand-bank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 9.5 12 5l7.5 4.5M6.5 10.5v7M10.2 10.5v7M13.8 10.5v7M17.5 10.5v7M4 18.5h16" stroke="#d4b475" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  return `<span class="brand-app-icon brand-bank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 9.5 12 5l7.5 4.5M6.5 10.5v7M10.2 10.5v7M13.8 10.5v7M17.5 10.5v7M4 18.5h16" stroke="#d4b475" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>${cornerDot}</span>`;
+}
+
+function displayAccountName(acc) {
+  if (!acc) return '';
+  return acc.type === 'make_pocket'
+    ? String(acc.name || '').replace(/^MAKE\s*Pocket\s*:\s*/i, '')
+    : String(acc.name || '');
 }
 
 function getAccountBrandColor(acc) {
@@ -244,6 +253,9 @@ function applyTheme(theme) {
   if (iconSun) iconSun.classList.toggle('hidden', theme !== 'light');
   document.querySelectorAll('.icon-moon').forEach(el => el.classList.toggle('hidden', theme !== 'dark'));
   document.querySelectorAll('.icon-sun').forEach(el => el.classList.toggle('hidden', theme !== 'light'));
+  document.querySelectorAll('#settingsThemeSeg [data-set-theme]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.setTheme === theme);
+  });
 }
 
 function loadJson(key, fallback) {
@@ -316,6 +328,8 @@ function switchTab(tab) {
   moveMobileNotch(tab);
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
   document.getElementById('pageTitle').textContent = PAGE_TITLES[tab] || 'MOONWONG';
+  const quickJump = document.getElementById('btnQuickJumpAdd');
+  if (quickJump) quickJump.classList.toggle('hidden', tab === 'add');
   closeMobileSidebar();
   if (tab === 'home') renderHome();
   if (tab === 'history') renderHistory();
@@ -400,7 +414,9 @@ function bindEvents() {
     window.addEventListener('scroll', () => toTop.classList.toggle('hidden', window.scrollY < 400), { passive: true });
     toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   }
-  on('txAccount', 'change', toggleCashEvidence);
+  on('txAccount', 'change', () => { toggleCashEvidence(); updateTxDetailsSummary(); });
+  on('txDate', 'change', updateTxDetailsSummary);
+  on('txTime', 'change', updateTxDetailsSummary);
 
   // แตะตรงไหนก็ได้ในช่องวันที่/เดือน/เวลา ให้เปิดปฏิทินทันที
   ['dashMonth', 'txDate', 'txTime'].forEach(id => {
@@ -466,6 +482,45 @@ function bindEvents() {
   };
   on('btnTheme', 'click', handleThemeToggle);
   on('btnThemeMobile', 'click', handleThemeToggle);
+  document.querySelectorAll('#settingsThemeSeg [data-set-theme]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const target = btn.dataset.setTheme;
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      if (target !== cur) handleThemeToggle(e);
+    });
+  });
+
+  // Curated Color Swatches สำหรับสมุดและหมวดหมู่
+  document.querySelectorAll('.color-swatch-row').forEach(row => {
+    const targetId = row.dataset.swatchTarget;
+    const input = document.getElementById(targetId);
+    if (!input) return;
+    row.querySelectorAll('.color-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        input.value = btn.dataset.color;
+        syncColorSwatches(targetId);
+      });
+    });
+    input.addEventListener('input', () => syncColorSwatches(targetId));
+  });
+
+  // วางรูปสลิปด้วย Ctrl+V บนคอมเมื่ออยู่หน้าจดรายการ
+  window.addEventListener('paste', async (e) => {
+    const addTab = document.getElementById('tab-add');
+    if (!addTab || !addTab.classList.contains('active')) return;
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for (const item of items) {
+      if (item.type && item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) {
+          e.preventDefault();
+          await loadReceiptFile(file, 'รูปที่วางจากคลิปบอร์ด');
+          showToast('วางรูปสลิปจากคลิปบอร์ดแล้วค่ะ');
+          break;
+        }
+      }
+    }
+  });
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
@@ -550,18 +605,7 @@ function bindEvents() {
   on('txReceipt', 'change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    try {
-      const compressed = await compressImage(file, 1280, 0.8);
-      pendingReceiptBase64 = compressed;
-      pendingReceiptMime = 'image/jpeg';
-      document.getElementById('receiptName').textContent = file.name;
-      const preview = document.getElementById('receiptPreview');
-      preview.src = compressed;
-      preview.classList.remove('hidden');
-      document.getElementById('btnClearReceipt').classList.remove('hidden');
-    } catch {
-      showToast('อ่านรูปไม่สำเร็จค่ะ');
-    }
+    await loadReceiptFile(file, file.name);
   });
   on('btnClearReceipt', 'click', clearReceipt);
 
@@ -868,11 +912,49 @@ function handleSettlePartner() {
 
 function syncBookDefaults() {
   const book = state.books.find(b => b.id === selectedBookId);
-  if (!book) return;
-  if (book.default_account_id && state.accounts.some(a => a.id === book.default_account_id)) {
+  if (book && book.default_account_id && state.accounts.some(a => a.id === book.default_account_id)) {
     document.getElementById('txAccount').value = book.default_account_id;
   }
   toggleCashEvidence();
+  updateTxDetailsSummary();
+}
+
+function updateTxDetailsSummary() {
+  const preview = document.getElementById('txDetailsSummaryPreview');
+  if (!preview) return;
+  const dateVal = document.getElementById('txDate').value;
+  const timeVal = document.getElementById('txTime').value;
+  const today = new Date().toISOString().slice(0, 10);
+  const dateLabel = dateVal === today ? 'วันนี้' : (dateVal || 'วันนี้');
+  const accId = document.getElementById('txAccount').value;
+  const acc = state.accounts.find(a => a.id === accId);
+  const accName = acc ? displayAccountName(acc) : 'กระเป๋าอัตโนมัติ';
+  preview.textContent = `${dateLabel}${timeVal ? ' ' + timeVal : ''} · ${accName}`;
+}
+
+async function loadReceiptFile(file, label) {
+  try {
+    const compressed = await compressImage(file, 1280, 0.8);
+    pendingReceiptBase64 = compressed;
+    pendingReceiptMime = 'image/jpeg';
+    document.getElementById('receiptName').textContent = label || file.name || 'รูปสลิป';
+    const preview = document.getElementById('receiptPreview');
+    preview.src = compressed;
+    preview.classList.remove('hidden');
+    document.getElementById('btnClearReceipt').classList.remove('hidden');
+  } catch {
+    showToast('อ่านรูปไม่สำเร็จค่ะ');
+  }
+}
+
+function syncColorSwatches(targetId) {
+  const input = document.getElementById(targetId);
+  const row = document.querySelector(`.color-swatch-row[data-swatch-target="${targetId}"]`);
+  if (!input || !row) return;
+  const val = String(input.value || '').toLowerCase();
+  row.querySelectorAll('.color-swatch').forEach(btn => {
+    btn.classList.toggle('active', String(btn.dataset.color || '').toLowerCase() === val);
+  });
 }
 
 function isCashAccount(accId) {
@@ -938,23 +1020,22 @@ function renderSettingsLists() {
     catWrap.appendChild(chip);
   });
 
-  // กระเป๋า MAKE และบัญชีเงินแบบการ์ด 2-4 คอลัมน์ พร้อมไอคอนแบรนด์
+  // กระเป๋า MAKE และบัญชีเงินแบบการ์ด 2-4 คอลัมน์ (ไอคอนบนซ้าย + ปุ่มลบบนขวา ชื่อเต็มกว้าง)
   const accWrap = document.getElementById('manageAccountsList');
   accWrap.innerHTML = '';
   state.accounts.forEach(a => {
+    const linkedBook = state.books.find(b => b.default_account_id === a.id);
     const card = document.createElement('div');
-    card.className = 'compact-card';
-    card.style.setProperty('--row-color', getAccountBrandColor(a));
+    card.className = 'compact-card compact-acc-card';
+    card.style.setProperty('--row-color', (linkedBook && linkedBook.color) || getAccountBrandColor(a));
     card.innerHTML = `
-      <div class="compact-acc-head">
-        ${getAccountBrandIcon(a)}
-        <div style="min-width:0;">
-          <div class="compact-card-title">${escapeHtml(a.name)}</div>
-          <div class="compact-card-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
-        </div>
-      </div>
-      <div class="compact-card-actions">
+      <div class="compact-acc-top">
+        ${getAccountBrandIcon(a, linkedBook && linkedBook.color)}
         <button type="button" class="action-icon-btn danger" data-del-acc="${a.id}" title="ลบกระเป๋าเงิน" aria-label="ลบกระเป๋าเงิน">${ICONS.trash}</button>
+      </div>
+      <div>
+        <div class="compact-card-title">${escapeHtml(displayAccountName(a))}</div>
+        <div class="compact-card-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
       </div>
     `;
     card.querySelector('[data-del-acc]').addEventListener('click', () => deleteAccount(a.id));
@@ -967,7 +1048,8 @@ function startEditBook(id) {
   if (!b) return;
   document.getElementById('editBookId').value = b.id;
   document.getElementById('newBookName').value = b.name;
-  document.getElementById('newBookColor').value = b.color || '#ffd400';
+  document.getElementById('newBookColor').value = b.color || '#38bdf8';
+  syncColorSwatches('newBookColor');
   document.getElementById('newBookTax').value = b.default_tax_type || '';
   document.getElementById('newBookDefaultAcc').value = b.default_account_id || '';
   document.getElementById('bookEditorTitle').textContent = `แก้ไขสมุด: ${b.name}`;
@@ -978,7 +1060,8 @@ function startEditBook(id) {
 function resetBookEditor() {
   document.getElementById('editBookId').value = '';
   document.getElementById('newBookName').value = '';
-  document.getElementById('newBookColor').value = '#ec4899';
+  document.getElementById('newBookColor').value = '#38bdf8';
+  syncColorSwatches('newBookColor');
   document.getElementById('newBookTax').value = '40(8)';
   document.getElementById('newBookDefaultAcc').value = '';
   document.getElementById('bookEditorTitle').textContent = 'เพิ่มสมุดบัญชีใหม่';
@@ -1044,6 +1127,7 @@ function startEditCat(id) {
   document.getElementById('newCatType').value = c.type;
   document.getElementById('newCatBook').value = c.book_id || 'all';
   document.getElementById('newCatColor').value = getCatColor(c);
+  syncColorSwatches('newCatColor');
   document.getElementById('catEditorTitle').textContent = `แก้ไขหมวด: ${c.name}`;
   document.getElementById('btnSaveCat').textContent = 'บันทึกการแก้ไข';
   openModal('catModal');
@@ -1055,6 +1139,7 @@ function resetCatEditor() {
   document.getElementById('newCatType').value = 'expense';
   document.getElementById('newCatBook').value = 'all';
   document.getElementById('newCatColor').value = '#f97316';
+  syncColorSwatches('newCatColor');
   document.getElementById('catEditorTitle').textContent = 'เพิ่มหมวดหมู่ใหม่';
   document.getElementById('btnSaveCat').textContent = 'เพิ่มหมวดหมู่';
 }
@@ -1178,6 +1263,7 @@ async function startEditTx(id) {
   setCounterpartyValue(t.counterparty || '');
   document.getElementById('txNote').value = t.note || '';
   toggleCashEvidence();
+  updateTxDetailsSummary();
 
   // โหลดรูปสลิปเดิมมาแสดง (ถ้ามี)
   clearReceipt();
@@ -1206,6 +1292,7 @@ function resetTxForm() {
   setCounterpartyValue('');
   document.getElementById('txNote').value = '';
   clearReceipt();
+  updateTxDetailsSummary();
 }
 
 async function handleAddTransaction(e) {
@@ -1409,16 +1496,18 @@ function renderHome() {
     const tIn = mTxs.filter(t => t.type === 'transfer' && t.to_book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
     const tOut = mTxs.filter(t => t.type === 'transfer' && t.book_id === b.id).reduce((s, t) => s + Number(t.amount || 0), 0);
     const net = (bInc + tIn) - (bExp + tOut);
+    const netColor = net > 0 ? 'var(--income)' : (net < 0 ? 'var(--expense)' : 'var(--muted)');
+    const netText = net > 0 ? `+${formatBaht(net)}` : formatBaht(net);
     const row = document.createElement('div');
     row.className = 'summary-row';
-    row.style.setProperty('--row-color', b.color || '#f5c400');
+    row.style.setProperty('--row-color', b.color || '#94a3b8');
     row.innerHTML = `
       <div>
-        <div class="summary-title"><span class="book-dot" style="background:${b.color || '#f5c400'}"></span>${escapeHtml(b.name)}</div>
+        <div class="summary-title"><span class="book-dot" style="background:${b.color || '#94a3b8'}"></span>${escapeHtml(b.name)}</div>
         <div class="summary-sub">รับ ${formatBaht(bInc)}  จ่าย ${formatBaht(bExp)}${(tIn || tOut) ? `  โอนเข้า ${formatBaht(tIn)} ออก ${formatBaht(tOut)}` : ''}</div>
       </div>
-      <div class="summary-nums" style="color:${net >= 0 ? 'var(--income)' : 'var(--expense)'}">
-        ${net >= 0 ? '+' : ''}${formatBaht(net)}
+      <div class="summary-nums" style="color:${netColor}">
+        ${netText}
       </div>
     `;
     bookList.appendChild(row);
@@ -1438,18 +1527,19 @@ function renderHome() {
         if (t.to_account_id === a.id) bal += amt;
       }
     });
+    const linkedBook = state.books.find(b => b.default_account_id === a.id);
     const row = document.createElement('div');
     row.className = 'summary-row';
-    row.style.setProperty('--row-color', getAccountBrandColor(a));
+    row.style.setProperty('--row-color', (linkedBook && linkedBook.color) || getAccountBrandColor(a));
     row.innerHTML = `
       <div class="acc-row-left">
-        ${getAccountBrandIcon(a)}
+        ${getAccountBrandIcon(a, linkedBook && linkedBook.color)}
         <div style="min-width:0;">
-          <div class="summary-title">${escapeHtml(a.name)}</div>
+          <div class="summary-title">${escapeHtml(displayAccountName(a))}</div>
           <div class="summary-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
         </div>
       </div>
-      <div class="summary-nums" style="color:${bal >= 0 ? 'var(--text)' : 'var(--expense)'}">
+      <div class="summary-nums" style="color:${bal < 0 ? 'var(--expense)' : (bal > 0 ? 'var(--text)' : 'var(--muted)')}">
         ${formatBaht(bal)}
       </div>
     `;
@@ -1530,21 +1620,28 @@ function renderTaxCalculator() {
     : `แนะนำหักแบบเหมา 60% (${formatBaht(flat408)}) คุ้มกว่าตามจริง (${formatBaht(actual408)})`;
 
   const pnd90Rows = [
-    { title: 'ช่องเงินเดือนและโบนัส 40(1)', sub: 'ตรวจสอบยอดให้ตรงใบ 50 ทวิ จากที่ทำงาน', val: formatBaht(sums['40(1)'].inc), color: '#38bdf8' },
-    { title: 'ช่องงานรับจ้าง/รับเล่นเกม 40(2)', sub: 'หักเหมารวมกับเงินเดือนไม่เกิน 100,000 บาท', val: formatBaht(sums['40(2)'].inc), color: '#a855f7' },
-    { title: 'ช่องค้าขาย/ฟาร์มไอดี 40(8)', sub: sums['40(8)'].inc > 0 ? best408Text : 'ยังไม่มีรายได้ส่วนนี้', val: formatBaht(sums['40(8)'].inc), color: '#22c55e' },
-    { title: 'ช่องเงินปันผลหุ้น 40(4)', sub: 'เลือกนำมารวมขอเครดิตภาษี หรือปล่อยหัก 10% จบ', val: formatBaht(sums['INVEST'].inc), color: '#f97316' },
-    { title: 'ยอดรวมค่าลดหย่อนทั้งหมด', sub: 'รวมส่วนตัว 60,000 + ที่กรอกด้านบน', val: formatBaht(totalDeduction), color: '#f5c400' },
+    { title: 'ช่องเงินเดือนและโบนัส 40(1)', sub: 'ตรวจสอบยอดให้ตรงใบ 50 ทวิ จากที่ทำงาน', raw: sums['40(1)'].inc, val: formatBaht(sums['40(1)'].inc), color: '#38bdf8' },
+    { title: 'ช่องงานรับจ้าง/รับเล่นเกม 40(2)', sub: 'หักเหมารวมกับเงินเดือนไม่เกิน 100,000 บาท', raw: sums['40(2)'].inc, val: formatBaht(sums['40(2)'].inc), color: '#a855f7' },
+    { title: 'ช่องค้าขาย/ฟาร์มไอดี 40(8)', sub: sums['40(8)'].inc > 0 ? best408Text : 'ยังไม่มีรายได้ส่วนนี้', raw: sums['40(8)'].inc, val: formatBaht(sums['40(8)'].inc), color: '#22c55e' },
+    { title: 'ช่องเงินปันผลหุ้น 40(4)', sub: 'เลือกนำมารวมขอเครดิตภาษี หรือปล่อยหัก 10% จบ', raw: sums['INVEST'].inc, val: formatBaht(sums['INVEST'].inc), color: '#f97316' },
+    { title: 'ยอดรวมค่าลดหย่อนทั้งหมด', sub: 'รวมส่วนตัว 60,000 + ที่กรอกด้านบน', raw: totalDeduction, val: formatBaht(totalDeduction), color: '#94a3b8' },
   ];
-  document.getElementById('pnd90Guide').innerHTML = pnd90Rows.map(r => `
+  const pnd90El = document.getElementById('pnd90Guide');
+  pnd90El.innerHTML = pnd90Rows.map(r => `
     <div class="summary-row" style="--row-color:${r.color}">
       <div>
         <div class="summary-title">${r.title}</div>
         <div class="summary-sub">${r.sub}</div>
       </div>
-      <div class="summary-nums">${r.val}</div>
+      <div class="tax-num-wrap">
+        <div class="summary-nums">${r.val}</div>
+        <button type="button" class="copy-mini-btn" data-copy="${Number(r.raw || 0).toFixed(2)}" title="คัดลอกตัวเลข" aria-label="คัดลอก ${r.title}">${ICONS.copy}</button>
+      </div>
     </div>
   `).join('');
+  pnd90El.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => copyTaxNum(btn.dataset.copy));
+  });
 
   // ตาราง ภ.ง.ด.94 (ครึ่งปี ม.ค. - มิ.ย. เฉพาะ 40(8))
   const h1Txs = yearTxs.filter(t => {
@@ -1554,7 +1651,8 @@ function renderTaxCalculator() {
   const h1Inc408 = h1Txs.filter(t => t.type === 'income' && !isRefund(t) && t.tax_type === '40(8)').reduce((s, t) => s + Number(t.amount || 0), 0);
   const h1Exp408 = h1Txs.filter(t => t.type === 'expense' && t.tax_type === '40(8)').reduce((s, t) => s + ownAmount(t), 0);
   const needPnd94 = h1Inc408 > 60000;
-  document.getElementById('pnd94Guide').innerHTML = `
+  const pnd94El = document.getElementById('pnd94Guide');
+  pnd94El.innerHTML = `
     <div class="summary-row" style="--row-color:${needPnd94 ? '#f43f5e' : '#22c55e'}">
       <div>
         <div class="summary-title">สถานะการยื่นครึ่งปี (ม.ค. - มิ.ย.)</div>
@@ -1567,9 +1665,15 @@ function renderTaxCalculator() {
         <div class="summary-title">รายได้ค้าขาย/ฟาร์มไอดี (ม.ค. - มิ.ย.)</div>
         <div class="summary-sub">รายจ่ายธุรกิจครึ่งปีแรก ${formatBaht(h1Exp408)}</div>
       </div>
-      <div class="summary-nums">${formatBaht(h1Inc408)}</div>
+      <div class="tax-num-wrap">
+        <div class="summary-nums">${formatBaht(h1Inc408)}</div>
+        <button type="button" class="copy-mini-btn" data-copy="${Number(h1Inc408 || 0).toFixed(2)}" title="คัดลอกตัวเลข" aria-label="คัดลอกรายได้ครึ่งปี">${ICONS.copy}</button>
+      </div>
     </div>
   `;
+  pnd94El.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => copyTaxNum(btn.dataset.copy));
+  });
 }
 
 // ส่งออกรายงานเงินสดรับ-จ่ายตามแบบกรมสรรพากร (เฉพาะรายการธุรกิจ 40(2) และ 40(8))
@@ -2017,6 +2121,16 @@ function compressImage(file, maxWidth, quality) {
 
 function formatBaht(n) {
   return '฿' + Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+async function copyTaxNum(val) {
+  const clean = String(Number(val || 0));
+  try {
+    await navigator.clipboard.writeText(clean);
+    showToast(`คัดลอก ${formatBaht(clean)} แล้วค่ะ`);
+  } catch {
+    showToast(`ตัวเลข: ${clean}`);
+  }
 }
 
 function escapeHtml(str) {

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <div class="layout">
@@ -57,9 +57,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <button id="syncBadgeDesktop" type="button" class="sheet-status-btn offline" title="ยังไม่เชื่อมต่อชีท" aria-label="สถานะชีท: ยังไม่เชื่อมต่อ">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
-        </button>
+        <div class="sidebar-footnote">MOONWONG · v8</div>
       </div>
     </aside>
 
@@ -129,9 +127,9 @@
             </div>
           </div>
 
-          <div class="filter-bar">
-            <input id="dashMonth" type="month" />
-            <select id="dashBookFilter">
+          <div class="filter-bar filter-bar-pair">
+            <input id="dashMonth" type="month" aria-label="เลือกเดือน" />
+            <select id="dashBookFilter" aria-label="กรองตามสมุด">
               <option value="all">ทุกสมุด</option>
             </select>
           </div>
@@ -164,15 +162,15 @@
             <div class="card ef-panel">
               <div class="card-header">
                 <div class="section-tag">สรุปแยกตามสมุด (เดือนนี้)</div>
-                <button type="button" id="btnManageBooksShortcut" class="btn-link">แก้ไขสมุด</button>
+                <button type="button" id="btnManageBooksShortcut" class="btn-link">แก้ไขสมุด ›</button>
               </div>
               <div id="bookSummaryList" class="summary-list"></div>
             </div>
 
             <div class="card ef-panel">
               <div class="card-header">
-                <div class="section-tag">ยอดคงเหลือแยกตามกระเป๋า MAKE</div>
-                <button type="button" id="btnManageAccShortcut" class="btn-link">จัดการกระเป๋า</button>
+                <div class="section-tag">ยอดคงเหลือแยกตามกระเป๋า</div>
+                <button type="button" id="btnManageAccShortcut" class="btn-link">จัดการกระเป๋า ›</button>
               </div>
               <div id="accountBalanceList" class="summary-list"></div>
             </div>
@@ -181,7 +179,7 @@
           <div class="card ef-panel">
             <div class="card-header">
               <div class="section-tag">รายการล่าสุด</div>
-              <button type="button" id="btnSeeAllTx" class="btn-link">ดูทั้งหมด</button>
+              <button type="button" id="btnSeeAllTx" class="btn-link">ดูทั้งหมด ›</button>
             </div>
             <div id="homeRecentList" class="tx-list"></div>
           </div>
@@ -192,8 +190,8 @@
           <form id="txForm" class="add-layout-grid">
             <input type="hidden" id="editTxId" value="" />
             <!-- ซ้าย -->
-            <div class="card ef-panel">
-              <div class="section-tag" id="txFormHeading">กรอกยอดและเลือกหมวด</div>
+            <div class="card ef-panel add-card-primary">
+              <div class="section-tag add-heading-primary" id="txFormHeading">กรอกยอดและเลือกหมวด</div>
 
               <div class="segmented" id="txTypeGroup">
                 <button type="button" class="seg-btn active" data-type="expense">รายจ่าย</button>
@@ -203,56 +201,58 @@
 
               <div class="amount-box">
                 <div class="currency-pill">บาท</div>
-                <input id="txAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required />
+                <input id="txAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" aria-label="จำนวนเงิน" required />
               </div>
 
-              <!-- ติ๊กจ่ายแทนแฟน (ซ่อนช่องกรอกไว้จนกว่าจะติ๊ก) -->
-              <div id="partnerSplitWrap" class="partner-split-box">
-                <label class="partner-toggle">
-                  <input id="txHasPartner" type="checkbox" />
-                  <span>มีส่วนที่จ่ายแทนแฟน</span>
-                </label>
-                <div id="partnerSplitFields" class="partner-split-fields hidden">
-                  <div class="partner-split-row">
-                    <input id="txPartnerAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="ยอดส่วนของแฟน (บาท)" />
-                    <button type="button" id="btnPartnerHalf" class="btn-outline btn-half">หารครึ่ง</button>
-                  </div>
-                  <div id="partnerSplitPreview" class="partner-split-preview hidden"></div>
+              <div class="row-2 add-select-pair">
+                <div class="field">
+                  <label id="lblBook" for="txBook">สมุดบัญชี</label>
+                  <select id="txBook" class="color-select"></select>
                 </div>
-              </div>
 
-              <div class="field">
-                <label id="lblBook" for="txBook">สมุดบัญชี</label>
-                <select id="txBook" class="color-select"></select>
+                <div id="categoryField" class="field">
+                  <label for="txCategory">หมวดหมู่</label>
+                  <select id="txCategory" class="color-select"></select>
+                </div>
               </div>
 
               <div id="transferFields" class="field hidden">
                 <div class="row-2">
                   <div class="field">
-                    <label>โอนไปยังสมุด</label>
+                    <label for="txToBook">โอนไปยังสมุด</label>
                     <select id="txToBook"></select>
                   </div>
                   <div class="field">
-                    <label>เข้ากระเป๋าเงิน</label>
+                    <label for="txToAccount">เข้ากระเป๋าเงิน</label>
                     <select id="txToAccount"></select>
                   </div>
                 </div>
               </div>
 
-              <div id="categoryField" class="field">
-                <label for="txCategory">หมวดหมู่</label>
-                <select id="txCategory" class="color-select"></select>
+              <!-- ติ๊กจ่ายแทนแฟน (อยู่ใต้สมุด/หมวด ไม่ขวางการจดปกติ 90%) -->
+              <div id="partnerSplitWrap" class="partner-split-box">
+                <label class="partner-toggle" for="txHasPartner">
+                  <input id="txHasPartner" type="checkbox" />
+                  <span>มีส่วนที่จ่ายแทนแฟน</span>
+                </label>
+                <div id="partnerSplitFields" class="partner-split-fields hidden">
+                  <div class="partner-split-row">
+                    <input id="txPartnerAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="ยอดส่วนของแฟน (บาท)" aria-label="ยอดส่วนของแฟน" />
+                    <button type="button" id="btnPartnerHalf" class="btn-outline btn-half">หารครึ่ง</button>
+                  </div>
+                  <div id="partnerSplitPreview" class="partner-split-preview hidden"></div>
+                </div>
               </div>
             </div>
 
-            <!-- ขวา: สลิป + ปุ่มบันทึก (พับช่องรายละเอียดที่ระบบกรอกให้แล้ว) -->
-            <div class="card ef-panel">
-              <div class="section-tag">แนบสลิปและบันทึก</div>
+            <!-- ขวา: สลิป + ปุ่มบันทึก (พับช่องรายละเอียดพร้อมโชว์ค่าที่ระบบตั้งไว้ให้) -->
+            <div class="card ef-panel add-card-secondary">
+              <div class="section-tag desktop-section-tag">แนบสลิปและบันทึก</div>
 
               <div id="cashEvidenceBox" class="cash-evidence hidden">
                 <div class="editor-title">จ่ายหรือรับเป็นเงินสด ต้องมีหลักฐานการใช้เงิน</div>
                 <div class="field">
-                  <label>หลักฐานที่จะแนบ</label>
+                  <label for="cashEvidenceType">หลักฐานที่จะแนบ</label>
                   <select id="cashEvidenceType">
                     <option value="บิลหรือใบเสร็จจากร้านค้า">บิลหรือใบเสร็จจากร้านค้า</option>
                     <option value="รูปสินค้าหรือหน้างานจริง (ไม่มีบิล)">รูปสินค้าหรือหน้างานจริง (ไม่มีบิล)</option>
@@ -263,10 +263,10 @@
               </div>
 
               <div class="field">
-                <label>แนบรูปสลิป หรือ ใบเสร็จ</label>
+                <label for="txReceipt">แนบรูปสลิป หรือ ใบเสร็จ <span class="desktop-paste-hint">(กด Ctrl+V วางรูปได้)</span></label>
                 <div class="receipt-upload">
                   <label for="txReceipt" class="btn-outline">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M14.5 4h-5L7 7H4v13h16V7h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M14.5 4h-5L7 7H4v13h16V7h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
                     <span>เลือกรูปสลิป</span>
                   </label>
                   <input id="txReceipt" type="file" accept="image/*" class="hidden" />
@@ -277,41 +277,47 @@
               </div>
 
               <div class="field">
-                <label>หมายเหตุสั้นๆ (ไม่บังคับ)</label>
+                <label for="txNote">หมายเหตุสั้นๆ (ไม่บังคับ)</label>
                 <input id="txNote" type="text" placeholder="เช่น ซื้อของ CJ / ค่าข้าว" />
               </div>
 
               <details id="txMoreDetails" class="ef-details">
-                <summary>รายละเอียดเพิ่มเติม (วันที่ เวลา กระเป๋าเงิน ร้านค้า)</summary>
+                <summary class="ef-details-head">
+                  <div class="ef-details-title-wrap">
+                    <span>รายละเอียดเพิ่มเติม</span>
+                    <span id="txDetailsSummaryPreview" class="ef-details-preview">วันนี้ · กระเป๋าอัตโนมัติ</span>
+                  </div>
+                  <svg class="collapse-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
                 <div class="ef-details-body">
                   <div class="row-2">
                     <div class="field">
-                      <label>วันที่</label>
+                      <label for="txDate">วันที่</label>
                       <input id="txDate" type="date" required />
                     </div>
                     <div class="field">
-                      <label>เวลา</label>
+                      <label for="txTime">เวลา</label>
                       <input id="txTime" type="time" required />
                     </div>
                   </div>
                   <div class="field">
-                    <label>กระเป๋าเงิน (เปลี่ยนอัตโนมัติตามสมุด)</label>
+                    <label for="txAccount">กระเป๋าเงิน (เปลี่ยนอัตโนมัติตามสมุด)</label>
                     <select id="txAccount"></select>
                   </div>
                   <div class="field">
-                    <label id="lblCounterparty">ร้านค้า</label>
+                    <label id="lblCounterparty" for="txMerchantSelect">ร้านค้า</label>
                     <select id="txMerchantSelect">
                       <option value="">ไม่ระบุ</option>
                       <option value="7-Eleven">7-Eleven</option>
                       <option value="CJ More">CJ More</option>
                       <option value="__other__">อื่นๆ (พิมพ์เอง)</option>
                     </select>
-                    <input id="txCounterparty" type="text" placeholder="พิมพ์ชื่อร้านค้า หรือ ลูกค้า" class="hidden" style="margin-top:8px;" />
+                    <input id="txCounterparty" type="text" placeholder="พิมพ์ชื่อร้านค้า หรือ ลูกค้า" aria-label="ชื่อร้านค้าหรือลูกค้า" class="hidden" style="margin-top:8px;" />
                   </div>
                 </div>
               </details>
 
-              <div class="btn-row" style="margin-top:14px;">
+              <div class="btn-row add-submit-row">
                 <button type="submit" id="btnSubmitTx" class="btn-primary">บันทึกรายการ</button>
                 <button type="button" id="btnCancelEditTx" class="btn-outline hidden">ยกเลิกแก้ไข</button>
               </div>
@@ -326,16 +332,18 @@
             <button type="button" class="sub-seg-btn" data-subtab="receipts">คลังสลิป</button>
           </div>
           <div class="filter-bar">
-            <input id="histSearch" type="search" placeholder="ค้นหาหมายเหตุ ลูกค้า หรือ วันที่..." />
-            <select id="histBookFilter">
-              <option value="all">ทุกสมุด</option>
-            </select>
-            <select id="histTypeFilter">
-              <option value="all">ทุกประเภท</option>
-              <option value="income">รายรับ</option>
-              <option value="expense">รายจ่าย</option>
-              <option value="transfer">โอนข้ามกระเป๋า</option>
-            </select>
+            <input id="histSearch" type="search" placeholder="ค้นหาหมายเหตุ ลูกค้า หรือ วันที่..." aria-label="ค้นหารายการ" />
+            <div class="filter-pair">
+              <select id="histBookFilter" aria-label="กรองตามสมุด">
+                <option value="all">ทุกสมุด</option>
+              </select>
+              <select id="histTypeFilter" aria-label="กรองตามประเภท">
+                <option value="all">ทุกประเภท</option>
+                <option value="income">รายรับ</option>
+                <option value="expense">รายจ่าย</option>
+                <option value="transfer">โอนข้ามกระเป๋า</option>
+              </select>
+            </div>
           </div>
           <div id="txList" class="tx-list"></div>
         </section>
@@ -416,21 +424,21 @@
 
               <div class="row-2">
                 <div class="field">
-                  <label>ประกันสังคมทั้งปี (ถ้าไม่มี ใส่ 0)</label>
+                  <label for="deductSso">ประกันสังคมทั้งปี <span class="field-hint">(สูงสุด ฿9,000)</span></label>
                   <input id="deductSso" type="number" min="0" max="9000" value="0" />
                 </div>
                 <div class="field">
-                  <label>ประกันชีวิตและสุขภาพ</label>
+                  <label for="deductInsure">ประกันชีวิต/สุขภาพ <span class="field-hint">(บาท)</span></label>
                   <input id="deductInsure" type="number" min="0" value="0" />
                 </div>
               </div>
               <div class="row-2">
                 <div class="field">
-                  <label>กองทุนลดหย่อนภาษี</label>
+                  <label for="deductFund">กองทุนลดหย่อนภาษี <span class="field-hint">(บาท)</span></label>
                   <input id="deductFund" type="number" min="0" value="0" />
                 </div>
                 <div class="field">
-                  <label>ลดหย่อนอื่นๆ (ดอกเบี้ยบ้าน ฯลฯ)</label>
+                  <label for="deductOther">ลดหย่อนอื่นๆ <span class="field-hint">(บาท)</span></label>
                   <input id="deductOther" type="number" min="0" value="0" />
                 </div>
               </div>
@@ -479,6 +487,20 @@
 
         <!-- ==================== หน้า 6: ตั้งค่า ==================== -->
         <section id="tab-settings" class="tab-panel">
+          <!-- 0. ธีมการแสดงผล (สลับโหมดมืด/สว่างได้จากหน้าตั้งค่าบนมือถือด้วย) -->
+          <div class="card ef-panel theme-pref-card">
+            <div class="theme-pref-row">
+              <div>
+                <div class="section-tag" style="margin-bottom:2px;">โหมดการแสดงผล</div>
+                <div class="muted-text" style="font-size:12.5px;">VisionOS Titanium · สบายตาทั้งมืดและสว่าง</div>
+              </div>
+              <div id="settingsThemeSeg" class="sub-seg theme-mini-seg" role="group" aria-label="สลับโหมดสี">
+                <button type="button" class="sub-seg-btn active" data-set-theme="dark">โหมดมืด</button>
+                <button type="button" class="sub-seg-btn" data-set-theme="light">โหมดสว่าง</button>
+              </div>
+            </div>
+          </div>
+
           <!-- 1. สมุดบัญชี (การ์ด 2-4 คอลัมน์ + ปุ่ม + เปิด Popup) -->
           <div class="card ef-panel">
             <div class="card-header">
@@ -552,10 +574,10 @@
 
       <!-- ==================== แถบนำทางล่างมือถือแบบ Dynamic Sliding Notch (คลื่นทึบโอบสนิท + สไลด์ 1→5) ==================== -->
       <nav class="bottom-nav mobile-only" id="mobileBottomNav" aria-label="แถบนำทางล่าง">
-        <!-- คลื่นโค้งนูนทึบสี #0e0f13 กว้าง 200% โอบวงกลมไทเทเนียมสนิท ไม่เห็นด้านหลังลอด + สไลด์ตามปุ่มที่เลือก -->
+        <!-- คลื่นโค้งนูนทึบปรับสีตามโหมดมืด/สว่าง (var(--notch-fill)) โอบวงกลมสนิท + สไลด์ตามปุ่มที่เลือก -->
         <svg id="notchBg" class="bottom-nav-notch-bg" viewBox="0 0 800 92" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,34 L348,34 C366,34 374,4 400,4 C426,4 434,34 452,34 L800,34 L800,92 L0,92 Z" fill="#0e0f13" />
-          <path d="M0,34 L348,34 C366,34 374,4 400,4 C426,4 434,34 452,34 L800,34" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+          <path class="notch-wave-fill" d="M0,34 L348,34 C366,34 374,4 400,4 C426,4 434,34 452,34 L800,34 L800,92 L0,92 Z" />
+          <path class="notch-wave-stroke" d="M0,34 L348,34 C366,34 374,4 400,4 C426,4 434,34 452,34 L800,34" fill="none" stroke-width="1" />
         </svg>
 
         <!-- วงกลมสีเหลืองที่สไลด์วิ่งจากแท็บ 1 ไป 5 พร้อมคลื่นโค้ง -->
@@ -627,18 +649,28 @@
       </div>
       <form id="bookEditorForm" class="modal-form-body">
         <input type="hidden" id="editBookId" value="" />
-        <div class="row-2">
-          <div class="field">
-            <label>ชื่อสมุดบัญชี</label>
-            <input id="newBookName" type="text" placeholder="เช่น ธุรกิจ 3 ขายของออนไลน์" required />
-          </div>
-          <div class="field">
-            <label>สีประจำสมุด</label>
-            <input id="newBookColor" type="color" value="#ec4899" />
+        <div class="field">
+          <label for="newBookName">ชื่อสมุดบัญชี</label>
+          <input id="newBookName" type="text" placeholder="เช่น ธุรกิจ 3 ขายของออนไลน์" required />
+        </div>
+        <div class="field">
+          <label for="newBookColor">สีประจำสมุด</label>
+          <div class="color-swatch-row" data-swatch-target="newBookColor">
+            <button type="button" class="color-swatch" data-color="#38bdf8" style="--sw:#38bdf8" aria-label="สีฟ้า"></button>
+            <button type="button" class="color-swatch" data-color="#a855f7" style="--sw:#a855f7" aria-label="สีม่วง"></button>
+            <button type="button" class="color-swatch" data-color="#22c55e" style="--sw:#22c55e" aria-label="สีเขียว"></button>
+            <button type="button" class="color-swatch" data-color="#f97316" style="--sw:#f97316" aria-label="สีส้ม"></button>
+            <button type="button" class="color-swatch" data-color="#ec4899" style="--sw:#ec4899" aria-label="สีชมพู"></button>
+            <button type="button" class="color-swatch" data-color="#eab308" style="--sw:#eab308" aria-label="สีทอง"></button>
+            <button type="button" class="color-swatch" data-color="#14b8a6" style="--sw:#14b8a6" aria-label="สีมิ้นต์"></button>
+            <button type="button" class="color-swatch" data-color="#94a3b8" style="--sw:#94a3b8" aria-label="สีไทเทเนียม"></button>
+            <label class="color-custom-wrap" title="เลือกสีอื่นเอง">
+              <input id="newBookColor" type="color" value="#38bdf8" />
+            </label>
           </div>
         </div>
         <div class="field">
-          <label>ประเภทรายได้สำหรับคำนวณภาษี</label>
+          <label for="newBookTax">ประเภทรายได้สำหรับคำนวณภาษี</label>
           <select id="newBookTax">
             <option value="40(1)">เงินเดือนประจำและโบนัส</option>
             <option value="40(2)">งานรับจ้างและรับเล่นเกม</option>
@@ -648,7 +680,7 @@
           </select>
         </div>
         <div class="field">
-          <label>กระเป๋า MAKE ที่ผูกคู่กัน</label>
+          <label for="newBookDefaultAcc">กระเป๋า MAKE ที่ผูกคู่กัน</label>
           <select id="newBookDefaultAcc"></select>
         </div>
         <button type="submit" id="btnSaveBook" class="btn-primary">เพิ่มสมุดใหม่</button>
@@ -668,25 +700,37 @@
       <form id="categoryEditorForm" class="modal-form-body">
         <input type="hidden" id="editCatId" value="" />
         <div class="field">
-          <label>ชื่อหมวดหมู่</label>
+          <label for="newCatName">ชื่อหมวดหมู่</label>
           <input id="newCatName" type="text" placeholder="เช่น ค่ากาแฟ" required />
         </div>
         <div class="row-2">
           <div class="field">
-            <label>ประเภท</label>
+            <label for="newCatType">ประเภท</label>
             <select id="newCatType">
               <option value="expense">รายจ่าย</option>
               <option value="income">รายรับ</option>
             </select>
           </div>
           <div class="field">
-            <label>ใช้กับสมุด</label>
+            <label for="newCatBook">ใช้กับสมุด</label>
             <select id="newCatBook"></select>
           </div>
         </div>
         <div class="field">
-          <label>สีของหมวด</label>
-          <input id="newCatColor" type="color" value="#f97316" />
+          <label for="newCatColor">สีของหมวด</label>
+          <div class="color-swatch-row" data-swatch-target="newCatColor">
+            <button type="button" class="color-swatch" data-color="#fb7185" style="--sw:#fb7185" aria-label="สีชมพูแดง"></button>
+            <button type="button" class="color-swatch" data-color="#f97316" style="--sw:#f97316" aria-label="สีส้ม"></button>
+            <button type="button" class="color-swatch" data-color="#eab308" style="--sw:#eab308" aria-label="สีทอง"></button>
+            <button type="button" class="color-swatch" data-color="#22c55e" style="--sw:#22c55e" aria-label="สีเขียว"></button>
+            <button type="button" class="color-swatch" data-color="#14b8a6" style="--sw:#14b8a6" aria-label="สีมิ้นต์"></button>
+            <button type="button" class="color-swatch" data-color="#38bdf8" style="--sw:#38bdf8" aria-label="สีฟ้า"></button>
+            <button type="button" class="color-swatch" data-color="#a855f7" style="--sw:#a855f7" aria-label="สีม่วง"></button>
+            <button type="button" class="color-swatch" data-color="#94a3b8" style="--sw:#94a3b8" aria-label="สีเทา"></button>
+            <label class="color-custom-wrap" title="เลือกสีอื่นเอง">
+              <input id="newCatColor" type="color" value="#f97316" />
+            </label>
+          </div>
         </div>
         <button type="submit" id="btnSaveCat" class="btn-primary">เพิ่มหมวดหมู่</button>
       </form>
@@ -704,11 +748,11 @@
       </div>
       <form id="addAccountForm" class="modal-form-body">
         <div class="field">
-          <label>ชื่อกระเป๋าเงิน</label>
+          <label for="newAccName">ชื่อกระเป๋าเงิน</label>
           <input id="newAccName" type="text" placeholder="เช่น MAKE เงินเที่ยว" required />
         </div>
         <div class="field">
-          <label>ประเภท</label>
+          <label for="newAccType">ประเภท</label>
           <select id="newAccType">
             <option value="make_pocket">กระเป๋า MAKE</option>
             <option value="bank">บัญชีธนาคาร</option>
@@ -726,6 +770,6 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=7"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>
