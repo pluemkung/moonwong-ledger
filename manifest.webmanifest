@@ -4,8 +4,8 @@
   "description": "ระบบบันทึกรายรับรายจ่าย ส่วนตัว หลายธุรกิจ หุ้น และภาษี เชื่อม Google Sheets",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0e0f12",
-  "theme_color": "#0e0f12",
+  "background_color": "#080d0c",
+  "theme_color": "#080d0c",
   "orientation": "portrait",
   "icons": [
     {

@@ -6,6 +6,40 @@ const ICONS = {
   trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>`,
 };
 
+// ไอคอนแบรนด์แอปการเงินทรง Squircle (MAKE by KBank, KBank, TrueMoney, Dime/หุ้น, เงินสด)
+function getAccountBrandIcon(acc) {
+  const hay = `${(acc && acc.id) || ''} ${(acc && acc.name) || ''}`.toLowerCase();
+  const type = (acc && acc.type) || '';
+
+  if (hay.includes('make') || type === 'make_pocket') {
+    return `<span class="brand-app-icon brand-make" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 17.5V7.5a1 1 0 0 1 1.7-.7L12 12.2l5.8-5.4a1 1 0 0 1 1.7.7v10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6.5" r="1.6" fill="#e6fff7"/></svg></span>`;
+  }
+  if (hay.includes('kbank') || hay.includes('k+') || hay.includes('กสิกร')) {
+    return `<span class="brand-app-icon brand-kbank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6v12M6 12l6-6M8.8 9.4 13 18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 8.5v5M15 11h5" stroke="#d9f99d" stroke-width="2.2" stroke-linecap="round"/></svg></span>`;
+  }
+  if (hay.includes('true') || hay.includes('ทรู') || type === 'ewallet') {
+    return `<span class="brand-app-icon brand-true" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6.5" width="16" height="11" rx="2.8" stroke="#ffffff" stroke-width="2.1"/><path d="M14.5 12h5.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/><circle cx="14.5" cy="12" r="1.3" fill="#fff4e6"/></svg></span>`;
+  }
+  if (hay.includes('dime') || hay.includes('stock') || hay.includes('หุ้น') || hay.includes('innovest') || type === 'investment') {
+    return `<span class="brand-app-icon brand-stock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 16.5 9.5 11.5 13 14.8 19.5 7.5" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7.5h4v4" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  }
+  if (hay.includes('cash') || hay.includes('เงินสด') || type === 'cash') {
+    return `<span class="brand-app-icon brand-cash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="7" width="17" height="10" rx="2.2" stroke="#a7f3d0" stroke-width="2"/><circle cx="12" cy="12" r="2.6" stroke="#a7f3d0" stroke-width="2"/></svg></span>`;
+  }
+  return `<span class="brand-app-icon brand-bank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 9.5 12 5l7.5 4.5M6.5 10.5v7M10.2 10.5v7M13.8 10.5v7M17.5 10.5v7M4 18.5h16" stroke="#d4b475" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+}
+
+function getAccountBrandColor(acc) {
+  const hay = `${(acc && acc.id) || ''} ${(acc && acc.name) || ''}`.toLowerCase();
+  const type = (acc && acc.type) || '';
+  if (hay.includes('make') || type === 'make_pocket') return '#00c99d';
+  if (hay.includes('kbank') || hay.includes('k+') || hay.includes('กสิกร')) return '#19a838';
+  if (hay.includes('true') || hay.includes('ทรู') || type === 'ewallet') return '#ff6a00';
+  if (hay.includes('dime') || hay.includes('stock') || hay.includes('หุ้น') || type === 'investment') return '#10b981';
+  if (hay.includes('cash') || hay.includes('เงินสด') || type === 'cash') return '#34d399';
+  return '#2dd49c';
+}
+
 const STORAGE_KEYS = {
   CONFIG: 'kita_fin_config_v1',
   DATA: 'kita_fin_data_v2',
@@ -904,17 +938,20 @@ function renderSettingsLists() {
     catWrap.appendChild(chip);
   });
 
-  // กระเป๋า MAKE และบัญชีเงินแบบการ์ด 2-4 คอลัมน์
+  // กระเป๋า MAKE และบัญชีเงินแบบการ์ด 2-4 คอลัมน์ พร้อมไอคอนแบรนด์
   const accWrap = document.getElementById('manageAccountsList');
   accWrap.innerHTML = '';
   state.accounts.forEach(a => {
     const card = document.createElement('div');
     card.className = 'compact-card';
-    card.style.setProperty('--row-color', a.type === 'make_pocket' ? '#22c55e' : '#f5d00a');
+    card.style.setProperty('--row-color', getAccountBrandColor(a));
     card.innerHTML = `
-      <div>
-        <div class="compact-card-title">${escapeHtml(a.name)}</div>
-        <div class="compact-card-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
+      <div class="compact-acc-head">
+        ${getAccountBrandIcon(a)}
+        <div style="min-width:0;">
+          <div class="compact-card-title">${escapeHtml(a.name)}</div>
+          <div class="compact-card-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
+        </div>
       </div>
       <div class="compact-card-actions">
         <button type="button" class="action-icon-btn danger" data-del-acc="${a.id}" title="ลบกระเป๋าเงิน" aria-label="ลบกระเป๋าเงิน">${ICONS.trash}</button>
@@ -1403,11 +1440,14 @@ function renderHome() {
     });
     const row = document.createElement('div');
     row.className = 'summary-row';
-    row.style.setProperty('--row-color', a.type === 'make_pocket' ? '#22c55e' : '#f5c400');
+    row.style.setProperty('--row-color', getAccountBrandColor(a));
     row.innerHTML = `
-      <div>
-        <div class="summary-title">${escapeHtml(a.name)}</div>
-        <div class="summary-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
+      <div class="acc-row-left">
+        ${getAccountBrandIcon(a)}
+        <div style="min-width:0;">
+          <div class="summary-title">${escapeHtml(a.name)}</div>
+          <div class="summary-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
+        </div>
       </div>
       <div class="summary-nums" style="color:${bal >= 0 ? 'var(--text)' : 'var(--expense)'}">
         ${formatBaht(bal)}
@@ -1621,7 +1661,7 @@ function renderHistory() {
 
 function renderTxListInto(container, items) {
   if (!items.length) {
-    container.innerHTML = `<div class="empty-state">ยังไม่มีรายการค่ะมาสเตอร์ กดปุ่ม "จดเร็ว" เพื่อเริ่มบันทึกได้เลยค่ะ</div>`;
+    container.innerHTML = `<div class="empty-state">ยังไม่มีรายการค่ะมาสเตอร์ กดปุ่ม "จดเงิน" เพื่อเริ่มบันทึกได้เลยค่ะ</div>`;
     return;
   }
 
@@ -1687,7 +1727,7 @@ async function renderReceipts() {
   document.getElementById('receiptTotalCount').textContent = filtered.length;
   const grid = document.getElementById('receiptGrid');
   if (!filtered.length) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">ยังไม่มีรูปสลิปในคลังค่ะ แนบรูปตอนจดรายการ หรือกดปุ่ม "เพิ่มรูปเก็บไว้" ด้านบนได้เลยค่ะ</div>`;
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">ยังไม่มีรูปสลิปในคลังค่ะ แนบรูปตอนจดรายการ หรือกดปุ่ม + มุมขวาบนได้เลยค่ะ</div>`;
     return;
   }
 

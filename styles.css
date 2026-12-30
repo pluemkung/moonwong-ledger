@@ -1,81 +1,81 @@
 /* ================================================================
-   MOONWONG LEDGER — Balanced Industrial Yellow-Black (Dark & Light)
-   High-Contrast, Eye-Friendly Typography, Clean Thai UI
+   MOONWONG LEDGER — Emerald Private Bank × Liquid Glass
+   Minimalist Luxury, Soft Frosted Glass, Eye-Friendly WCAG AA+
    ================================================================ */
 
 :root {
   color-scheme: dark;
-  /* โหมดมืด: Aurora Gradient + กระจกดำรมควัน Glossy */
-  --bg: #07090f;
-  --aurora-1: rgba(245, 208, 10, 0.24);
-  --aurora-2: rgba(56, 189, 248, 0.20);
-  --aurora-3: rgba(139, 92, 246, 0.22);
-  --surface: rgba(19, 23, 34, 0.62);
-  --surface-2: rgba(30, 36, 52, 0.70);
-  --input-bg: rgba(12, 15, 24, 0.60);
-  --glass-shine: linear-gradient(145deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.015) 55%, rgba(0, 0, 0, 0.10) 100%);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  --nav-bg: rgba(12, 15, 22, 0.80);
-  --topbar-bg: rgba(12, 15, 22, 0.72);
-  --border: rgba(255, 255, 255, 0.11);
-  --border-light: rgba(255, 255, 255, 0.22);
-  --text: #f3f4f6;
-  --muted: #a1adc0;
-  --nav-inactive: #8892a6;
+  /* โหมดมืด: Emerald Private Bank + กระจกฝ้า Liquid Glass นุ่มตา */
+  --bg: #080d0c;
+  --aurora-1: rgba(16, 185, 129, 0.13);
+  --aurora-2: rgba(20, 184, 166, 0.09);
+  --aurora-3: rgba(212, 180, 117, 0.06);
+  --surface: rgba(14, 23, 21, 0.74);
+  --surface-2: rgba(22, 35, 31, 0.80);
+  --input-bg: rgba(9, 16, 14, 0.72);
+  --glass-shine: linear-gradient(150deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 48%, rgba(0, 0, 0, 0.10) 100%);
+  --glass-inset: inset 0 1px 0 rgba(209, 250, 229, 0.12);
+  --nav-bg: rgba(9, 15, 14, 0.92);
+  --topbar-bg: rgba(9, 15, 14, 0.80);
+  --border: rgba(209, 250, 229, 0.09);
+  --border-light: rgba(209, 250, 229, 0.18);
+  --text: #f0f5f3;
+  --muted: #96aaa3;
+  --nav-inactive: #82968f;
   --nav-active: #ffffff;
 
-  --yellow: #f5d00a;
-  --yellow-hover: #ffe033;
-  --yellow-ink: #111318;
-  --accent-text: #f5d00a;
+  --yellow: #2dd49c;
+  --yellow-hover: #4ae3af;
+  --yellow-ink: #061a14;
+  --accent-text: #34d399;
 
-  --income: #4ade80;
-  --expense: #fb7185;
-  --transfer: #38bdf8;
+  --income: #34d399;
+  --expense: #f47280;
+  --transfer: #67e8f9;
 
-  --seg-expense-bg: #e11d48;
-  --seg-income-bg: #16a34a;
-  --seg-transfer-bg: #0284c7;
+  --seg-expense-bg: #be2d46;
+  --seg-income-bg: #0f8a60;
+  --seg-transfer-bg: #0e7490;
 
   --radius: 12px;
   --radius-lg: 18px;
-  --card-shadow: 0 12px 34px rgba(0, 0, 0, 0.36);
+  --card-shadow: 0 12px 34px rgba(0, 0, 0, 0.38);
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  /* โหมดสว่าง: Soft Pastel Aurora + กระจกขาวใส Glossy */
-  --bg: #eef2f8;
-  --aurora-1: rgba(250, 204, 21, 0.30);
-  --aurora-2: rgba(56, 189, 248, 0.24);
-  --aurora-3: rgba(168, 85, 247, 0.20);
-  --surface: rgba(255, 255, 255, 0.80);
-  --surface-2: rgba(241, 245, 249, 0.88);
-  --input-bg: rgba(255, 255, 255, 0.78);
-  --glass-shine: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.45) 55%, rgba(226, 232, 240, 0.22) 100%);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.98);
-  --nav-bg: rgba(15, 19, 29, 0.92);
-  --topbar-bg: rgba(255, 255, 255, 0.76);
-  --border: rgba(15, 23, 42, 0.10);
-  --border-light: rgba(15, 23, 42, 0.20);
-  --text: #0f172a;
-  --muted: #475569;
-  --nav-inactive: #7b8494;
+  /* โหมดสว่าง: Frosted Mint-Alabaster Private Bank สบายตาไม่แสบตา */
+  --bg: #f2f6f4;
+  --aurora-1: rgba(16, 185, 129, 0.14);
+  --aurora-2: rgba(20, 184, 166, 0.10);
+  --aurora-3: rgba(212, 180, 117, 0.09);
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-2: rgba(235, 243, 239, 0.90);
+  --input-bg: rgba(255, 255, 255, 0.88);
+  --glass-shine: linear-gradient(150deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.56) 55%, rgba(220, 235, 228, 0.24) 100%);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 1);
+  --nav-bg: rgba(10, 20, 17, 0.95);
+  --topbar-bg: rgba(242, 246, 244, 0.82);
+  --border: rgba(13, 42, 34, 0.09);
+  --border-light: rgba(13, 42, 34, 0.18);
+  --text: #0d1f1a;
+  --muted: #4a635b;
+  --nav-inactive: #7d938b;
   --nav-active: #ffffff;
 
-  --yellow: #f5c400;
-  --yellow-hover: #e5b700;
-  --yellow-ink: #111827;
-  --accent-text: #111827;
+  --yellow: #0f7a5a;
+  --yellow-hover: #0b664b;
+  --yellow-ink: #ffffff;
+  --accent-text: #0b6b4f;
 
-  --income: #15803d;
-  --expense: #be123c;
-  --transfer: #0369a1;
+  --income: #0d7a55;
+  --expense: #be2240;
+  --transfer: #0e7490;
 
-  --seg-expense-bg: #dc2626;
-  --seg-income-bg: #15803d;
-  --seg-transfer-bg: #0369a1;
-  --card-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --seg-expense-bg: #be2240;
+  --seg-income-bg: #0d7a55;
+  --seg-transfer-bg: #0e7490;
+  --card-shadow: 0 8px 26px rgba(10, 32, 26, 0.07);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -137,8 +137,8 @@ body::after {
 }
 
 .ef-accent-bar {
-  height: 3px; width: 100%;
-  background: linear-gradient(90deg, var(--yellow) 0%, #38bdf8 55%, #8b5cf6 100%);
+  height: 2px; width: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(45, 212, 156, 0.65) 50%, transparent 100%);
   flex-shrink: 0;
 }
 
@@ -223,7 +223,7 @@ body::after {
   background: var(--yellow); color: var(--yellow-ink);
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer; flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(245, 208, 10, 0.25);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--yellow) 26%, transparent);
   transition: background 0.15s, transform 0.12s, opacity 0.12s;
 }
 .btn-icon-yellow:hover { background: var(--yellow-hover); }
@@ -239,12 +239,12 @@ body::after {
   display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start;
 }
 
-/* Panel Card — Glossy Frosted Glass */
+/* Panel Card — Liquid Frosted Glass */
 .card.ef-panel {
   position: relative;
   background: var(--glass-shine), var(--surface);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 20px;
@@ -408,17 +408,17 @@ body::after {
 }
 .kpi-card.net {
   background:
-    radial-gradient(circle at 100% 0%, rgba(245, 208, 10, 0.16), transparent 60%),
+    radial-gradient(circle at 100% 0%, rgba(45, 212, 156, 0.14), transparent 62%),
     var(--glass-shine), var(--surface);
 }
 .kpi-card.income {
   background:
-    radial-gradient(circle at 100% 0%, rgba(34, 197, 94, 0.14), transparent 60%),
+    radial-gradient(circle at 100% 0%, rgba(52, 211, 153, 0.11), transparent 62%),
     var(--glass-shine), var(--surface);
 }
 .kpi-card.expense {
   background:
-    radial-gradient(circle at 100% 0%, rgba(244, 63, 94, 0.14), transparent 60%),
+    radial-gradient(circle at 100% 0%, rgba(244, 114, 128, 0.12), transparent 62%),
     var(--glass-shine), var(--surface);
 }
 .kpi-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
@@ -453,7 +453,7 @@ body::after {
 .tax-result-box {
   margin-top: 12px; padding: 14px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(245, 208, 10, 0.12), transparent 60%),
+    radial-gradient(circle at 0% 0%, rgba(45, 212, 156, 0.11), transparent 60%),
     var(--glass-shine), var(--input-bg);
   border: 1px solid var(--border); border-radius: 13px;
   box-shadow: var(--glass-inset);
@@ -607,7 +607,7 @@ body::after {
   filter: drop-shadow(0 -6px 16px rgba(0, 0, 0, 0.4));
 }
 
-/* วงกลมสีเหลืองที่สไลด์วิ่งตามคลื่นโค้งไปทุกแท็บ (ศูนย์กลาง y = 6 + 24 = 30px) */
+/* วงกลมหยกเมทัลลิกที่สไลด์วิ่งตามคลื่นโค้งไปทุกแท็บ (ศูนย์กลาง y = 6 + 24 = 30px) */
 .notch-orb {
   position: absolute;
   top: 6px;
@@ -615,8 +615,8 @@ body::after {
   width: 48px; height: 48px;
   margin-left: -24px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #ffe033 0%, #f5c400 100%);
-  box-shadow: 0 6px 18px rgba(245, 208, 10, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: linear-gradient(145deg, #4ce6b3 0%, #15996e 100%);
+  box-shadow: 0 6px 18px rgba(45, 212, 156, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.42);
   transform: translateX(var(--orb-x, 10vw));
   transition: transform 0.42s cubic-bezier(0.32, 1.22, 0.56, 1);
   z-index: 1;
@@ -733,13 +733,38 @@ body { overscroll-behavior-y: none; overflow-x: clip; }
 
 /* ปุ่มกลับขึ้นบนสุด */
 .to-top {
-  position: fixed; right: 16px; bottom: 90px; z-index: 25;
-  width: 40px; height: 40px; border-radius: var(--radius);
-  border: 1px solid var(--border-light); background: var(--surface); color: var(--text);
+  position: fixed; right: 12px; bottom: 96px; z-index: 25;
+  width: 38px; height: 38px; border-radius: 12px;
+  border: 1px solid var(--border-light);
+  background: var(--surface);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
   display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
-.to-top svg { width: 18px; height: 18px; }
-@media (min-width: 900px) { .to-top { bottom: 24px; } }
+.to-top svg { width: 17px; height: 17px; }
+@media (min-width: 900px) { .to-top { bottom: 24px; right: 20px; width: 40px; height: 40px; } }
+
+/* Brand App Squircle Icons (MAKE, KBank, TrueMoney, Dime/Stock, Cash) — CSS gradient ปลอดภัยบน iOS/Safari */
+.acc-row-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-app-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  overflow: hidden;
+}
+.brand-app-icon svg { width: 24px; height: 24px; display: block; }
+.brand-app-icon.brand-make  { background: linear-gradient(145deg, #00dfa8 0%, #009b82 100%); }
+.brand-app-icon.brand-kbank { background: linear-gradient(145deg, #19a838 0%, #0c6e22 100%); }
+.brand-app-icon.brand-true  { background: linear-gradient(145deg, #ff7a00 0%, #e52420 100%); }
+.brand-app-icon.brand-stock { background: linear-gradient(145deg, #0f3d3e 0%, #0c7a65 100%); }
+.brand-app-icon.brand-cash  { background: linear-gradient(145deg, #275647 0%, #143229 100%); }
+.brand-app-icon.brand-bank  { background: linear-gradient(145deg, #1e3a3a 0%, #0f2024 100%); }
+.compact-acc-head { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.compact-acc-head .brand-app-icon { width: 30px; height: 30px; border-radius: 8px; }
+.compact-acc-head .brand-app-icon svg { width: 20px; height: 20px; }
+.compact-acc-head .compact-card-title::before { display: none; }
 
 /* ==================== การ์ดตัวเลขหลัก (Fluid Responsive ด้วย clamp()) ==================== */
 .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -759,7 +784,7 @@ body { overscroll-behavior-y: none; overflow-x: clip; }
 
 /* ==================== MOBILE APP LAYOUT FIXES (< 640px) ==================== */
 @media (max-width: 640px) {
-  .app-shell { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .app-shell { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
   .topbar { padding: 10px 14px; gap: 8px; }
   .brand { gap: 10px; min-width: 0; }
   .brand-mark { width: 34px; height: 34px; font-size: 13px; flex-shrink: 0; }
@@ -1188,9 +1213,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   cursor: pointer;
   animation: livePillIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.toast.is-success { --pill-bg: linear-gradient(135deg, rgba(22, 163, 74, 0.94), rgba(21, 128, 61, 0.94)); --pill-ink: #ffffff; }
-.toast.is-error   { --pill-bg: linear-gradient(135deg, rgba(225, 29, 72, 0.94), rgba(190, 18, 60, 0.94)); --pill-ink: #ffffff; }
-.toast.is-info    { --pill-bg: linear-gradient(135deg, rgba(245, 208, 10, 0.96), rgba(234, 179, 8, 0.96)); --pill-ink: #0f172a; }
+.toast.is-success { --pill-bg: linear-gradient(135deg, rgba(15, 138, 96, 0.94), rgba(11, 107, 75, 0.94)); --pill-ink: #ffffff; }
+.toast.is-error   { --pill-bg: linear-gradient(135deg, rgba(190, 45, 70, 0.94), rgba(159, 28, 52, 0.94)); --pill-ink: #ffffff; }
+.toast.is-info    { --pill-bg: linear-gradient(135deg, rgba(45, 212, 156, 0.95), rgba(20, 168, 122, 0.95)); --pill-ink: #061a14; }
 
 .live-pill-icon {
   width: 20px; height: 20px; flex-shrink: 0;
