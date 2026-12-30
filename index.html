@@ -354,7 +354,10 @@
 
           <div class="card ef-panel">
             <div class="card-header">
-              <div class="section-tag">คลังสลิป (<span id="receiptTotalCount">0</span>)</div>
+              <div class="section-tag">
+                <span>คลังสลิป</span>
+                <span class="count-pill"><span id="receiptTotalCount">0</span> รูป</span>
+              </div>
               <label for="standaloneReceiptInput" class="btn-icon-yellow" title="เพิ่มรูปสลิป" aria-label="เพิ่มรูปสลิป">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
               </label>
@@ -383,15 +386,6 @@
               <span class="kpi-label">ภาษีที่คาดว่าต้องจ่าย</span>
               <strong id="taxEstimated" class="kpi-val">฿0</strong>
             </div>
-          </div>
-
-          <!-- แถบยอดที่แฟนค้างโอนคืน (โผล่เฉพาะตอนมียอดค้าง) -->
-          <div id="partnerOweBanner" class="partner-owe-bar hidden">
-            <div>
-              <div class="partner-owe-label">ยอดจ่ายแทนแฟน (รอโอนคืน)</div>
-              <strong id="partnerOweTotal" class="partner-owe-val">฿0</strong>
-            </div>
-            <button type="button" id="btnSettlePartner" class="btn-ef-primary-sm">รับโอนคืนแล้ว</button>
           </div>
 
           <div class="desk-grid-2">
@@ -484,134 +478,72 @@
 
         <!-- ==================== หน้า 6: ตั้งค่า ==================== -->
         <section id="tab-settings" class="tab-panel">
+          <!-- 1. สมุดบัญชี (การ์ด 2-4 คอลัมน์ + ปุ่ม + เปิด Popup) -->
           <div class="card ef-panel">
-            <div class="section-tag">จัดการและแก้ไขสมุดบัญชี</div>
-            <div id="manageBooksList" class="manage-list"></div>
-
-            <form id="bookEditorForm" class="editor-box">
-              <input type="hidden" id="editBookId" value="" />
-              <div class="editor-title" id="bookEditorTitle">เพิ่มสมุดบัญชีใหม่</div>
-              <div class="row-2">
-                <div class="field">
-                  <label>ชื่อสมุดบัญชี</label>
-                  <input id="newBookName" type="text" placeholder="เช่น ธุรกิจ 3 ขายของออนไลน์" required />
-                </div>
-                <div class="field">
-                  <label>สีประจำสมุด</label>
-                  <input id="newBookColor" type="color" value="#ec4899" />
-                </div>
-              </div>
-              <div class="row-2">
-                <div class="field">
-                  <label>ประเภทรายได้สำหรับคำนวณภาษี</label>
-                  <select id="newBookTax">
-                    <option value="40(1)">เงินเดือนประจำและโบนัส</option>
-                    <option value="40(2)">งานรับจ้างและรับเล่นเกม</option>
-                    <option value="40(8)" selected>ค้าขายและฟาร์มไอดีขาย</option>
-                    <option value="INVEST">ลงทุนหุ้นและปันผล</option>
-                    <option value="">เงินออมและส่วนตัวทั่วไป</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label>กระเป๋า MAKE ที่ผูกคู่กัน</label>
-                  <select id="newBookDefaultAcc"></select>
-                </div>
-              </div>
-              <div class="btn-row">
-                <button type="submit" id="btnSaveBook" class="btn-primary">เพิ่มสมุดใหม่</button>
-                <button type="button" id="btnCancelEditBook" class="btn-outline hidden">ยกเลิกแก้ไข</button>
-              </div>
-            </form>
-          </div>
-
-          <!-- แถบยอดที่แฟนค้างโอนคืน (โผล่เฉพาะตอนมียอดค้าง) -->
-          <div id="partnerOweBanner" class="partner-owe-bar hidden">
-            <div>
-              <div class="partner-owe-label">ยอดจ่ายแทนแฟน (รอโอนคืน)</div>
-              <strong id="partnerOweTotal" class="partner-owe-val">฿0</strong>
+            <div class="card-header">
+              <div class="section-tag">สมุดบัญชี</div>
+              <button type="button" id="btnOpenAddBook" class="btn-icon-yellow" title="เพิ่มสมุดบัญชีใหม่" aria-label="เพิ่มสมุดบัญชีใหม่">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
             </div>
-            <button type="button" id="btnSettlePartner" class="btn-ef-primary-sm">รับโอนคืนแล้ว</button>
+            <div id="manageBooksList" class="compact-card-grid"></div>
           </div>
 
-          <div class="desk-grid-2">
-            <div class="card ef-panel">
-              <div class="section-tag">จัดการหมวดหมู่ (เพิ่ม แก้ไข ลบ)</div>
-              <div id="manageCategoriesList" class="manage-list"></div>
-              <form id="categoryEditorForm" class="editor-box">
-                <input type="hidden" id="editCatId" value="" />
-                <div class="editor-title" id="catEditorTitle">เพิ่มหมวดหมู่ใหม่</div>
-                <div class="field">
-                  <label>ชื่อหมวดหมู่</label>
-                  <input id="newCatName" type="text" placeholder="เช่น ค่ากาแฟ" required />
+          <!-- 2. หมวดหมู่ (Chip 2-4 คอลัมน์ แยก รายจ่าย/รายรับ + แตะเพื่อแก้ไข) -->
+          <div class="card ef-panel">
+            <div class="card-header">
+              <div class="section-tag">หมวดหมู่</div>
+              <button type="button" id="btnOpenAddCat" class="btn-icon-yellow" title="เพิ่มหมวดหมู่ใหม่" aria-label="เพิ่มหมวดหมู่ใหม่">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <div id="catSettingsFilter" class="sub-seg">
+              <button type="button" class="sub-seg-btn active" data-cattype="expense">รายจ่าย</button>
+              <button type="button" class="sub-seg-btn" data-cattype="income">รายรับ</button>
+            </div>
+            <div id="manageCategoriesList" class="compact-chip-grid"></div>
+          </div>
+
+          <!-- 3. กระเป๋า MAKE และบัญชีเงิน (การ์ด 2-4 คอลัมน์ + ปุ่ม + เปิด Popup) -->
+          <div class="card ef-panel">
+            <div class="card-header">
+              <div class="section-tag">กระเป๋า MAKE และบัญชีเงิน</div>
+              <button type="button" id="btnOpenAddAcc" class="btn-icon-yellow" title="เพิ่มกระเป๋าเงินใหม่" aria-label="เพิ่มกระเป๋าเงินใหม่">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <div id="manageAccountsList" class="compact-card-grid"></div>
+          </div>
+
+          <!-- 4. เชื่อมต่อ Google Sheets (พับปิดอัตโนมัติเมื่อเชื่อมแล้ว) -->
+          <div class="card ef-panel">
+            <details id="sheetConfigDetails" class="sheet-collapse" open>
+              <summary class="sheet-collapse-head">
+                <div class="section-tag">
+                  <span>เชื่อมต่อ Google Sheets</span>
+                  <span id="sheetStatusPill" class="count-pill">ยังไม่เชื่อม</span>
                 </div>
-                <div class="row-2">
-                  <div class="field">
-                    <label>ประเภท</label>
-                    <select id="newCatType">
-                      <option value="expense">รายจ่าย</option>
-                      <option value="income">รายรับ</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label>ใช้กับสมุด</label>
-                    <select id="newCatBook"></select>
-                  </div>
+                <svg class="collapse-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <div class="sheet-collapse-body">
+                <div class="field">
+                  <label>ลิงก์ Web App</label>
+                  <input id="cfgApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
                 </div>
                 <div class="field">
-                  <label>สีของหมวด</label>
-                  <input id="newCatColor" type="color" value="#f97316" />
+                  <label>รหัสลับ</label>
+                  <input id="cfgApiToken" type="password" placeholder="ใส่รหัสลับที่ตั้งไว้" />
                 </div>
                 <div class="btn-row">
-                  <button type="submit" id="btnSaveCat" class="btn-primary">เพิ่มหมวดหมู่</button>
-                  <button type="button" id="btnCancelEditCat" class="btn-outline hidden">ยกเลิกแก้ไข</button>
+                  <button type="button" id="btnSaveConfig" class="btn-primary">บันทึกและเชื่อมต่อ</button>
+                  <button type="button" id="btnPullSheet" class="btn-outline">ดึงข้อมูลจากชีท</button>
                 </div>
-              </form>
-            </div>
-
-            <div class="card ef-panel">
-              <div class="section-tag">กระเป๋า MAKE by KBank และบัญชีเงิน</div>
-              <div id="manageAccountsList" class="manage-list"></div>
-              <form id="addAccountForm" class="editor-box">
-                <div class="editor-title">เพิ่มกระเป๋าเงินใหม่</div>
-                <div class="row-2">
-                  <div class="field">
-                    <label>ชื่อกระเป๋าเงิน</label>
-                    <input id="newAccName" type="text" placeholder="เช่น MAKE เงินเที่ยว" required />
-                  </div>
-                  <div class="field">
-                    <label>ประเภท</label>
-                    <select id="newAccType">
-                      <option value="make_pocket">กระเป๋า MAKE</option>
-                      <option value="bank">บัญชีธนาคาร</option>
-                      <option value="ewallet">วอลเล็ต</option>
-                      <option value="investment">พอร์ตหุ้น</option>
-                      <option value="cash">เงินสด</option>
-                    </select>
-                  </div>
+                <div class="btn-row" style="margin-top:10px;">
+                  <button type="button" id="btnExportCsv" class="btn-outline">ส่งออกไฟล์ CSV</button>
+                  <button type="button" id="btnSyncQueue" class="btn-outline">ส่งรายการค้าง (<span id="pendingCount">0</span>)</button>
                 </div>
-                <button type="submit" class="btn-outline" style="width:100%;">เพิ่มกระเป๋าเงิน</button>
-              </form>
-            </div>
-
-            <div class="card ef-panel">
-              <div class="section-tag">เชื่อมต่อ Google Sheets</div>
-              <div class="field">
-                <label>ลิงก์ Web App</label>
-                <input id="cfgApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
               </div>
-              <div class="field">
-                <label>รหัสลับ</label>
-                <input id="cfgApiToken" type="password" placeholder="ใส่รหัสลับที่ตั้งไว้" />
-              </div>
-              <div class="btn-row">
-                <button type="button" id="btnSaveConfig" class="btn-primary">บันทึกและเชื่อมต่อ</button>
-                <button type="button" id="btnPullSheet" class="btn-outline">ดึงข้อมูลจากชีท</button>
-              </div>
-              <div class="btn-row" style="margin-top:10px;">
-                <button type="button" id="btnExportCsv" class="btn-outline">ส่งออกไฟล์ CSV</button>
-                <button type="button" id="btnSyncQueue" class="btn-outline">ส่งรายการค้าง (<span id="pendingCount">0</span>)</button>
-              </div>
-            </div>
+            </details>
           </div>
         </section>
 
@@ -680,6 +612,112 @@
         <a id="lbDriveLink" class="btn-outline hidden" target="_blank" rel="noopener">เปิดใน Drive</a>
         <button type="button" id="lbDelete" class="btn-danger">ลบรูปนี้</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Popup Modal: เพิ่ม / แก้ไขสมุดบัญชี -->
+  <div id="bookModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="bookEditorTitle">
+    <div class="lightbox-card modal-form-card">
+      <div class="lightbox-head">
+        <strong id="bookEditorTitle">เพิ่มสมุดบัญชีใหม่</strong>
+        <button type="button" class="icon-btn" data-close-modal="bookModal" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="bookEditorForm" class="modal-form-body">
+        <input type="hidden" id="editBookId" value="" />
+        <div class="row-2">
+          <div class="field">
+            <label>ชื่อสมุดบัญชี</label>
+            <input id="newBookName" type="text" placeholder="เช่น ธุรกิจ 3 ขายของออนไลน์" required />
+          </div>
+          <div class="field">
+            <label>สีประจำสมุด</label>
+            <input id="newBookColor" type="color" value="#ec4899" />
+          </div>
+        </div>
+        <div class="field">
+          <label>ประเภทรายได้สำหรับคำนวณภาษี</label>
+          <select id="newBookTax">
+            <option value="40(1)">เงินเดือนประจำและโบนัส</option>
+            <option value="40(2)">งานรับจ้างและรับเล่นเกม</option>
+            <option value="40(8)" selected>ค้าขายและฟาร์มไอดีขาย</option>
+            <option value="INVEST">ลงทุนหุ้นและปันผล</option>
+            <option value="">เงินออมและส่วนตัวทั่วไป</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>กระเป๋า MAKE ที่ผูกคู่กัน</label>
+          <select id="newBookDefaultAcc"></select>
+        </div>
+        <button type="submit" id="btnSaveBook" class="btn-primary">เพิ่มสมุดใหม่</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Popup Modal: เพิ่ม / แก้ไขหมวดหมู่ -->
+  <div id="catModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="catEditorTitle">
+    <div class="lightbox-card modal-form-card">
+      <div class="lightbox-head">
+        <strong id="catEditorTitle">เพิ่มหมวดหมู่ใหม่</strong>
+        <button type="button" class="icon-btn" data-close-modal="catModal" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="categoryEditorForm" class="modal-form-body">
+        <input type="hidden" id="editCatId" value="" />
+        <div class="field">
+          <label>ชื่อหมวดหมู่</label>
+          <input id="newCatName" type="text" placeholder="เช่น ค่ากาแฟ" required />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>ประเภท</label>
+            <select id="newCatType">
+              <option value="expense">รายจ่าย</option>
+              <option value="income">รายรับ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ใช้กับสมุด</label>
+            <select id="newCatBook"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>สีของหมวด</label>
+          <input id="newCatColor" type="color" value="#f97316" />
+        </div>
+        <button type="submit" id="btnSaveCat" class="btn-primary">เพิ่มหมวดหมู่</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Popup Modal: เพิ่มกระเป๋า MAKE / บัญชีเงิน -->
+  <div id="accModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="accModalTitle">
+    <div class="lightbox-card modal-form-card">
+      <div class="lightbox-head">
+        <strong id="accModalTitle">เพิ่มกระเป๋าเงินใหม่</strong>
+        <button type="button" class="icon-btn" data-close-modal="accModal" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addAccountForm" class="modal-form-body">
+        <div class="field">
+          <label>ชื่อกระเป๋าเงิน</label>
+          <input id="newAccName" type="text" placeholder="เช่น MAKE เงินเที่ยว" required />
+        </div>
+        <div class="field">
+          <label>ประเภท</label>
+          <select id="newAccType">
+            <option value="make_pocket">กระเป๋า MAKE</option>
+            <option value="bank">บัญชีธนาคาร</option>
+            <option value="ewallet">วอลเล็ต</option>
+            <option value="investment">พอร์ตหุ้น</option>
+            <option value="cash">เงินสด</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">เพิ่มกระเป๋าเงิน</button>
+      </form>
     </div>
   </div>
 

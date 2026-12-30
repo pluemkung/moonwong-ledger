@@ -166,6 +166,7 @@ let selectedCatId = '';
 let pendingReceiptBase64 = '';
 let pendingReceiptMime = '';
 let currentLightboxId = null;
+let settingsCatFilter = 'expense';
 
 function loadStateWithMigration() {
   const v2 = loadJson(STORAGE_KEYS.DATA, null);
@@ -558,10 +559,31 @@ function bindEvents() {
   // Forms
   on('txForm', 'submit', handleAddTransaction);
   on('bookEditorForm', 'submit', handleSaveBook);
-  on('btnCancelEditBook', 'click', resetBookEditor);
   on('addAccountForm', 'submit', handleAddAccount);
   on('categoryEditorForm', 'submit', handleSaveCat);
-  on('btnCancelEditCat', 'click', resetCatEditor);
+
+  // ปุ่ม + เปิด Popup ในหน้าตั้งค่า
+  on('btnOpenAddBook', 'click', () => { resetBookEditor(); openModal('bookModal'); });
+  on('btnOpenAddCat', 'click', () => { resetCatEditor(); document.getElementById('newCatType').value = settingsCatFilter; openModal('catModal'); });
+  on('btnOpenAddAcc', 'click', () => { document.getElementById('newAccName').value = ''; openModal('accModal'); });
+
+  // สลับแท็บ รายจ่าย / รายรับ ในหน้าจัดการหมวดหมู่
+  document.querySelectorAll('#catSettingsFilter .sub-seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      settingsCatFilter = btn.dataset.cattype;
+      document.querySelectorAll('#catSettingsFilter .sub-seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderSettingsLists();
+    });
+  });
+
+  // ปิด Popup Modal ทั้งหมด
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+  ['bookModal', 'catModal', 'accModal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
+  });
 
   // Filters
   on('dashMonth', 'change', renderHome);
@@ -822,70 +844,77 @@ function toggleCashEvidence() {
   document.getElementById('cashEvidenceBox').classList.toggle('hidden', !cash);
 }
 
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('hidden');
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('hidden');
+}
+
 // ==================== Book & Account Manager (Settings) ====================
 function renderSettingsLists() {
   const booksWrap = document.getElementById('manageBooksList');
   booksWrap.innerHTML = '';
   state.books.forEach(b => {
     const acc = state.accounts.find(a => a.id === b.default_account_id);
-    const row = document.createElement('div');
-    row.className = 'manage-row';
-    row.style.setProperty('--row-color', b.color || '#ffd400');
-    row.innerHTML = `
-      <div class="manage-row-info">
-        <div class="manage-row-title">${escapeHtml(b.name)}</div>
-        <div class="manage-row-sub">ภาษี: ${TAX_LABELS[b.default_tax_type || ''] || b.default_tax_type} · กระเป๋า: ${acc ? escapeHtml(acc.name) : 'ไม่ผูก'}</div>
+    const card = document.createElement('div');
+    card.className = 'compact-card';
+    card.style.setProperty('--row-color', b.color || '#ffd400');
+    card.innerHTML = `
+      <div>
+        <div class="compact-card-title">${escapeHtml(b.name)}</div>
+        <div class="compact-card-sub">${acc ? escapeHtml(acc.name) : (TAX_LABELS[b.default_tax_type || ''] || 'ทั่วไป')}</div>
       </div>
-      <div class="manage-row-actions">
+      <div class="compact-card-actions">
         <button type="button" class="action-icon-btn" data-edit-book="${b.id}" title="แก้ไขสมุด" aria-label="แก้ไขสมุด">${ICONS.edit}</button>
         <button type="button" class="action-icon-btn danger" data-del-book="${b.id}" title="ลบสมุด" aria-label="ลบสมุด">${ICONS.trash}</button>
       </div>
     `;
-    row.querySelector('[data-edit-book]').addEventListener('click', () => startEditBook(b.id));
-    row.querySelector('[data-del-book]').addEventListener('click', () => deleteBook(b.id));
-    booksWrap.appendChild(row);
+    card.querySelector('[data-edit-book]').addEventListener('click', () => startEditBook(b.id));
+    card.querySelector('[data-del-book]').addEventListener('click', () => deleteBook(b.id));
+    booksWrap.appendChild(card);
   });
 
-  // รายชื่อหมวดหมู่
+  // หมวดหมู่แบบ Compact Chip แยกตาม รายจ่าย / รายรับ (แตะชื่อเพื่อแก้ไข)
   const catWrap = document.getElementById('manageCategoriesList');
   catWrap.innerHTML = '';
-  state.categories.forEach(c => {
-    const book = c.book_id === 'all' ? null : state.books.find(b => b.id === c.book_id);
-    const row = document.createElement('div');
-    row.className = 'manage-row';
-    row.style.setProperty('--row-color', getCatColor(c));
-    row.innerHTML = `
-      <div class="manage-row-info">
-        <div class="manage-row-title">${escapeHtml(c.name)}</div>
-        <div class="manage-row-sub">${c.type === 'income' ? 'รายรับ' : 'รายจ่าย'} · ${c.book_id === 'all' ? 'ทุกสมุด' : (book ? escapeHtml(book.name) : 'ไม่พบสมุด')}</div>
-      </div>
-      <div class="manage-row-actions">
-        <button type="button" class="action-icon-btn" data-edit-cat="${c.id}" title="แก้ไขหมวดหมู่" aria-label="แก้ไขหมวดหมู่">${ICONS.edit}</button>
-        <button type="button" class="action-icon-btn danger" data-del-cat="${c.id}" title="ลบหมวดหมู่" aria-label="ลบหมวดหมู่">${ICONS.trash}</button>
-      </div>
+  state.categories.filter(c => c.type === settingsCatFilter).forEach(c => {
+    const chip = document.createElement('div');
+    chip.className = 'cat-manage-chip';
+    chip.style.setProperty('--row-color', getCatColor(c));
+    chip.innerHTML = `
+      <button type="button" class="cat-chip-main" data-edit-cat="${c.id}" title="แตะเพื่อแก้ไขหมวดนี้">
+        <span class="dot"></span>
+        <span class="cat-chip-name">${escapeHtml(c.name)}</span>
+      </button>
+      <button type="button" class="cat-chip-del" data-del-cat="${c.id}" title="ลบหมวดหมู่" aria-label="ลบหมวดหมู่">${ICONS.trash}</button>
     `;
-    row.querySelector('[data-edit-cat]').addEventListener('click', () => startEditCat(c.id));
-    row.querySelector('[data-del-cat]').addEventListener('click', () => deleteCat(c.id));
-    catWrap.appendChild(row);
+    chip.querySelector('[data-edit-cat]').addEventListener('click', () => startEditCat(c.id));
+    chip.querySelector('[data-del-cat]').addEventListener('click', () => deleteCat(c.id));
+    catWrap.appendChild(chip);
   });
 
+  // กระเป๋า MAKE และบัญชีเงินแบบการ์ด 2-4 คอลัมน์
   const accWrap = document.getElementById('manageAccountsList');
   accWrap.innerHTML = '';
   state.accounts.forEach(a => {
-    const row = document.createElement('div');
-    row.className = 'manage-row';
-    row.style.setProperty('--row-color', a.type === 'make_pocket' ? '#22c55e' : '#ffd400');
-    row.innerHTML = `
-      <div class="manage-row-info">
-        <div class="manage-row-title">${escapeHtml(a.name)}</div>
-        <div class="manage-row-sub">ประเภท: ${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
+    const card = document.createElement('div');
+    card.className = 'compact-card';
+    card.style.setProperty('--row-color', a.type === 'make_pocket' ? '#22c55e' : '#f5d00a');
+    card.innerHTML = `
+      <div>
+        <div class="compact-card-title">${escapeHtml(a.name)}</div>
+        <div class="compact-card-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
       </div>
-      <div class="manage-row-actions">
+      <div class="compact-card-actions">
         <button type="button" class="action-icon-btn danger" data-del-acc="${a.id}" title="ลบกระเป๋าเงิน" aria-label="ลบกระเป๋าเงิน">${ICONS.trash}</button>
       </div>
     `;
-    row.querySelector('[data-del-acc]').addEventListener('click', () => deleteAccount(a.id));
-    accWrap.appendChild(row);
+    card.querySelector('[data-del-acc]').addEventListener('click', () => deleteAccount(a.id));
+    accWrap.appendChild(card);
   });
 }
 
@@ -897,10 +926,9 @@ function startEditBook(id) {
   document.getElementById('newBookColor').value = b.color || '#ffd400';
   document.getElementById('newBookTax').value = b.default_tax_type || '';
   document.getElementById('newBookDefaultAcc').value = b.default_account_id || '';
-  document.getElementById('bookEditorTitle').textContent = `กำลังแก้ไขสมุด: ${b.name}`;
-  document.getElementById('btnSaveBook').textContent = 'บันทึกการแก้ไขสมุด';
-  document.getElementById('btnCancelEditBook').classList.remove('hidden');
-  document.getElementById('newBookName').focus();
+  document.getElementById('bookEditorTitle').textContent = `แก้ไขสมุด: ${b.name}`;
+  document.getElementById('btnSaveBook').textContent = 'บันทึกการแก้ไข';
+  openModal('bookModal');
 }
 
 function resetBookEditor() {
@@ -909,9 +937,8 @@ function resetBookEditor() {
   document.getElementById('newBookColor').value = '#ec4899';
   document.getElementById('newBookTax').value = '40(8)';
   document.getElementById('newBookDefaultAcc').value = '';
-  document.getElementById('bookEditorTitle').textContent = 'เพิ่มสมุด / ธุรกิจใหม่';
+  document.getElementById('bookEditorTitle').textContent = 'เพิ่มสมุดบัญชีใหม่';
   document.getElementById('btnSaveBook').textContent = 'เพิ่มสมุดใหม่';
-  document.getElementById('btnCancelEditBook').classList.add('hidden');
 }
 
 async function handleSaveBook(e) {
@@ -944,6 +971,7 @@ async function handleSaveBook(e) {
 
   saveState();
   resetBookEditor();
+  closeModal('bookModal');
   renderAll();
   if (config.apiUrl && config.apiToken) await flushQueue(true);
 }
@@ -972,10 +1000,9 @@ function startEditCat(id) {
   document.getElementById('newCatType').value = c.type;
   document.getElementById('newCatBook').value = c.book_id || 'all';
   document.getElementById('newCatColor').value = getCatColor(c);
-  document.getElementById('catEditorTitle').textContent = `กำลังแก้ไขหมวด: ${c.name}`;
+  document.getElementById('catEditorTitle').textContent = `แก้ไขหมวด: ${c.name}`;
   document.getElementById('btnSaveCat').textContent = 'บันทึกการแก้ไข';
-  document.getElementById('btnCancelEditCat').classList.remove('hidden');
-  document.getElementById('newCatName').focus();
+  openModal('catModal');
 }
 
 function resetCatEditor() {
@@ -986,7 +1013,6 @@ function resetCatEditor() {
   document.getElementById('newCatColor').value = '#f97316';
   document.getElementById('catEditorTitle').textContent = 'เพิ่มหมวดหมู่ใหม่';
   document.getElementById('btnSaveCat').textContent = 'เพิ่มหมวดหมู่';
-  document.getElementById('btnCancelEditCat').classList.add('hidden');
 }
 
 async function handleSaveCat(e) {
@@ -1016,8 +1042,11 @@ async function handleSaveCat(e) {
     showToast(`เพิ่มหมวด "${name}" แล้วค่ะ`);
   }
 
+  settingsCatFilter = payload.type;
+  document.querySelectorAll('#catSettingsFilter .sub-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.cattype === settingsCatFilter));
   saveState();
   resetCatEditor();
+  closeModal('catModal');
   renderAll();
   if (config.apiUrl && config.apiToken) await flushQueue(true);
 }
@@ -1052,6 +1081,7 @@ async function handleAddAccount(e) {
   queue.push({ action: 'add_account', account: acc });
   saveState();
   document.getElementById('newAccName').value = '';
+  closeModal('accModal');
   renderAll();
   showToast(`เพิ่มกระเป๋า "${name}" แล้วค่ะ`);
   if (config.apiUrl && config.apiToken) await flushQueue(true);
@@ -1888,6 +1918,18 @@ function updateSyncBadge(connected) {
     el.title = label;
     el.setAttribute('aria-label', label);
   });
+
+  // พับส่วนเชื่อมต่อชีทในหน้าตั้งค่าอัตโนมัติเมื่อเชื่อมแล้ว (ถ้ายังไม่เชื่อมให้เปิดค้างไว้)
+  const details = document.getElementById('sheetConfigDetails');
+  const pill = document.getElementById('sheetStatusPill');
+  if (pill) {
+    pill.textContent = status === 'online' ? 'เชื่อมต่อแล้ว' : (status === 'error' ? 'มีปัญหา' : 'ยังไม่เชื่อม');
+    pill.classList.toggle('connected', status === 'online');
+  }
+  if (details) {
+    if (status === 'online') details.removeAttribute('open');
+    else details.setAttribute('open', '');
+  }
 }
 
 // ==================== Utils ====================
