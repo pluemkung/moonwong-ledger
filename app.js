@@ -361,46 +361,14 @@ function closeMobileSidebar() {
   if (bd) bd.classList.add('hidden');
 }
 
-// อนิเมชันการ์ดทยอยสไลด์เข้ามาทีละใบจากฝั่งซ้าย (ฝั่ง Navbar)
-function animatePanelCards(panelId) {
-  const panel = document.getElementById(panelId);
-  if (!panel) return;
-  const cards = panel.querySelectorAll('.kpi-card, .card.ef-panel, .partner-owe-bar, .manage-row, .tx-item, .receipt-card');
-  cards.forEach((el, idx) => {
-    el.classList.remove('stagger-card');
-    void el.offsetWidth; // trigger reflow เพื่อเล่นแอนิเมชันซ้ำได้ทุกครั้งที่เปลี่ยนหน้า
-    el.style.setProperty('--stagger-delay', `${Math.min(idx, 12) * 55}ms`);
-    el.classList.add('stagger-card');
-  });
-}
+// แสดงผลการ์ดนิ่งทันทีแบบแอปธนาคารจริง (ไม่เล่นลูกเล่นสไลด์ซ้ำทุกครั้งที่สลับหน้า)
+function animatePanelCards() {}
 
-// อนิเมชันตัวเลขวิ่ง (Count-Up Ease-Out + รองรับ Reduced Motion)
-const _numAnimFrames = new Map();
+// แสดงตัวเลขทันทีแบบนิ่งคม (ไม่วิ่งนับ 0 ใหม่ทุกรอบ)
 function animateBaht(elId, targetVal) {
   const el = document.getElementById(elId);
   if (!el) return;
-  if (_numAnimFrames.has(elId)) cancelAnimationFrame(_numAnimFrames.get(elId));
-  const end = Number(targetVal) || 0;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    el.textContent = formatBaht(end);
-    return;
-  }
-  const start = 0;
-  const duration = 560;
-  const startTime = performance.now();
-
-  const step = (now) => {
-    const progress = Math.min(1, (now - startTime) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
-    const current = start + (end - start) * eased;
-    el.textContent = formatBaht(progress < 1 ? Math.round(current) : end);
-    if (progress < 1) {
-      _numAnimFrames.set(elId, requestAnimationFrame(step));
-    } else {
-      _numAnimFrames.delete(elId);
-    }
-  };
-  _numAnimFrames.set(elId, requestAnimationFrame(step));
+  el.textContent = formatBaht(Number(targetVal) || 0);
 }
 
 function bindEvents() {
