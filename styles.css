@@ -1,57 +1,56 @@
 /* ================================================================
-   LUNAR LEDGER v43 — "Sovereign Gold × Matte Obsidian" Liquid Glass
-   - Matte Jet Obsidian (#111113) · Graphite Glass (#1A1A1D)
-   - Satin Sovereign Gold (#F8DF7B · #E2B538 · #A87B16)
-   - Crisp Alabaster Light Mode (#F4F4F3 · #FFFFFF · #171719)
-   - Real architectural frosted glass + Gold Aurora + Sliding Notch
+   LUNAR LEDGER v45 — "Pure Crystal Frosted Glass + Single 24K Gold"
+   - Pure Pitch Obsidian (#060608) · Crystal Frosted Glass (white rim)
+   - Single Vivid Signature Accent: 24K Gold (#FFC21A)
+   - Clean Alabaster Studio Light Mode (#F4F4F6 · #FFFFFF · #111114)
    - Kanit + Inter tabular-nums · WCAG AA+ contrast · 44px+ touch targets
    ================================================================ */
 
 :root {
   color-scheme: dark;
-  --bg: #111113;
-  --aurora-1: rgba(226, 181, 56, 0.20);
-  --aurora-2: rgba(168, 123, 22, 0.22);
-  --aurora-3: rgba(248, 223, 123, 0.08);
-  --surface: rgba(26, 26, 29, 0.76);
-  --surface-strong: rgba(24, 24, 27, 0.96);
-  --surface-2: rgba(226, 181, 56, 0.085);
-  --input-bg: rgba(14, 14, 16, 0.82);
-  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 100%);
-  --glass-rim: inset 0 1px 0 rgba(248, 223, 123, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.48);
-  --card-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.78);
+  --bg: #060608;
+  --aurora-1: rgba(255, 194, 26, 0.22);
+  --aurora-2: rgba(255, 255, 255, 0.06);
+  --aurora-3: rgba(255, 194, 26, 0.10);
+  --surface: rgba(255, 255, 255, 0.055);
+  --surface-strong: rgba(16, 16, 20, 0.94);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --input-bg: rgba(0, 0, 0, 0.44);
+  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.01) 100%);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  --card-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.85);
 
-  --nav-bg: rgba(18, 18, 20, 0.90);
-  --topbar-bg: rgba(17, 17, 19, 0.88);
-  --notch-fill: #171719;
-  --notch-stroke: rgba(248, 223, 123, 0.22);
+  --nav-bg: rgba(12, 12, 16, 0.86);
+  --topbar-bg: rgba(8, 8, 11, 0.82);
+  --notch-fill: #0e0e12;
+  --notch-stroke: rgba(255, 255, 255, 0.16);
 
-  --border: rgba(255, 255, 255, 0.10);
-  --border-light: rgba(248, 223, 123, 0.30);
+  --border: rgba(255, 255, 255, 0.11);
+  --border-light: rgba(255, 255, 255, 0.24);
   --divider: rgba(255, 255, 255, 0.08);
 
-  --text: #f7f7f5;
-  --muted: #9e9ea6;
-  --nav-inactive: #9e9ea6;
+  --text: #ffffff;
+  --muted: #a6a6b2;
+  --nav-inactive: #a6a6b2;
   --nav-active: #ffffff;
 
-  --primary: #e2b538;
-  --primary-bg: #e2b538;
-  --primary-hover: #ecc654;
-  --primary-ink: #111113;
-  --accent-text: #f8df7b;
+  --primary: #ffc21a;
+  --primary-bg: #ffc21a;
+  --primary-hover: #ffd24d;
+  --primary-ink: #08080a;
+  --accent-text: #ffc21a;
 
-  --select-bg: #e2b538;
-  --select-ink: #111113;
-  --select-text: #f0c954;
+  --select-bg: #ffc21a;
+  --select-ink: #08080a;
+  --select-text: #ffc21a;
 
-  --income: #4ade80;
-  --expense: #f47292;
-  --transfer: #7dd3fc;
+  --income: #22e584;
+  --expense: #ff4d79;
+  --transfer: #38bdf8;
 
-  --seg-expense-bg: #c2385c;
-  --seg-income-bg: #1e7a4c;
-  --seg-transfer-bg: #25638a;
+  --seg-expense-bg: #e11d48;
+  --seg-income-bg: #16a34a;
+  --seg-transfer-bg: #0284c7;
 
   --radius: 13px;
   --radius-lg: 20px;
@@ -59,41 +58,41 @@
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f3f1;
-  --aurora-1: rgba(226, 181, 56, 0.22);
-  --aurora-2: rgba(248, 223, 123, 0.24);
-  --aurora-3: rgba(20, 20, 24, 0.05);
-  --surface: rgba(255, 255, 255, 0.88);
-  --surface-strong: rgba(255, 255, 255, 0.98);
-  --surface-2: rgba(17, 17, 19, 0.055);
-  --input-bg: #f7f7f5;
-  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(247, 247, 245, 0.65) 100%);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(17, 17, 19, 0.05);
-  --card-shadow: 0 10px 28px -12px rgba(17, 17, 19, 0.11), 0 1px 3px rgba(17, 17, 19, 0.05);
+  --bg: #f3f4f6;
+  --aurora-1: rgba(255, 194, 26, 0.22);
+  --aurora-2: rgba(255, 255, 255, 0.85);
+  --aurora-3: rgba(255, 194, 26, 0.12);
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-strong: rgba(255, 255, 255, 0.96);
+  --surface-2: rgba(15, 15, 20, 0.055);
+  --input-bg: rgba(244, 245, 247, 0.92);
+  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.60) 100%);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 15, 20, 0.05);
+  --card-shadow: 0 12px 30px -12px rgba(15, 15, 20, 0.10), 0 1px 3px rgba(15, 15, 20, 0.05);
 
-  --nav-bg: rgba(255, 255, 255, 0.90);
-  --topbar-bg: rgba(243, 243, 241, 0.90);
+  --nav-bg: rgba(255, 255, 255, 0.84);
+  --topbar-bg: rgba(243, 244, 246, 0.84);
   --notch-fill: #ffffff;
-  --notch-stroke: rgba(17, 17, 19, 0.12);
+  --notch-stroke: rgba(15, 15, 20, 0.11);
 
-  --border: rgba(17, 17, 19, 0.095);
-  --border-light: rgba(196, 147, 30, 0.36);
-  --divider: rgba(17, 17, 19, 0.075);
+  --border: rgba(15, 15, 20, 0.09);
+  --border-light: rgba(15, 15, 20, 0.20);
+  --divider: rgba(15, 15, 20, 0.075);
 
-  --text: #141416;
-  --muted: #66666e;
-  --nav-inactive: #6e6e77;
-  --nav-active: #141416;
+  --text: #111114;
+  --muted: #60626c;
+  --nav-inactive: #686a75;
+  --nav-active: #111114;
 
-  --primary: #171719;
-  --primary-bg: #171719;
-  --primary-hover: #2c2c30;
+  --primary: #111114;
+  --primary-bg: #111114;
+  --primary-hover: #27272c;
   --primary-ink: #ffffff;
-  --accent-text: #a87b16;
+  --accent-text: #b88200;
 
-  --select-bg: #c4931e;
-  --select-ink: #ffffff;
-  --select-text: #9c7212;
+  --select-bg: #e0a400;
+  --select-ink: #111114;
+  --select-text: #b88200;
 
   --income: #167a44;
   --expense: #c22e55;
@@ -140,14 +139,13 @@ body::after {
 }
 body::before {
   background:
-    radial-gradient(ellipse 46% 38% at 18% 18%, var(--aurora-1), transparent 70%),
-    radial-gradient(ellipse 44% 40% at 84% 26%, var(--aurora-2), transparent 70%);
+    radial-gradient(circle 340px at 82% 14%, var(--aurora-1), transparent 72%),
+    radial-gradient(circle 300px at 14% 24%, var(--aurora-2), transparent 72%);
   animation: auroraDriftA 22s ease-in-out infinite alternate;
 }
 body::after {
   background:
-    radial-gradient(ellipse 50% 42% at 50% 84%, var(--aurora-3), transparent 72%),
-    radial-gradient(ellipse 36% 34% at 82% 76%, var(--aurora-1), transparent 70%);
+    radial-gradient(circle 320px at 46% 90%, var(--aurora-3), transparent 72%);
   animation: auroraDriftB 28s ease-in-out infinite alternate;
 }
 @keyframes auroraDriftA {
@@ -417,22 +415,23 @@ html[data-theme="light"] .card.ef-panel {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 68% 75% at 100% 0%, rgba(255, 255, 255, 0.08), transparent 65%),
+    radial-gradient(circle 220px at 96% 8%, rgba(255, 194, 26, 0.22), transparent 70%),
     var(--glass-gradient),
     var(--surface);
-  backdrop-filter: blur(30px) saturate(165%);
-  -webkit-backdrop-filter: blur(30px) saturate(165%);
+  backdrop-filter: blur(32px) saturate(160%);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
   border: 1px solid var(--border);
   border-radius: 22px;
   padding: 20px 22px 18px;
   margin-bottom: 16px;
-  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 html[data-theme="light"] .balance-hero {
   background:
-    radial-gradient(ellipse 68% 75% at 100% 0%, rgba(255, 255, 255, 0.96), transparent 65%),
+    radial-gradient(circle 220px at 96% 8%, rgba(255, 194, 26, 0.24), transparent 70%),
     var(--glass-gradient),
     var(--surface);
+  border-color: var(--border);
   box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 .hero-top-row {
@@ -443,10 +442,14 @@ html[data-theme="light"] .balance-hero {
   display: block; font-size: 13px; font-weight: 500; color: var(--muted);
 }
 .hero-chip {
-  font-size: 11px; font-weight: 600; color: var(--muted);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  padding: 2px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; color: var(--accent-text);
+  background: rgba(255, 194, 26, 0.14);
+  border: 1px solid rgba(255, 194, 26, 0.36);
+  padding: 2px 10px; border-radius: 999px;
+}
+html[data-theme="light"] .hero-chip {
+  background: rgba(196, 147, 30, 0.12);
+  border-color: rgba(196, 147, 30, 0.32);
 }
 .hero-balance-val {
   display: block;
@@ -482,8 +485,16 @@ html[data-theme="light"] .balance-hero {
   display: inline-flex; align-items: center; justify-content: center;
 }
 .hero-stat-ico svg { width: 15px; height: 15px; }
-.hero-stat-ico.income { background: color-mix(in srgb, var(--income) 15%, transparent); color: var(--income); }
-.hero-stat-ico.expense { background: color-mix(in srgb, var(--expense) 15%, transparent); color: var(--expense); }
+.hero-stat-ico.income {
+  background: color-mix(in srgb, var(--income) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--income) 38%, transparent);
+  color: var(--income);
+}
+.hero-stat-ico.expense {
+  background: color-mix(in srgb, var(--expense) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--expense) 38%, transparent);
+  color: var(--expense);
+}
 .hero-split-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .hero-split-label { font-size: 11.5px; color: var(--muted); font-weight: 500; }
 .hero-split-val { font-size: clamp(16px, 4.2vw, 20px); font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1529,19 +1540,20 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   .balance-hero {
     position: relative;
     overflow: hidden;
-    display: flex; flex-direction: column; justify-content: space-between;
+    display: flex; flex-direction: column; justify-content: center; gap: 6px;
     padding: 26px 28px;
     background:
-      radial-gradient(ellipse 72% 68% at 100% 0%, rgba(248, 223, 123, 0.16), rgba(226, 181, 56, 0.06) 40%, transparent 68%),
+      radial-gradient(circle 260px at 96% 10%, rgba(255, 194, 26, 0.22), transparent 70%),
       var(--glass-gradient),
       var(--surface);
-    border-color: color-mix(in srgb, var(--select-bg) 32%, var(--border));
+    border-color: var(--border);
   }
   html[data-theme="light"] .balance-hero {
     background:
-      radial-gradient(ellipse 72% 68% at 100% 0%, rgba(248, 223, 123, 0.28), transparent 65%),
+      radial-gradient(circle 260px at 96% 10%, rgba(255, 194, 26, 0.24), transparent 70%),
       var(--glass-gradient),
       var(--surface);
+    border-color: var(--border);
   }
   .hero-main-col { min-width: 0; }
   .hero-balance-val { font-size: 44px; margin-bottom: 14px; }
@@ -1585,7 +1597,7 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 18px;
-    align-items: stretch;
+    align-items: start;
   }
   #tab-home .home-pill-bar {
     grid-column: 1 / -1;
@@ -1741,9 +1753,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border-radius: 9px;
   background: linear-gradient(
     90deg,
-    rgba(226, 181, 56, 0.07) 25%,
-    rgba(248, 223, 123, 0.24) 50%,
-    rgba(226, 181, 56, 0.07) 75%
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.05) 75%
   );
   background-size: 220% 100%;
   animation: skelShimmer 1.45s ease-in-out infinite;
@@ -1751,9 +1763,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 html[data-theme="light"] .skel-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(17, 17, 19, 0.06) 25%,
-    rgba(226, 181, 56, 0.24) 50%,
-    rgba(17, 17, 19, 0.06) 75%
+    rgba(15, 15, 20, 0.06) 25%,
+    rgba(15, 15, 20, 0.13) 50%,
+    rgba(15, 15, 20, 0.06) 75%
   );
   background-size: 220% 100%;
 }
@@ -1763,9 +1775,9 @@ html[data-theme="light"] .skel-shimmer {
   border-radius: 10px;
   background: linear-gradient(
     90deg,
-    rgba(226, 181, 56, 0.09) 25%,
-    rgba(248, 223, 123, 0.28) 50%,
-    rgba(226, 181, 56, 0.09) 75%
+    rgba(255, 255, 255, 0.06) 25%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0.06) 75%
   );
   background-size: 220% 100%;
   animation: skelShimmer 1.45s ease-in-out infinite;
@@ -1775,9 +1787,9 @@ html[data-theme="light"] .balance-hero.is-loading-skel .hero-balance-val,
 html[data-theme="light"] .balance-hero.is-loading-skel .hero-split-val {
   background: linear-gradient(
     90deg,
-    rgba(17, 17, 19, 0.07) 25%,
-    rgba(226, 181, 56, 0.24) 50%,
-    rgba(17, 17, 19, 0.07) 75%
+    rgba(15, 15, 20, 0.07) 25%,
+    rgba(15, 15, 20, 0.14) 50%,
+    rgba(15, 15, 20, 0.07) 75%
   );
   background-size: 220% 100%;
 }
