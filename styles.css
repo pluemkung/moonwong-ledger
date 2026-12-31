@@ -502,19 +502,11 @@ html[data-theme="light"] .balance-hero {
 .brand-app-icon .brand-img {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
+  object-fit: cover;
   border-radius: inherit;
   z-index: 2; background: #ffffff;
 }
-.brand-app-icon .brand-img-make {
-  object-fit: cover;
-  transform: scale(1.08);
-}
-.brand-app-icon .brand-img-true {
-  object-fit: contain;
-  padding: 3px;
-}
 .brand-app-icon .brand-img-dime {
-  object-fit: cover;
   background: #0e0f10;
 }
 .brand-corner-dot {
