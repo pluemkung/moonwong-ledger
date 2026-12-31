@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=34" />
+  <link rel="stylesheet" href="./styles.css?v=36" />
 </head>
 <body>
   <div class="layout">
@@ -936,7 +936,22 @@
     <svg class="ptr-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9" opacity="0.25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg>
     <span id="ptrText">ลากลงเพื่อรีเฟรช</span>
   </div>
+  <!-- Success Animation Overlay (เล่นตอนบันทึกรายการ / สมุด / หมวด / กระเป๋าสำเร็จ) -->
+  <div id="successOverlay" class="success-overlay hidden" role="status" aria-live="polite">
+    <div class="success-card">
+      <div class="success-icon-wrap" aria-hidden="true">
+        <span class="success-ring"></span>
+        <svg class="success-svg" viewBox="0 0 56 56" fill="none">
+          <circle class="success-circle" cx="28" cy="28" r="24" />
+          <path class="success-check" d="M17.5 28.5 L24.5 35.5 L38.5 21" />
+        </svg>
+      </div>
+      <strong id="successTitle" class="success-title">บันทึกสำเร็จ</strong>
+      <div id="successSub" class="success-sub"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=34"></script>
+  <script src="./app.js?v=36"></script>
 </body>
 </html>

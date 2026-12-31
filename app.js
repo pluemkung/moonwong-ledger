@@ -1627,13 +1627,13 @@ async function handleSaveBook(e) {
     if (idx > -1) {
       state.books[idx] = { ...state.books[idx], ...payload };
       queue.push({ action: 'update_book', book: state.books[idx] });
-      showToast(`อัปเดตสมุด "${name}" แล้วค่ะ`);
+      playSuccessBurst('อัปเดตสมุดแล้วค่ะ', name);
     }
   } else {
     const book = { id: 'biz_' + Date.now(), ...payload };
     state.books.push(book);
     queue.push({ action: 'add_book', book });
-    showToast(`เพิ่มสมุด "${name}" แล้วค่ะ`);
+    playSuccessBurst('เพิ่มสมุดใหม่แล้วค่ะ', name);
   }
 
   saveState();
@@ -1704,13 +1704,13 @@ async function handleSaveCat(e) {
     if (idx > -1) {
       state.categories[idx] = { ...state.categories[idx], ...payload };
       queue.push({ action: 'update_category', category: state.categories[idx] });
-      showToast(`แก้ไขหมวด "${name}" แล้วค่ะ`);
+      playSuccessBurst('แก้ไขหมวดหมู่แล้วค่ะ', name);
     }
   } else {
     const cat = { id: 'cat_' + Date.now(), tax_deductible: false, ...payload };
     state.categories.push(cat);
     queue.push({ action: 'add_category', category: cat });
-    showToast(`เพิ่มหมวด "${name}" แล้วค่ะ`);
+    playSuccessBurst('เพิ่มหมวดหมู่แล้วค่ะ', name);
   }
 
   settingsCatFilter = payload.type;
@@ -1754,7 +1754,7 @@ async function handleAddAccount(e) {
   document.getElementById('newAccName').value = '';
   closeModal('accModal');
   renderAll();
-  showToast(`เพิ่มกระเป๋า "${name}" แล้วค่ะ`);
+  playSuccessBurst('เพิ่มกระเป๋าเงินแล้วค่ะ', name);
   if (config.apiUrl && config.apiToken) await flushQueue(true);
 }
 
@@ -1941,17 +1941,20 @@ async function handleAddTransaction(e) {
     _synced: false,
   };
 
+  const sign = currentType === 'income' ? '+' : (currentType === 'expense' ? '-' : '');
+  const subLabel = `${sign}${formatBaht(amount)} · ${tx.category_name || tx.book_name || ''}`;
   if (existingTx) {
     const idx = state.transactions.findIndex(x => x.id === txId);
     state.transactions[idx] = tx;
     queue.push({ action: 'update_transaction', transaction: tx });
-    showToast('แก้ไขรายการเรียบร้อยแล้วค่ะ');
+    playSuccessBurst('แก้ไขรายการสำเร็จ', subLabel);
   } else {
     state.transactions.unshift(tx);
     queue.push({ action: 'add_transaction', transaction: tx });
-    showToast(partnerAmt > 0
-      ? `บันทึกแล้ว · คุณ ${formatBaht(fullAmount - partnerAmt)} / แฟนคืน ${formatBaht(partnerAmt)}`
-      : (catId === REFUND_CAT ? 'บันทึกเงินแฟนโอนคืนแล้วค่ะ' : 'บันทึกรายการเรียบร้อยแล้วค่ะ'));
+    const partnerSub = partnerAmt > 0
+      ? `คุณ ${formatBaht(fullAmount - partnerAmt)} · แฟนคืน ${formatBaht(partnerAmt)}`
+      : (catId === REFUND_CAT ? `${formatBaht(amount)} · เงินแฟนโอนคืน` : subLabel);
+    playSuccessBurst('บันทึกรายการสำเร็จ', partnerSub);
   }
 
   saveState();
@@ -2556,6 +2559,8 @@ async function flushQueue(silent) {
 
 async function pullFromSheet(silent) {
   if (!config.apiUrl || !config.apiToken) return;
+  const shouldShowSkel = !silent || state.transactions.length === 0;
+  if (shouldShowSkel) setSyncSkeleton(true);
   try {
     const url = `${config.apiUrl}?action=bootstrap&token=${encodeURIComponent(config.apiToken)}`;
     const res = await fetch(url, { redirect: 'follow', credentials: 'omit' });
@@ -2582,15 +2587,20 @@ async function pullFromSheet(silent) {
         state.transactions = [...unsynced, ...remote];
       }
       saveState();
+      setSyncSkeleton(false);
       renderAll();
       updateSyncBadge(true);
       if (!silent) showToast('ดึงข้อมูลล่าสุดจาก Sheet แล้วค่ะ');
     } else {
+      setSyncSkeleton(false);
+      if (shouldShowSkel) renderAll();
       updateSyncBadge(false);
       if (!silent) showToast('ดึงข้อมูลไม่ได้: ' + (json.error || 'เกิดข้อผิดพลาด'));
     }
   } catch (err) {
     console.error('Pull error:', err);
+    setSyncSkeleton(false);
+    if (shouldShowSkel) renderAll();
     updateSyncBadge(false);
     if (!silent) showToast('ดึงข้อมูลไม่สำเร็จ: ' + (err && err.message ? err.message : 'เช็กการเชื่อมต่อ'));
   }
@@ -2688,6 +2698,84 @@ async function copyTaxNum(val) {
 
 function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+}
+
+let successTimer;
+let successHideTimer;
+function playSuccessBurst(title, subtitle) {
+  const overlay = document.getElementById('successOverlay');
+  if (!overlay) { showToast(title); return; }
+  const titleEl = document.getElementById('successTitle');
+  const subEl = document.getElementById('successSub');
+  if (titleEl) titleEl.textContent = title || 'บันทึกสำเร็จ';
+  if (subEl) subEl.textContent = subtitle || '';
+
+  clearTimeout(successTimer);
+  clearTimeout(successHideTimer);
+  overlay.classList.remove('hidden', 'is-leaving');
+  // รีสตาร์ตแอนิเมชัน SVG ให้เล่นใหม่ทุกครั้ง
+  const card = overlay.querySelector('.success-card');
+  if (card) {
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = '';
+    card.querySelectorAll('.success-ring, .success-circle, .success-check').forEach(el => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+  }
+
+  const dismiss = () => {
+    clearTimeout(successTimer);
+    clearTimeout(successHideTimer);
+    overlay.classList.add('is-leaving');
+    successHideTimer = setTimeout(() => {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('is-leaving');
+    }, 220);
+  };
+  overlay.onclick = dismiss;
+  successTimer = setTimeout(dismiss, 1150);
+}
+
+function setSyncSkeleton(isLoading) {
+  const hero = document.querySelector('.balance-hero');
+  if (hero) hero.classList.toggle('is-loading-skel', isLoading);
+  if (!isLoading) return;
+
+  const skelRowHtml = (count) => Array.from({ length: count }, () => `
+    <div class="skel-row" aria-hidden="true">
+      <div class="skel-row-left">
+        <div class="skel-shimmer skel-line"></div>
+        <div class="skel-shimmer skel-line-sm"></div>
+      </div>
+      <div class="skel-shimmer skel-amt"></div>
+    </div>
+  `).join('');
+
+  const bookWrap = document.getElementById('homeBookSummary');
+  if (bookWrap) bookWrap.innerHTML = skelRowHtml(4);
+
+  const accWrap = document.getElementById('homeAccountList');
+  if (accWrap) {
+    accWrap.innerHTML = Array.from({ length: 4 }, () => `
+      <div class="skel-pocket" aria-hidden="true">
+        <div class="skel-pocket-top">
+          <div class="skel-shimmer skel-ico"></div>
+          <div class="skel-shimmer" style="width:46px;height:10px;"></div>
+        </div>
+        <div class="skel-shimmer" style="width:72%;height:12px;"></div>
+        <div class="skel-shimmer" style="width:52%;height:17px;"></div>
+      </div>
+    `).join('');
+  }
+
+  const recentWrap = document.getElementById('homeRecentList');
+  if (recentWrap) recentWrap.innerHTML = skelRowHtml(4);
+
+  const histWrap = document.getElementById('historyList');
+  if (histWrap) histWrap.innerHTML = skelRowHtml(6);
 }
 
 let toastTimer;
