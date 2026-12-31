@@ -442,7 +442,7 @@ function bindEvents() {
   if (toTop) {
     const syncToTop = () => {
       const y = Math.max(window.scrollY || 0, appShell ? appShell.scrollTop : 0);
-      toTop.classList.toggle('hidden', y < 400);
+      toTop.classList.toggle('hidden', y < 220);
     };
     window.addEventListener('scroll', syncToTop, { passive: true });
     if (appShell) appShell.addEventListener('scroll', syncToTop, { passive: true });

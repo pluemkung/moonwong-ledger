@@ -1,14 +1,19 @@
-const CACHE_NAME = 'moonwong-ledger-v33';
+const CACHE_NAME = 'moonwong-ledger-v35';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=33',
-  './app.js?v=33',
+  './styles.css?v=34',
+  './app.js?v=34',
   './assets/icons/makebykbank.png',
   './assets/icons/truewallet.jpg',
   './assets/icons/dime.png',
   './manifest.webmanifest',
   './icon.svg',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/maskable-512.png',
+  './assets/icons/apple-touch-icon.png',
+  './assets/icons/favicon.ico',
 ];
 
 self.addEventListener('install', (event) => {
