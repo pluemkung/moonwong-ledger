@@ -426,39 +426,59 @@ function bindEvents() {
     });
   }
 
-  // Pull-to-Refresh บนมือถือ (ลากลงเพื่อรีเฟรชโดยแถบล่างยังคงนิ่งสนิทไม่เด้ง)
+  // Pull-to-Refresh บนมือถือ (ลากลงเพื่อรีเฟรช + รีเซ็ตหาย 100% ทุกกรณีไม่ค้างหน้าจอ)
   const ptr = document.getElementById('ptrIndicator');
   const ptrText = document.getElementById('ptrText');
   if (appShell && ptr && ptrText) {
     let startY = 0;
     let pulling = false;
+    let refreshing = false;
     let pullDist = 0;
     const THRESHOLD = 68;
 
+    const resetPtr = () => {
+      pulling = false;
+      pullDist = 0;
+      if (refreshing) return;
+      ptr.classList.remove('pulling', 'ready', 'refreshing');
+      ptr.style.opacity = '0';
+      ptr.style.transform = 'translate(-50%, -84px)';
+    };
+
     appShell.addEventListener('touchstart', (e) => {
-      if (window.innerWidth >= 900 || appShell.scrollTop > 2 || e.touches.length !== 1) return;
+      if (refreshing || window.innerWidth >= 900 || appShell.scrollTop > 2 || e.touches.length !== 1) return;
       startY = e.touches[0].clientY;
       pulling = true;
       pullDist = 0;
     }, { passive: true });
 
     appShell.addEventListener('touchmove', (e) => {
-      if (!pulling || appShell.scrollTop > 2) { pulling = false; return; }
+      if (!pulling || refreshing) return;
+      if (appShell.scrollTop > 2) { resetPtr(); return; }
       const dy = e.touches[0].clientY - startY;
-      if (dy <= 6) { pullDist = 0; ptr.style.opacity = '0'; return; }
-      pullDist = Math.min(110, dy * 0.52);
+      if (dy <= 8) {
+        pullDist = 0;
+        ptr.classList.remove('ready');
+        ptr.style.opacity = '0';
+        ptr.style.transform = 'translate(-50%, -84px)';
+        return;
+      }
+      pullDist = Math.min(115, dy * 0.54);
       ptr.classList.add('pulling');
       ptr.classList.toggle('ready', pullDist >= THRESHOLD);
-      ptr.style.opacity = String(Math.min(1, pullDist / 45));
+      ptr.style.opacity = String(Math.min(1, pullDist / 40));
       ptr.style.transform = `translate(-50%, ${Math.round(pullDist - 54)}px)`;
       ptrText.textContent = pullDist >= THRESHOLD ? 'ปล่อยเพื่อรีเฟรช' : 'ลากลงเพื่อรีเฟรช';
     }, { passive: true });
 
     const endPull = () => {
-      if (!pulling) return;
+      if (!pulling && pullDist === 0) return;
+      const shouldRefresh = pullDist >= THRESHOLD;
       pulling = false;
+      pullDist = 0;
       ptr.classList.remove('pulling');
-      if (pullDist >= THRESHOLD) {
+      if (shouldRefresh && !refreshing) {
+        refreshing = true;
         ptr.classList.remove('ready');
         ptr.classList.add('refreshing');
         ptr.style.opacity = '1';
@@ -466,14 +486,14 @@ function bindEvents() {
         ptrText.textContent = 'กำลังรีเฟรช...';
         setTimeout(() => location.reload(), 260);
       } else {
-        ptr.classList.remove('ready');
-        ptr.style.opacity = '0';
-        ptr.style.transform = 'translate(-50%, -72px)';
+        resetPtr();
       }
-      pullDist = 0;
     };
-    appShell.addEventListener('touchend', endPull, { passive: true });
-    appShell.addEventListener('touchcancel', endPull, { passive: true });
+    window.addEventListener('touchend', endPull, { passive: true });
+    window.addEventListener('touchcancel', resetPtr, { passive: true });
+    appShell.addEventListener('scroll', () => {
+      if (!refreshing && appShell.scrollTop > 2) resetPtr();
+    }, { passive: true });
   }
   on('txAccount', 'change', () => { toggleCashEvidence(); updateTxDetailsSummary(); });
   on('txDate', 'change', updateTxDetailsSummary);
