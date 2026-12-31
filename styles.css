@@ -32,11 +32,11 @@
   --nav-inactive: #8a91a0;
   --nav-active: #ffffff;
 
-  --primary: #f5f6fa;
-  --primary-bg: linear-gradient(180deg, #ffffff 0%, #e1e5ee 100%);
-  --primary-hover: #ffffff;
-  --primary-ink: #090b10;
-  --accent-text: #f5f6fa;
+  --primary: #cfff74;
+  --primary-bg: linear-gradient(180deg, #d9ff8f 0%, #bdf259 100%);
+  --primary-hover: #e0ffa3;
+  --primary-ink: #0c1205;
+  --accent-text: #cfff74;
 
   --income: #32d583;
   --expense: #ff636b;
@@ -75,11 +75,11 @@ html[data-theme="light"] {
   --nav-inactive: #6c7382;
   --nav-active: #111318;
 
-  --primary: #14171f;
-  --primary-bg: linear-gradient(180deg, #232733 0%, #101218 100%);
-  --primary-hover: #262b38;
-  --primary-ink: #ffffff;
-  --accent-text: #14171f;
+  --primary: #cfff74;
+  --primary-bg: linear-gradient(180deg, #d6ff85 0%, #bef25c 100%);
+  --primary-hover: #c5f765;
+  --primary-ink: #121a06;
+  --accent-text: #3b6200;
 
   --income: #0f7a4b;
   --expense: #c9263c;
@@ -120,15 +120,15 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 85% 48% at 50% -12%, rgba(196, 212, 238, 0.14), transparent 70%),
-    radial-gradient(ellipse 55% 42% at 92% 94%, rgba(148, 163, 184, 0.08), transparent 70%),
-    linear-gradient(180deg, #0b0d13 0%, #07080c 100%);
+    radial-gradient(ellipse 82% 46% at 50% -12%, rgba(207, 255, 116, 0.085), transparent 68%),
+    radial-gradient(ellipse 55% 42% at 92% 94%, rgba(148, 163, 184, 0.06), transparent 70%),
+    linear-gradient(180deg, #0b0d11 0%, #07080c 100%);
 }
 html[data-theme="light"] body::before {
   background:
     radial-gradient(ellipse 80% 48% at 50% -10%, rgba(255, 255, 255, 0.98), transparent 72%),
-    radial-gradient(ellipse 58% 45% at 14% 88%, rgba(203, 213, 225, 0.42), transparent 72%),
-    linear-gradient(180deg, #eff2f8 0%, #e2e7f0 100%);
+    radial-gradient(ellipse 55% 42% at 88% 8%, rgba(207, 255, 116, 0.22), transparent 68%),
+    linear-gradient(180deg, #eff2f6 0%, #e4e9f0 100%);
 }
 
 .mono,
@@ -336,7 +336,7 @@ html[data-theme="light"] .card.ef-panel {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 65% 75% at 100% 0%, rgba(255, 255, 255, 0.09), transparent 65%),
+    radial-gradient(ellipse 65% 75% at 100% 0%, rgba(207, 255, 116, 0.09), transparent 65%),
     var(--glass-gradient),
     var(--surface);
   backdrop-filter: blur(30px) saturate(170%);
@@ -349,7 +349,7 @@ html[data-theme="light"] .card.ef-panel {
 }
 html[data-theme="light"] .balance-hero {
   background:
-    radial-gradient(ellipse 65% 75% at 100% 0%, rgba(255, 255, 255, 0.96), transparent 65%),
+    radial-gradient(ellipse 65% 75% at 100% 0%, rgba(207, 255, 116, 0.24), transparent 65%),
     var(--glass-gradient),
     var(--surface);
   box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 1);
@@ -846,20 +846,20 @@ html[data-theme="light"] .bottom-nav-notch-bg {
   filter: drop-shadow(0 -6px 20px rgba(15, 23, 42, 0.11));
 }
 
-/* ลูกแก้วคริสตัลไทเทเนียมที่สไลด์วิ่งตามคลื่น 1→5 (ศูนย์กลาง y = 6 + 24 = 30px) */
+/* ลูกแก้ว Warm Lime #cfff74 ที่สไลด์วิ่งตามคลื่น 1→5 (ศูนย์กลาง y = 6 + 24 = 30px) */
 .notch-orb {
   position: absolute; top: 6px; left: 0;
   width: 48px; height: 48px; margin-left: -24px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #ffffff 0%, #d4dae4 100%);
-  box-shadow: 0 8px 22px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: linear-gradient(145deg, #ddff99 0%, #b7ee52 100%);
+  box-shadow: 0 8px 22px rgba(207, 255, 116, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   transform: translateX(var(--orb-x, 10vw));
   transition: transform 0.42s cubic-bezier(0.32, 1.22, 0.56, 1);
   z-index: 1; pointer-events: none;
 }
 html[data-theme="light"] .notch-orb {
-  background: linear-gradient(145deg, #272b38 0%, #101218 100%);
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: linear-gradient(145deg, #d8ff8c 0%, #b7ee52 100%);
+  box-shadow: 0 8px 20px rgba(132, 196, 20, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .nav-item {
@@ -874,19 +874,19 @@ html[data-theme="light"] .notch-orb {
 .nav-item .nav-svg { width: 22px; height: 22px; stroke: currentColor; }
 .nav-item.active { color: var(--nav-active); font-weight: 600; }
 
-/* แถบล่างมือถือ: ไอคอนยกเข้าศูนย์กลางวงกลมเป๊ะ (y = 36 + 14 - 20 = 30px) */
-.bottom-nav .nav-item { color: rgba(255, 255, 255, 0.80); padding: 0; gap: 2px; font-size: 11px; }
+/* แถบล่างมือถือ: ไอคอนยกเข้าศูนย์กลางวงกลม Warm Lime เป๊ะ (y = 36 + 14 - 20 = 30px) */
+.bottom-nav .nav-item { color: rgba(255, 255, 255, 0.78); padding: 0; gap: 2px; font-size: 11px; }
 .bottom-nav .nav-icon-wrap {
   width: 44px; height: 28px;
   display: inline-flex; align-items: center; justify-content: center;
   transition: transform 0.34s cubic-bezier(0.32, 1.28, 0.56, 1), color 0.2s ease;
 }
-.bottom-nav .nav-item.active { color: #ffffff; font-weight: 600; }
-.bottom-nav .nav-item.active .nav-icon-wrap { transform: translateY(-20px); color: #090b10; }
+.bottom-nav .nav-item.active { color: #cfff74; font-weight: 600; }
+.bottom-nav .nav-item.active .nav-icon-wrap { transform: translateY(-20px); color: #0c1205; }
 
 html[data-theme="light"] .bottom-nav .nav-item { color: #6c7382; }
-html[data-theme="light"] .bottom-nav .nav-item.active { color: #111318; }
-html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #ffffff; }
+html[data-theme="light"] .bottom-nav .nav-item.active { color: #3b6200; }
+html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #121a06; }
 
 /* ==================== DESKTOP RESPONSIVE (>= 900px) ==================== */
 .desktop-only { display: none !important; }
@@ -927,7 +927,8 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   }
   .side-nav .nav-item:hover { background: var(--surface-2); color: var(--text); }
   .side-nav .nav-item.active {
-    background: var(--surface-2); color: var(--text); font-weight: 600;
+    background: color-mix(in srgb, var(--primary) 16%, var(--surface-2));
+    color: var(--accent-text); font-weight: 600;
     box-shadow: var(--glass-rim);
   }
   .sidebar-footer { padding: 14px 18px; border-top: 1px solid var(--divider); }
