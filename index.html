@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>MOONWONG LEDGER</title>
+  <title>Lunar</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="icon" href="./assets/icons/favicon.ico" sizes="48x48" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=37" />
+  <link rel="stylesheet" href="./styles.css?v=40" />
 </head>
 <body>
   <div class="layout">
@@ -24,9 +24,9 @@
     <aside id="sidebar" class="sidebar">
       <div class="ef-accent-bar"></div>
       <div class="sidebar-brand">
-        <div class="brand-mark">MW</div>
+        <div class="brand-mark"><img src="./icon.svg" alt="Lunar" class="brand-logo-img" /></div>
         <div>
-          <div class="brand-title">MOONWONG</div>
+          <div class="brand-title">Lunar</div>
           <div class="brand-sub">สมุดบัญชีส่วนตัว</div>
         </div>
       </div>
@@ -59,7 +59,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div class="sidebar-footnote">MOONWONG LEDGER</div>
+        <div class="sidebar-footnote">Lunar</div>
       </div>
     </aside>
 
@@ -74,7 +74,7 @@
             <button id="btnToggleSidebar" class="icon-btn desktop-only" title="สลับเมนูด้านซ้าย / แถบด้านบน" aria-label="สลับรูปแบบเมนู" aria-expanded="true">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
             </button>
-            <div class="brand-mark mobile-only" aria-hidden="true">MW</div>
+            <div class="brand-mark mobile-only" aria-hidden="true"><img src="./icon.svg" alt="" class="brand-logo-img" /></div>
             <div>
               <h1 id="pageTitle" class="brand-title">หน้าหลัก</h1>
             </div>
@@ -82,10 +82,6 @@
           <div class="topbar-actions">
             <button id="syncBadge" type="button" class="icon-btn sheet-status-btn offline" title="ยังไม่เชื่อมต่อชีท" aria-label="สถานะชีท: ยังไม่เชื่อมต่อ">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
-            </button>
-            <button id="btnTheme" class="icon-btn" title="สลับโหมดมืดและสว่าง" aria-label="สลับโหมดสี">
-              <svg id="iconSun" aria-hidden="true" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-              <svg id="iconMoon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             </button>
             <button id="btnTopSettings" class="icon-btn mobile-only" title="ตั้งค่า" aria-label="ตั้งค่า">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.83 2.83-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-4v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06-2.83-2.83.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06L7.04 4.3l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3h4v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.83 2.83-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21v4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
@@ -115,16 +111,12 @@
           <!-- แถบเครื่องมือจิ๋วเฉพาะมือถือ (ชื่อแบรนด์ + สถานะชีท + สลับโหมดสีน้ำ) -->
           <div class="mobile-home-tools mobile-only">
             <div class="brand">
-              <div class="brand-mark" aria-hidden="true">MW</div>
-              <strong class="brand-title">MOONWONG</strong>
+              <div class="brand-mark" aria-hidden="true"><img src="./icon.svg" alt="" class="brand-logo-img" /></div>
+              <strong class="brand-title">Lunar</strong>
             </div>
             <div class="topbar-actions">
               <button id="syncBadgeMobile" type="button" class="icon-btn sheet-status-btn offline" title="ยังไม่เชื่อมต่อชีท" aria-label="สถานะชีท">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
-              </button>
-              <button id="btnThemeMobile" type="button" class="icon-btn theme-trigger" title="สลับโหมดมืดและสว่าง" aria-label="สลับโหมดสี">
-                <svg class="icon-sun hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-                <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
               </button>
             </div>
           </div>
@@ -295,7 +287,7 @@
               <div class="field">
                 <label for="txReceipt">แนบรูปสลิป หรือ ใบเสร็จ <span class="desktop-paste-hint">(กด Ctrl+V วางรูปได้)</span></label>
                 <div class="receipt-upload">
-                  <label for="txReceipt" class="btn-outline">
+                  <label for="txReceipt" class="btn-outline" role="button" tabindex="0">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M14.5 4h-5L7 7H4v13h16V7h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
                     <span>เลือกรูปสลิป</span>
                   </label>
@@ -397,7 +389,7 @@
                 <span>คลังสลิป</span>
                 <span class="count-pill"><span id="receiptTotalCount">0</span> รูป</span>
               </div>
-              <label for="standaloneReceiptInput" class="btn-icon-yellow" title="เพิ่มรูปสลิป" aria-label="เพิ่มรูปสลิป">
+              <label for="standaloneReceiptInput" class="btn-icon-yellow" role="button" tabindex="0" title="เพิ่มรูปสลิป" aria-label="เพิ่มรูปสลิป">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
               </label>
               <input id="standaloneReceiptInput" type="file" accept="image/*" class="hidden" />
@@ -464,21 +456,21 @@
               <div class="row-2">
                 <div class="field">
                   <label for="deductSso">ประกันสังคมทั้งปี <span class="field-hint">(สูงสุด ฿9,000)</span></label>
-                  <input id="deductSso" type="number" min="0" max="9000" value="0" />
+                  <input id="deductSso" type="number" inputmode="numeric" min="0" max="9000" value="0" />
                 </div>
                 <div class="field">
                   <label for="deductInsure">ประกันชีวิต/สุขภาพ <span class="field-hint">(บาท)</span></label>
-                  <input id="deductInsure" type="number" min="0" value="0" />
+                  <input id="deductInsure" type="number" inputmode="numeric" min="0" value="0" />
                 </div>
               </div>
               <div class="row-2">
                 <div class="field">
                   <label for="deductFund">กองทุนลดหย่อนภาษี <span class="field-hint">(บาท)</span></label>
-                  <input id="deductFund" type="number" min="0" value="0" />
+                  <input id="deductFund" type="number" inputmode="numeric" min="0" value="0" />
                 </div>
                 <div class="field">
                   <label for="deductOther">ลดหย่อนอื่นๆ <span class="field-hint">(บาท)</span></label>
-                  <input id="deductOther" type="number" min="0" value="0" />
+                  <input id="deductOther" type="number" inputmode="numeric" min="0" value="0" />
                 </div>
               </div>
 
@@ -526,17 +518,24 @@
 
         <!-- ==================== หน้า 6: ตั้งค่า ==================== -->
         <section id="tab-settings" class="tab-panel">
-          <!-- 0. ธีมการแสดงผล (สลับโหมดมืด/สว่างได้จากหน้าตั้งค่าบนมือถือด้วย) -->
+          <!-- 0. ธีมการแสดงผล (ท็อกเกิลกลางวัน/กลางคืน ดวงอาทิตย์–ดวงจันทร์ จุดเดียวในหน้าตั้งค่า) -->
           <div class="card ef-panel theme-pref-card">
             <div class="theme-pref-row">
               <div>
-                <div class="section-tag" style="margin-bottom:2px;">โหมดการแสดงผล</div>
-                <div class="muted-text" style="font-size:12.5px;">สลับโหมดมืดและโหมดสว่าง</div>
+                <div class="section-tag" style="margin-bottom:2px;">โหมดกลางวัน / กลางคืน</div>
+                <div id="themeModeDesc" class="muted-text" style="font-size:12.5px;">โหมดกลางคืน (Obsidian Dark)</div>
               </div>
-              <div id="settingsThemeSeg" class="sub-seg theme-mini-seg" role="group" aria-label="สลับโหมดสี">
-                <button type="button" class="sub-seg-btn active" data-set-theme="dark">โหมดมืด</button>
-                <button type="button" class="sub-seg-btn" data-set-theme="light">โหมดสว่าง</button>
-              </div>
+              <button type="button" id="btnThemeToggle" class="day-night-toggle" role="switch" aria-checked="false" aria-label="สลับโหมดกลางวันและกลางคืน">
+                <span class="dn-track-deco" aria-hidden="true">
+                  <span class="dn-star s1"></span>
+                  <span class="dn-star s2"></span>
+                  <span class="dn-star s3"></span>
+                </span>
+                <span class="dn-thumb" aria-hidden="true">
+                  <svg class="dn-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+                  <svg class="dn-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+                </span>
+              </button>
             </div>
           </div>
 
@@ -560,8 +559,14 @@
               </button>
             </div>
             <div id="catSettingsFilter" class="sub-seg">
-              <button type="button" class="sub-seg-btn active" data-cattype="expense">รายจ่าย</button>
-              <button type="button" class="sub-seg-btn" data-cattype="income">รายรับ</button>
+              <button type="button" class="sub-seg-btn active" data-cattype="expense">
+                <svg class="sub-seg-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                <span>รายจ่าย</span>
+              </button>
+              <button type="button" class="sub-seg-btn" data-cattype="income">
+                <svg class="sub-seg-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M15 17H7V9"/></svg>
+                <span>รายรับ</span>
+              </button>
             </div>
             <div id="manageCategoriesList" class="compact-chip-grid"></div>
           </div>
@@ -952,6 +957,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=37"></script>
+  <script src="./app.js?v=40"></script>
 </body>
 </html>

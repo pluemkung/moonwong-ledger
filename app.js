@@ -274,15 +274,16 @@ function initTheme() {
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem(STORAGE_KEYS.THEME, theme);
-  const iconMoon = document.getElementById('iconMoon');
-  const iconSun = document.getElementById('iconSun');
-  if (iconMoon) iconMoon.classList.toggle('hidden', theme !== 'dark');
-  if (iconSun) iconSun.classList.toggle('hidden', theme !== 'light');
-  document.querySelectorAll('.icon-moon').forEach(el => el.classList.toggle('hidden', theme !== 'dark'));
-  document.querySelectorAll('.icon-sun').forEach(el => el.classList.toggle('hidden', theme !== 'light'));
-  document.querySelectorAll('#settingsThemeSeg [data-set-theme]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.setTheme === theme);
-  });
+  const isLight = theme === 'light';
+  const toggle = document.getElementById('btnThemeToggle');
+  if (toggle) {
+    toggle.classList.toggle('is-day', isLight);
+    toggle.setAttribute('aria-checked', String(isLight));
+  }
+  const desc = document.getElementById('themeModeDesc');
+  if (desc) {
+    desc.textContent = isLight ? 'โหมดกลางวัน (Silver Mist Light)' : 'โหมดกลางคืน (Obsidian Dark)';
+  }
 }
 
 function loadJson(key, fallback) {
@@ -354,7 +355,7 @@ function switchTab(tab) {
   });
   moveMobileNotch(tab);
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
-  document.getElementById('pageTitle').textContent = PAGE_TITLES[tab] || 'MOONWONG';
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[tab] || 'Lunar';
   const quickJump = document.getElementById('btnQuickJumpAdd');
   if (quickJump) quickJump.classList.toggle('hidden', tab === 'add');
   closeMobileSidebar();
@@ -587,15 +588,7 @@ function bindEvents() {
       );
     });
   };
-  on('btnTheme', 'click', handleThemeToggle);
-  on('btnThemeMobile', 'click', handleThemeToggle);
-  document.querySelectorAll('#settingsThemeSeg [data-set-theme]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const target = btn.dataset.setTheme;
-      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-      if (target !== cur) handleThemeToggle(e);
-    });
-  });
+  on('btnThemeToggle', 'click', handleThemeToggle);
 
   // Curated Color Swatches สำหรับสมุดและหมวดหมู่
   document.querySelectorAll('.color-swatch-row').forEach(row => {
@@ -2656,7 +2649,7 @@ function exportCsv() {
   const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `moonwong_ledger_${new Date().toISOString().slice(0,10)}.csv`;
+  a.download = `lunar_ledger_${new Date().toISOString().slice(0,10)}.csv`;
   a.click();
 }
 
@@ -2811,3 +2804,13 @@ function registerServiceWorker() {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 }
+
+// คีย์บอร์ด: label ที่ทำหน้าที่เป็นปุ่มเลือกรูป กด Enter/Space ได้
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const lbl = e.target.closest && e.target.closest('label[role="button"][for]');
+  if (!lbl) return;
+  e.preventDefault();
+  const input = document.getElementById(lbl.getAttribute('for'));
+  if (input) input.click();
+});

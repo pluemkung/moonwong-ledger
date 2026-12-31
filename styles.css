@@ -8,36 +8,36 @@
 
 :root {
   color-scheme: dark;
-  --bg: #101411;
-  --aurora-1: rgba(49, 92, 67, 0.34);
-  --aurora-2: rgba(20, 44, 36, 0.46);
-  --aurora-3: rgba(167, 178, 176, 0.12);
-  --surface: rgba(20, 44, 36, 0.56);
-  --surface-strong: rgba(18, 34, 28, 0.94);
-  --surface-2: rgba(167, 178, 176, 0.08);
-  --input-bg: rgba(16, 20, 17, 0.72);
-  --glass-gradient: linear-gradient(180deg, rgba(167, 178, 176, 0.09) 0%, rgba(20, 44, 36, 0.03) 100%);
-  --glass-rim: inset 0 1px 0 rgba(167, 178, 176, 0.22), inset 0 -1px 0 rgba(16, 20, 17, 0.40);
-  --card-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.72);
+  --bg: #0e1210;
+  --aurora-1: rgba(49, 92, 67, 0.26);
+  --aurora-2: rgba(20, 44, 36, 0.34);
+  --aurora-3: rgba(167, 178, 176, 0.11);
+  --surface: rgba(18, 22, 20, 0.72);
+  --surface-strong: rgba(19, 24, 22, 0.95);
+  --surface-2: rgba(167, 178, 176, 0.085);
+  --input-bg: rgba(11, 14, 13, 0.78);
+  --glass-gradient: linear-gradient(180deg, rgba(167, 178, 176, 0.10) 0%, rgba(255, 255, 255, 0.015) 100%);
+  --glass-rim: inset 0 1px 0 rgba(167, 178, 176, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.42);
+  --card-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.74);
 
-  --nav-bg: rgba(16, 24, 20, 0.86);
-  --topbar-bg: rgba(16, 20, 17, 0.84);
-  --notch-fill: #14221c;
-  --notch-stroke: rgba(167, 178, 176, 0.22);
+  --nav-bg: rgba(15, 19, 17, 0.86);
+  --topbar-bg: rgba(14, 18, 16, 0.84);
+  --notch-fill: #131816;
+  --notch-stroke: rgba(167, 178, 176, 0.24);
 
   --border: rgba(167, 178, 176, 0.15);
-  --border-light: rgba(167, 178, 176, 0.28);
-  --divider: rgba(167, 178, 176, 0.11);
+  --border-light: rgba(167, 178, 176, 0.30);
+  --divider: rgba(167, 178, 176, 0.10);
 
   --text: #edf2ef;
   --muted: #a7b2b0;
   --nav-inactive: #a7b2b0;
   --nav-active: #ffffff;
 
-  --primary: #c4cecc;
-  --primary-bg: #c4cecc;
-  --primary-hover: #d7dfdd;
-  --primary-ink: #101411;
+  --primary: #c8d2d0;
+  --primary-bg: #c8d2d0;
+  --primary-hover: #dde5e3;
+  --primary-ink: #0e1210;
   --accent-text: #edf2ef;
 
   --select-bg: #315c43;
@@ -242,12 +242,13 @@ html[data-theme="light"] .ptr-indicator {
 
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-mark {
-  width: 34px; height: 34px; border-radius: 10px;
-  background: var(--primary-bg); color: var(--primary-ink);
+  width: 36px; height: 36px; border-radius: 9px;
+  background: transparent;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700;
-  letter-spacing: -0.03em; flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  flex-shrink: 0; overflow: hidden;
+}
+.brand-logo-img {
+  width: 100%; height: 100%; display: block; object-fit: contain;
 }
 .brand-title { font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
 .brand-sub { font-size: 12px; color: var(--muted); }
@@ -1164,21 +1165,81 @@ html[data-theme="light"] .cal-month-pill { background: #ffffff; color: var(--tex
 
 /* ==================== SETTINGS COMPACT GLASS GRIDS & SWATCHES ==================== */
 .theme-pref-card { padding: 14px 18px !important; }
-.theme-pref-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.theme-pref-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; }
+
+/* ท็อกเกิลสลับโหมดกลางวัน / กลางคืน (ดวงจันทร์ <-> ดวงอาทิตย์) */
+.day-night-toggle {
+  position: relative; flex-shrink: 0;
+  width: 74px; height: 38px; padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(167, 178, 176, 0.28);
+  background: linear-gradient(135deg, #0d1311 0%, #162620 100%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  cursor: pointer; touch-action: manipulation;
+  transition: background 0.36s ease, border-color 0.36s ease, box-shadow 0.36s ease;
+}
+.day-night-toggle.is-day {
+  background: linear-gradient(135deg, #9ec5df 0%, #dce9f2 100%);
+  border-color: rgba(20, 44, 36, 0.18);
+  box-shadow: inset 0 2px 5px rgba(16, 20, 17, 0.12);
+}
+.dn-track-deco {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit;
+}
+.dn-star {
+  position: absolute; border-radius: 50%; background: #d7e2df;
+  transition: opacity 0.28s ease, transform 0.32s ease;
+}
+.dn-star.s1 { width: 3px; height: 3px; top: 9px; right: 16px; opacity: 0.9; }
+.dn-star.s2 { width: 2px; height: 2px; top: 19px; right: 11px; opacity: 0.65; }
+.dn-star.s3 { width: 2.5px; height: 2.5px; bottom: 9px; right: 23px; opacity: 0.75; }
+.day-night-toggle.is-day .dn-star { opacity: 0; transform: translateY(-6px) scale(0.4); }
+
+.dn-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #23382e;
+  border: 1px solid rgba(167, 178, 176, 0.42);
+  color: #edf2ef;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 0.38s cubic-bezier(0.32, 1.24, 0.56, 1), background 0.32s ease, color 0.32s ease, border-color 0.32s ease;
+}
+.dn-thumb svg { position: absolute; width: 17px; height: 17px; transition: opacity 0.24s ease, transform 0.36s ease; }
+.dn-moon { opacity: 1; transform: rotate(0deg) scale(1); }
+.dn-sun  { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+
+.day-night-toggle.is-day .dn-thumb {
+  transform: translateX(36px);
+  background: #ffffff;
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #d97706;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+}
+.day-night-toggle.is-day .dn-moon { opacity: 0; transform: rotate(90deg) scale(0.5); }
+.day-night-toggle.is-day .dn-sun  { opacity: 1; transform: rotate(0deg) scale(1); }
+
 .sub-seg {
   display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
   background: var(--input-bg); border: 1px solid var(--border);
   padding: 3px; border-radius: 11px; margin-bottom: 12px;
 }
-.theme-mini-seg { margin-bottom: 0; min-width: 184px; flex-shrink: 0; }
 .sub-seg-btn {
-  border: none; background: transparent; color: rgba(255, 255, 255, 0.86);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: none; background: transparent; color: rgba(255, 255, 255, 0.78);
   font-family: inherit; font-size: 13.5px; font-weight: 500;
   padding: 8px 10px; border-radius: 8px; cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease;
+  transition: background 0.16s ease, color 0.16s ease;
 }
-html[data-theme="light"] .sub-seg-btn { color: var(--text); }
+.sub-seg-ico { width: 15px; height: 15px; flex-shrink: 0; }
+html[data-theme="light"] .sub-seg-btn { color: var(--muted); }
 .sub-seg-btn.active { background: var(--select-bg); color: var(--select-ink); font-weight: 600; }
+#catSettingsFilter .sub-seg-btn[data-cattype="expense"].active {
+  background: var(--seg-expense-bg); color: #ffffff;
+}
+#catSettingsFilter .sub-seg-btn[data-cattype="income"].active {
+  background: var(--seg-income-bg); color: #ffffff;
+}
 
 .compact-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .compact-chip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -1506,7 +1567,7 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
 
 /* ==================== SCROLLBAR, TO-TOP, TOAST, A11Y ==================== */
 * { scrollbar-width: thin; scrollbar-color: var(--border-light) transparent; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, label[role="button"]:focus-visible {
   outline: 2px solid var(--primary); outline-offset: 2px;
 }
 .bottom-nav .nav-item:focus-visible { outline: none; }
@@ -1581,6 +1642,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   html { scroll-behavior: auto; }
   body::before, body::after { animation: none !important; }
   .toast, .stagger-card, .skel-shimmer, .success-card, .success-ring, .success-circle, .success-check { animation: none !important; }
+  .bottom-sheet, .bottom-sheet-panel, .success-overlay { animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .stagger-card { opacity: 1 !important; transform: none !important; }
 }
 
