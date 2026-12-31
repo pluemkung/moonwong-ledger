@@ -180,14 +180,16 @@ html[data-theme="light"] .ptr-indicator {
 }
 .ptr-indicator.pulling { transition: background 0.16s ease, border-color 0.16s ease; }
 .ptr-indicator svg { width: 19px; height: 19px; flex-shrink: 0; transition: transform 0.18s ease; }
+.ptr-indicator .ptr-spinner { display: none; }
 .ptr-indicator.ready,
 .ptr-indicator.refreshing {
   background: #10b981;
   border-color: rgba(255, 255, 255, 0.4);
   color: #04160f;
 }
-.ptr-indicator.ready svg { transform: rotate(180deg); }
-.ptr-indicator.refreshing svg { animation: ptrSpin 0.7s linear infinite; }
+.ptr-indicator.ready .ptr-arrow { transform: rotate(180deg); }
+.ptr-indicator.refreshing .ptr-arrow { display: none; }
+.ptr-indicator.refreshing .ptr-spinner { display: block; animation: ptrSpin 0.65s linear infinite; }
 @keyframes ptrSpin { to { transform: rotate(360deg); } }
 
 .mono,

@@ -1,9 +1,9 @@
-const CACHE_NAME = 'moonwong-ledger-v27';
+const CACHE_NAME = 'moonwong-ledger-v28';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=27',
-  './app.js?v=27',
+  './styles.css?v=28',
+  './app.js?v=28',
   './assets/icons/makebykbank.png',
   './assets/icons/truewallet.jpg',
   './assets/icons/dime.png',
