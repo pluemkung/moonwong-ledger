@@ -338,6 +338,8 @@ function switchTab(tab) {
   if (tab === 'tax') renderTaxCalculator();
   if (tab === 'settings') renderSettingsLists();
   animatePanelCards(`tab-${tab}`);
+  const shell = document.querySelector('.app-shell');
+  if (shell) shell.scrollTop = 0;
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -379,9 +381,18 @@ function bindEvents() {
   };
 
   const toTop = document.getElementById('btnToTop');
+  const appShell = document.querySelector('.app-shell');
   if (toTop) {
-    window.addEventListener('scroll', () => toTop.classList.toggle('hidden', window.scrollY < 400), { passive: true });
-    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    const syncToTop = () => {
+      const y = Math.max(window.scrollY || 0, appShell ? appShell.scrollTop : 0);
+      toTop.classList.toggle('hidden', y < 400);
+    };
+    window.addEventListener('scroll', syncToTop, { passive: true });
+    if (appShell) appShell.addEventListener('scroll', syncToTop, { passive: true });
+    toTop.addEventListener('click', () => {
+      if (appShell && appShell.scrollTop > 0) appShell.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   }
   on('txAccount', 'change', () => { toggleCashEvidence(); updateTxDetailsSummary(); });
   on('txDate', 'change', updateTxDetailsSummary);
