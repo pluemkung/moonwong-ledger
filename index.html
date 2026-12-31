@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=54" />
+  <link rel="stylesheet" href="./styles.css?v=55" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -39,8 +39,7 @@
         </svg>
         <span class="intro-shimmer"></span>
       </div>
-      <div class="intro-wordmark">LUNAR</div>
-      <div class="intro-tagline">PRIVATE LEDGER</div>
+      <div class="intro-wordmark">Lunar</div>
     </div>
   </div>
 
@@ -85,7 +84,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div class="sidebar-footnote">Lunar · Private Ledger</div>
+        <div class="sidebar-footnote">Lunar</div>
         <button id="syncBadge" type="button" class="icon-btn sheet-status-btn offline" title="ยังไม่เชื่อมต่อชีท" aria-label="สถานะชีท: ยังไม่เชื่อมต่อ">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
         </button>
@@ -116,7 +115,6 @@
 
           <div class="filter-bar filter-bar-pair home-pill-bar">
             <div class="home-bar-lead desktop-only">
-              <span class="home-bar-kicker">ภาพรวมการเงิน</span>
               <span id="homeActivePeriodLabel" class="home-bar-period">ธันวาคม 2569</span>
             </div>
             <div class="home-bar-controls">
@@ -144,7 +142,6 @@
                   </span>
                   <span class="hero-balance-label">คงเหลือสุทธิเดือนนี้</span>
                 </span>
-                <span class="hero-chip">ภาพรวม</span>
               </div>
               <strong id="kpiNet" class="hero-balance-val">฿0</strong>
 
@@ -207,7 +204,7 @@
             <div class="card ef-panel home-books-card">
               <div class="card-header">
                 <div class="section-tag">สรุปแยกตามสมุด (เดือนนี้)</div>
-                <button type="button" id="btnManageBooksShortcut" class="btn-link">แก้ไขสมุด ›</button>
+                <button type="button" id="btnManageBooksShortcut" class="btn-link">แก้ไขสมุด</button>
               </div>
               <div id="bookSummaryList" class="summary-list"></div>
             </div>
@@ -215,7 +212,7 @@
             <div class="card ef-panel pockets-panel">
               <div class="card-header">
                 <div class="section-tag">กระเป๋าเงิน</div>
-                <button type="button" id="btnManageAccShortcut" class="btn-link">จัดการกระเป๋า ›</button>
+                <button type="button" id="btnManageAccShortcut" class="btn-link">จัดการกระเป๋า</button>
               </div>
               <div id="accountBalanceList" class="pocket-carousel"></div>
             </div>
@@ -226,10 +223,10 @@
                 <div class="section-tag">รายการล่าสุด</div>
                 <div style="display:inline-flex;align-items:center;gap:6px;">
                   <label class="btn-link slip-upload-label" title="อัปโหลดสลิปหลายรูปเพื่อสแกนเข้า Inbox">
-                    <span>+ สแกนสลิป</span>
+                    <span>สแกนสลิป</span>
                     <input id="batchSlipQuickInput" type="file" accept="image/*" multiple class="hidden" />
                   </label>
-                  <button type="button" id="btnSeeAllTx" class="btn-link">ดูทั้งหมด ›</button>
+                  <button type="button" id="btnSeeAllTx" class="btn-link">ดูทั้งหมด</button>
                 </div>
               </div>
             <div id="homeRecentList" class="tx-list"></div>
@@ -924,7 +921,6 @@
       <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="month-sheet-head">
         <div>
-          <div class="date-sheet-overline">เลือกช่วงเวลา</div>
           <strong id="monthSheetTitle" class="month-sheet-current">ธันวาคม 2569</strong>
         </div>
         <div class="month-sheet-head-actions">
@@ -1003,6 +999,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=54"></script>
+  <script src="./app.js?v=55"></script>
 </body>
 </html>
