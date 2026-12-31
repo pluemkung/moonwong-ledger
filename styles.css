@@ -1164,9 +1164,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 ::view-transition-old(root) { z-index: 1; }
 ::view-transition-new(root) { z-index: 9999; }
 
+/* Stagger Entrance Animation (การ์ดค่อยๆ ลอยขึ้นมาทีละใบอย่างมีชีวิตแบบ Apple HIG) */
+@keyframes cardFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.stagger-card {
+  opacity: 0;
+  animation: cardFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--stagger-delay, 0ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .toast { animation: none !important; }
+  .toast, .stagger-card { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
 
 .hidden { display: none !important; }
