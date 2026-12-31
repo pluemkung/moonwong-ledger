@@ -765,16 +765,17 @@ function bindEvents() {
   // ปิด Popup Modal และ Bottom Sheet ทั้งหมด
   on('btnPickCategory', 'click', () => { renderCategoryChips(); openModal('categorySheet'); });
   initUniversalSelectSheets();
+  initThaiDatePickers();
   document.querySelectorAll('[data-close-modal]').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
   });
-  ['bookModal', 'catModal', 'accModal', 'categorySheet', 'selectSheet'].forEach(id => {
+  ['bookModal', 'catModal', 'accModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      ['bookModal', 'catModal', 'accModal', 'categorySheet', 'selectSheet'].forEach(closeModal);
+      ['bookModal', 'catModal', 'accModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(closeModal);
       closeLightbox();
     }
   });
@@ -835,7 +836,287 @@ function renderAll() {
   renderSettingsLists();
   updateSyncBadge();
   syncAllSelectPickers();
+  syncDatePickerButtons();
   document.getElementById('pendingCount').textContent = queue.length;
+}
+
+// ==================== Thai Material 3 Calendar & Month Bottom Sheet ====================
+const THAI_DAYS_SHORT = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const THAI_MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const CAL_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
+
+function parseIsoDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return new Date();
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function toIsoDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function formatThaiShortDate(iso) {
+  const d = parseIsoDate(iso);
+  return `${THAI_DAYS_SHORT[d.getDay()]} ${d.getDate()} ${THAI_MONTHS_SHORT[d.getMonth()]}`;
+}
+
+function formatThaiFullDateBtn(iso) {
+  const d = parseIsoDate(iso);
+  return `${THAI_DAYS_SHORT[d.getDay()]} ${d.getDate()} ${THAI_MONTHS_SHORT[d.getMonth()]} ${d.getFullYear() + 543}`;
+}
+
+function formatThaiMonthBtn(ym) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+  if (!m) return 'เลือกเดือน';
+  return `${THAI_MONTHS_SHORT[Number(m[2]) - 1]} ${Number(m[1]) + 543}`;
+}
+
+function syncDatePickerButtons() {
+  const txDate = document.getElementById('txDate');
+  const txBtn = document.querySelector('.sheet-picker-btn[data-for-date="txDate"]');
+  if (txDate && txBtn) {
+    txBtn.querySelector('.picker-val').textContent = formatThaiFullDateBtn(txDate.value);
+  }
+  const dashMonth = document.getElementById('dashMonth');
+  const mBtn = document.querySelector('.sheet-picker-btn[data-for-month="dashMonth"]');
+  if (dashMonth && mBtn) {
+    mBtn.querySelector('.picker-val').textContent = formatThaiMonthBtn(dashMonth.value);
+  }
+}
+
+function initThaiDatePickers() {
+  const on = (id, ev, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(ev, fn);
+  };
+  // 1. แทนที่ช่องวันที่ (#txDate) ด้วยปุ่มเปิด Thai Material 3 Calendar Bottom Sheet
+  const txDate = document.getElementById('txDate');
+  if (txDate && !txDate.dataset.sheetBound) {
+    txDate.dataset.sheetBound = '1';
+    txDate.classList.add('native-select-hidden');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sheet-picker-btn';
+    btn.dataset.forDate = 'txDate';
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.innerHTML = `
+      <span class="sheet-picker-left">
+        <span class="picker-cat-ico" style="color:var(--muted);" aria-hidden="true">${CAL_ICON_SVG}</span>
+        <span class="picker-val"></span>
+      </span>
+      <svg class="picker-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    `;
+    txDate.insertAdjacentElement('afterend', btn);
+    btn.addEventListener('click', () => openDateSheet(txDate));
+  }
+
+  // 2. แทนที่ช่องเดือนหน้าหลัก (#dashMonth) ด้วยปุ่มเปิด Thai Month Bottom Sheet
+  const dashMonth = document.getElementById('dashMonth');
+  if (dashMonth && !dashMonth.dataset.sheetBound) {
+    dashMonth.dataset.sheetBound = '1';
+    dashMonth.classList.add('native-select-hidden');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sheet-picker-btn pill-picker-btn';
+    btn.dataset.forMonth = 'dashMonth';
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.innerHTML = `
+      <span class="sheet-picker-left">
+        <span class="picker-cat-ico" style="color:var(--muted);" aria-hidden="true">${CAL_ICON_SVG}</span>
+        <span class="picker-val"></span>
+      </span>
+      <svg class="picker-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    `;
+    dashMonth.insertAdjacentElement('afterend', btn);
+    btn.addEventListener('click', () => openMonthSheet(dashMonth));
+  }
+
+  // State & Handlers ของ Date Sheet
+  let activeDateInput = null;
+  let draftDate = new Date();
+  let viewYear = draftDate.getFullYear();
+  let viewMonth = draftDate.getMonth();
+  let manualMode = false;
+  let jumpMode = false;
+
+  const setDateMode = (isManual) => {
+    manualMode = isManual;
+    document.getElementById('dateCalView').classList.toggle('hidden', isManual);
+    document.getElementById('dateManualView').classList.toggle('hidden', !isManual);
+    const toggleBtn = document.getElementById('btnToggleDateMode');
+    toggleBtn.querySelector('.ico-pencil').classList.toggle('hidden', isManual);
+    toggleBtn.querySelector('.ico-calendar').classList.toggle('hidden', !isManual);
+    document.getElementById('dateManualErr').classList.add('hidden');
+    if (isManual) {
+      const dd = String(draftDate.getDate()).padStart(2, '0');
+      const mm = String(draftDate.getMonth() + 1).padStart(2, '0');
+      const inp = document.getElementById('dateManualInput');
+      inp.value = `${dd}/${mm}/${draftDate.getFullYear()}`;
+      setTimeout(() => inp.focus(), 60);
+    }
+  };
+
+  const renderDateCalendar = () => {
+    document.getElementById('dateSheetDisplay').textContent = formatThaiShortDate(toIsoDate(draftDate));
+    document.getElementById('calMonthYearLabel').textContent = `${THAI_MONTHS_FULL[viewMonth]} ${viewYear + 543}`;
+    document.getElementById('btnCalMonthYear').setAttribute('aria-expanded', String(jumpMode));
+    document.getElementById('calMonthJump').classList.toggle('hidden', !jumpMode);
+    document.getElementById('calDaysWrap').classList.toggle('hidden', jumpMode);
+
+    if (jumpMode) {
+      document.getElementById('calJumpYearLabel').textContent = String(viewYear + 543);
+      const mGrid = document.getElementById('calJumpMonthGrid');
+      mGrid.innerHTML = THAI_MONTHS_SHORT.map((lbl, idx) => `
+        <button type="button" class="cal-month-pill ${idx === viewMonth ? 'active' : ''}" data-jm="${idx}">${lbl}</button>
+      `).join('');
+      mGrid.querySelectorAll('[data-jm]').forEach(b => {
+        b.addEventListener('click', () => {
+          viewMonth = Number(b.dataset.jm);
+          jumpMode = false;
+          renderDateCalendar();
+        });
+      });
+      return;
+    }
+
+    const grid = document.getElementById('calDaysGrid');
+    const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const todayIso = toIsoDate(new Date());
+    const selIso = toIsoDate(draftDate);
+
+    let html = '';
+    for (let i = 0; i < firstDow; i++) html += `<span class="cal-day-empty" aria-hidden="true"></span>`;
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${viewYear}-${String(monthOneBased(viewMonth)).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const cls = ['cal-day-btn'];
+      if (iso === todayIso) cls.push('is-today');
+      if (iso === selIso) cls.push('active');
+      html += `<button type="button" class="${cls.join(' ')}" data-day="${day}">${day}</button>`;
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll('[data-day]').forEach(b => {
+      b.addEventListener('click', () => {
+        draftDate = new Date(viewYear, viewMonth, Number(b.dataset.day));
+        renderDateCalendar();
+      });
+    });
+  };
+
+  function monthOneBased(m) { return m + 1; }
+
+  function parseManualDate(raw) {
+    const m = /^(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(\d{4})$/.exec(String(raw || '').trim());
+    if (!m) return null;
+    const dd = Number(m[1]), mm = Number(m[2]);
+    let yyyy = Number(m[3]);
+    if (yyyy > 2400) yyyy -= 543; // รองรับ พ.ศ. อัตโนมัติ
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31 || yyyy < 1990 || yyyy > 2100) return null;
+    const d = new Date(yyyy, mm - 1, dd);
+    if (d.getFullYear() !== yyyy || d.getMonth() !== mm - 1 || d.getDate() !== dd) return null;
+    return d;
+  }
+
+  function openDateSheet(inputEl) {
+    activeDateInput = inputEl;
+    draftDate = parseIsoDate(inputEl.value);
+    viewYear = draftDate.getFullYear();
+    viewMonth = draftDate.getMonth();
+    jumpMode = false;
+    setDateMode(false);
+    renderDateCalendar();
+    openModal('dateSheet');
+  }
+
+  on('btnToggleDateMode', 'click', () => {
+    if (manualMode) {
+      const parsed = parseManualDate(document.getElementById('dateManualInput').value);
+      if (parsed) {
+        draftDate = parsed;
+        viewYear = parsed.getFullYear();
+        viewMonth = parsed.getMonth();
+      }
+      setDateMode(false);
+      renderDateCalendar();
+    } else {
+      jumpMode = false;
+      setDateMode(true);
+    }
+  });
+  on('btnCalMonthYear', 'click', () => { jumpMode = !jumpMode; renderDateCalendar(); });
+  on('btnCalPrev', 'click', () => {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderDateCalendar();
+  });
+  on('btnCalNext', 'click', () => {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderDateCalendar();
+  });
+  on('btnCalYearPrev', 'click', () => { viewYear--; renderDateCalendar(); });
+  on('btnCalYearNext', 'click', () => { viewYear++; renderDateCalendar(); });
+  on('btnDateToday', 'click', () => {
+    draftDate = new Date();
+    viewYear = draftDate.getFullYear();
+    viewMonth = draftDate.getMonth();
+    jumpMode = false;
+    setDateMode(false);
+    renderDateCalendar();
+  });
+  on('btnDateConfirm', 'click', () => {
+    if (manualMode) {
+      const parsed = parseManualDate(document.getElementById('dateManualInput').value);
+      if (!parsed) {
+        document.getElementById('dateManualErr').classList.remove('hidden');
+        return;
+      }
+      draftDate = parsed;
+    }
+    if (activeDateInput) {
+      activeDateInput.value = toIsoDate(draftDate);
+      activeDateInput.dispatchEvent(new Event('change', { bubbles: true }));
+      syncDatePickerButtons();
+    }
+    closeModal('dateSheet');
+  });
+
+  // Month Sheet (เลือกเดือนหน้าหลัก)
+  let monthViewYear = new Date().getFullYear();
+  let activeMonthInput = null;
+
+  const renderMonthSheet = () => {
+    document.getElementById('monthSheetYear').textContent = String(monthViewYear + 543);
+    const curYm = activeMonthInput ? activeMonthInput.value : '';
+    const grid = document.getElementById('monthSheetGrid');
+    grid.innerHTML = THAI_MONTHS_SHORT.map((lbl, idx) => {
+      const ym = `${monthViewYear}-${String(idx + 1).padStart(2, '0')}`;
+      return `<button type="button" class="cal-month-pill ${ym === curYm ? 'active' : ''}" data-ym="${ym}">${lbl}</button>`;
+    }).join('');
+    grid.querySelectorAll('[data-ym]').forEach(b => {
+      b.addEventListener('click', () => {
+        if (activeMonthInput) {
+          activeMonthInput.value = b.dataset.ym;
+          activeMonthInput.dispatchEvent(new Event('change', { bubbles: true }));
+          syncDatePickerButtons();
+        }
+        closeModal('monthSheet');
+      });
+    });
+  };
+
+  function openMonthSheet(inputEl) {
+    activeMonthInput = inputEl;
+    const m = /^(\d{4})-(\d{2})$/.exec(String(inputEl.value || ''));
+    monthViewYear = m ? Number(m[1]) : new Date().getFullYear();
+    renderMonthSheet();
+    openModal('monthSheet');
+  }
+
+  on('btnMonthYearPrev', 'click', () => { monthViewYear--; renderMonthSheet(); });
+  on('btnMonthYearNext', 'click', () => { monthViewYear++; renderMonthSheet(); });
+  syncDatePickerButtons();
 }
 
 // ==================== Universal Bottom Sheet Picker (แทน Dropdown ทุกตัวในแอป) ====================
@@ -1525,6 +1806,7 @@ async function startEditTx(id) {
   document.getElementById('txNote').value = t.note || '';
   toggleCashEvidence();
   updateTxDetailsSummary();
+  syncDatePickerButtons();
 
   // โหลดรูปสลิปเดิมมาแสดง (ถ้ามี)
   clearReceipt();

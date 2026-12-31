@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=32" />
+  <link rel="stylesheet" href="./styles.css?v=33" />
 </head>
 <body>
   <div class="layout">
@@ -801,6 +801,103 @@
     </div>
   </div>
 
+  <!-- Bottom Sheet: ปฏิทินเลือกวันที่ (สไตล์ Material 3: พฤ 31 ธ.ค. + ดินสอ/ปฏิทิน + อา-ส) -->
+  <div id="dateSheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="dateSheetDisplay">
+    <div class="bottom-sheet-panel date-sheet-panel">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="date-sheet-top">
+        <div>
+          <div class="date-sheet-overline">เลือกวันที่</div>
+          <strong id="dateSheetDisplay" class="date-sheet-selected">พฤ 31 ธ.ค.</strong>
+        </div>
+        <button type="button" id="btnToggleDateMode" class="icon-btn" title="สลับป้อนวันที่เอง / ปฏิทิน" aria-label="สลับโหมดป้อนวันที่">
+          <svg class="ico-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <svg class="ico-calendar hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </button>
+      </div>
+
+      <!-- โหมดปฏิทิน -->
+      <div id="dateCalView" class="date-cal-view">
+        <div class="date-cal-nav">
+          <button type="button" id="btnCalMonthYear" class="cal-month-btn" aria-expanded="false">
+            <span id="calMonthYearLabel">ธันวาคม 2569</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="cal-nav-arrows">
+            <button type="button" id="btnCalPrev" class="icon-btn cal-arrow-btn" aria-label="เดือนก่อนหน้า">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" id="btnCalNext" class="icon-btn cal-arrow-btn" aria-label="เดือนถัดไป">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- โหมดเลือกเดือน/ปีเร็ว (โผล่เมื่อแตะชื่อเดือนด้านซ้าย) -->
+        <div id="calMonthJump" class="cal-month-jump hidden">
+          <div class="cal-year-row">
+            <button type="button" id="btnCalYearPrev" class="icon-btn cal-arrow-btn" aria-label="ปีก่อนหน้า">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <strong id="calJumpYearLabel">2569</strong>
+            <button type="button" id="btnCalYearNext" class="icon-btn cal-arrow-btn" aria-label="ปีถัดไป">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div id="calJumpMonthGrid" class="cal-month-grid"></div>
+        </div>
+
+        <div id="calDaysWrap">
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span>
+          </div>
+          <div id="calDaysGrid" class="cal-days-grid"></div>
+        </div>
+      </div>
+
+      <!-- โหมดป้อนวันที่เอง (DD/MM/YYYY) -->
+      <div id="dateManualView" class="date-manual-view hidden">
+        <div class="field" style="margin-bottom:6px;">
+          <label for="dateManualInput">ป้อนวันที่ (วว/ดด/ปปปป)</label>
+          <input id="dateManualInput" type="text" inputmode="numeric" placeholder="31/12/2026" autocomplete="off" />
+        </div>
+        <div id="dateManualErr" class="split-err hidden" style="margin-bottom:6px;">รูปแบบไม่ถูกต้อง เช่น 31/12/2026</div>
+        <p class="muted-text">รองรับทั้งปี ค.ศ. (เช่น 31/12/2026) และ พ.ศ. (เช่น 31/12/2569) ค่ะ</p>
+      </div>
+
+      <div class="date-sheet-footer">
+        <button type="button" id="btnDateToday" class="btn-link">วันนี้</button>
+        <div class="date-sheet-actions">
+          <button type="button" class="btn-link" data-close-modal="dateSheet">ยกเลิก</button>
+          <button type="button" id="btnDateConfirm" class="btn-ef-primary-sm date-ok-btn">ตกลง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: เลือกเดือนบนหน้าหลัก -->
+  <div id="monthSheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="monthSheetYear">
+    <div class="bottom-sheet-panel date-sheet-panel">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="bottom-sheet-head">
+        <strong>เลือกเดือน</strong>
+        <button type="button" class="icon-btn" data-close-modal="monthSheet" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="cal-year-row" style="margin-bottom:12px;">
+        <button type="button" id="btnMonthYearPrev" class="icon-btn cal-arrow-btn" aria-label="ปีก่อนหน้า">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <strong id="monthSheetYear">2569</strong>
+        <button type="button" id="btnMonthYearNext" class="icon-btn cal-arrow-btn" aria-label="ปีถัดไป">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div id="monthSheetGrid" class="cal-month-grid"></div>
+    </div>
+  </div>
+
   <!-- Universal Bottom Sheet: ใช้แทน Dropdown ทั้งแอป -->
   <div id="selectSheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="selectSheetTitle">
     <div class="bottom-sheet-panel">
@@ -838,6 +935,6 @@
     <span id="ptrText">ลากลงเพื่อรีเฟรช</span>
   </div>
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=32"></script>
+  <script src="./app.js?v=33"></script>
 </body>
 </html>
