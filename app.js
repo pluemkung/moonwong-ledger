@@ -815,6 +815,11 @@ function bindEvents() {
     if (e.target.id === 'lightbox') closeLightbox();
   });
   on('lbDelete', 'click', handleDeleteLightboxReceipt);
+
+  // Auto Slip Inbox (สแกนสลิปหลายรูป + บันทึกทั้งหมด)
+  on('batchSlipInput', 'change', handleBatchSlipUpload);
+  on('batchSlipQuickInput', 'change', handleBatchSlipUpload);
+  on('btnApproveAllSlips', 'click', approveAllInboxSlips);
 }
 
 // ==================== Render ====================
@@ -2181,7 +2186,270 @@ function renderHome() {
 
   renderTxListInto(document.getElementById('homeRecentList'), state.transactions.slice(0, 5));
   renderPartnerOweBanner();
+  renderSlipInbox();
   renderTaxCalculator();
+}
+
+// ==================== Auto Slip Inbox (กล่องสลิปรอตรวจจาก Android MacroDroid / อัปโหลดเหมาวัน) ====================
+function matchSlipDefaults(slip) {
+  const hintCat = String(slip.category_hint || '').toLowerCase();
+  const hintAcc = String(slip.account_hint || '').toLowerCase();
+  const slipType = ['expense', 'income', 'transfer'].includes(slip.type) ? slip.type : 'expense';
+
+  const catObj = state.categories.find(c => c.type === slipType && hintCat && c.name.toLowerCase().includes(hintCat))
+    || state.categories.find(c => c.type === slipType)
+    || state.categories[0];
+
+  const accObj = state.accounts.find(a => hintAcc && (
+    a.name.toLowerCase().includes(hintAcc) ||
+    (hintAcc.includes('true') && a.id === 'truemoney') ||
+    ((hintAcc.includes('make') || hintAcc.includes('kbank')) && a.type === 'make_pocket')
+  )) || state.accounts[0];
+
+  const bookObj = (catObj && catObj.book_id && catObj.book_id !== 'all'
+    ? state.books.find(b => b.id === catObj.book_id)
+    : null) || state.books[0];
+
+  return {
+    type: slipType,
+    book_id: slip.book_id || (bookObj ? bookObj.id : 'personal'),
+    category_id: slip.category_id || (catObj ? catObj.id : ''),
+    account_id: slip.account_id || (accObj ? accObj.id : 'make_personal'),
+  };
+}
+
+function renderSlipInbox() {
+  const card = document.getElementById('slipInboxCard');
+  const list = document.getElementById('slipInboxList');
+  const countEl = document.getElementById('slipInboxCount');
+  if (!card || !list) return;
+
+  const slips = Array.isArray(state.slip_inbox) ? state.slip_inbox : [];
+  if (countEl) countEl.textContent = String(slips.length);
+  card.classList.toggle('hidden', slips.length === 0);
+  if (slips.length === 0) {
+    list.innerHTML = '';
+    return;
+  }
+
+  list.innerHTML = '';
+  slips.forEach((slip) => {
+    const def = matchSlipDefaults(slip);
+    const imgSrc = slip.local_data_url || slip.thumb_url || '';
+    const item = document.createElement('div');
+    item.className = 'slip-draft-item';
+    item.dataset.slipId = slip.id;
+
+    const bookOpts = state.books.map(b =>
+      `<option value="${b.id}" ${b.id === def.book_id ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
+    ).join('');
+    const catOpts = state.categories.filter(c => c.type === def.type).map(c =>
+      `<option value="${c.id}" ${c.id === def.category_id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+    ).join('');
+    const accOpts = state.accounts.map(a =>
+      `<option value="${a.id}" ${a.id === def.account_id ? 'selected' : ''}>${escapeHtml(displayAccountName(a))}</option>`
+    ).join('');
+
+    item.innerHTML = `
+      <img class="slip-draft-thumb" src="${escapeHtml(imgSrc)}" alt="สลิป" onerror="this.style.opacity='0.2'" />
+      <div class="slip-draft-body">
+        <div class="slip-draft-row">
+          <input type="number" step="0.01" class="slip-draft-input amt" data-f="amount" value="${Number(slip.amount) || ''}" placeholder="ยอดเงิน (฿)" />
+          <input type="text" class="slip-draft-input" data-f="counterparty" value="${escapeHtml(slip.counterparty || '')}" placeholder="ร้านค้า / ผู้รับ" />
+        </div>
+        <div class="slip-draft-row">
+          <input type="date" class="slip-draft-input" data-f="date" value="${escapeHtml(slip.date || new Date().toISOString().slice(0, 10))}" />
+          <select class="slip-draft-select" data-f="book_id">${bookOpts}</select>
+        </div>
+        <div class="slip-draft-row">
+          <select class="slip-draft-select" data-f="category_id">${catOpts}</select>
+          <select class="slip-draft-select" data-f="account_id">${accOpts}</select>
+        </div>
+        <div class="slip-draft-actions">
+          <button type="button" class="slip-btn-del" data-act="discard">✕ ลบทิ้ง</button>
+          <button type="button" class="slip-btn-ok" data-act="approve">✓ บันทึก</button>
+        </div>
+      </div>
+    `;
+
+    item.querySelector('.slip-draft-thumb').addEventListener('click', () => {
+      if (imgSrc) {
+        document.getElementById('lbImage').src = imgSrc;
+        document.getElementById('lbTitle').textContent = slip.counterparty || 'สลิปรอตรวจ';
+        document.getElementById('lbMeta').textContent = `${slip.date || ''} ${slip.time || ''} · ${formatBaht(slip.amount || 0)}`;
+        document.getElementById('lbDownload').href = imgSrc;
+        const driveA = document.getElementById('lbDriveLink');
+        if (slip.receipt_url) { driveA.href = slip.receipt_url; driveA.classList.remove('hidden'); }
+        else driveA.classList.add('hidden');
+        document.getElementById('lbDelete').classList.add('hidden');
+        document.getElementById('lightbox').classList.remove('hidden');
+      }
+    });
+
+    item.querySelector('[data-act="discard"]').addEventListener('click', () => discardInboxSlip(slip.id));
+    item.querySelector('[data-act="approve"]').addEventListener('click', () => approveInboxSlip(slip.id, item));
+    list.appendChild(item);
+  });
+}
+
+async function handleBatchSlipUpload(e) {
+  const files = Array.from((e.target && e.target.files) || []);
+  e.target.value = '';
+  if (!files.length) return;
+
+  showToast(`กำลังสแกนสลิป ${files.length} รูป...`, 'info');
+  if (!Array.isArray(state.slip_inbox)) state.slip_inbox = [];
+
+  for (const file of files) {
+    try {
+      const dataUrl = await compressImage(file, 1280, 0.82);
+      if (config.apiUrl && config.apiToken) {
+        const res = await fetch(config.apiUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'ingest_slip',
+            token: config.apiToken,
+            filename: file.name,
+            image_base64: dataUrl,
+            image_mime: 'image/jpeg',
+          }),
+        });
+        const json = await res.json();
+        if (json.ok && json.slip) {
+          state.slip_inbox.unshift({ ...json.slip, local_data_url: dataUrl });
+          continue;
+        }
+      }
+      state.slip_inbox.unshift({
+        id: 'slip_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        date: new Date().toISOString().slice(0, 10),
+        time: getNowTimeStr(),
+        amount: 0,
+        type: 'expense',
+        counterparty: '',
+        note: file.name.replace(/\.[^.]+$/, ''),
+        local_data_url: dataUrl,
+        receipt_url: '',
+        status: 'pending',
+      });
+    } catch {}
+  }
+
+  saveState();
+  renderSlipInbox();
+  showToast(`เพิ่มสลิปเข้ากล่องรอตรวจ ${files.length} ใบแล้วค่ะ`);
+}
+
+async function discardInboxSlip(slipId) {
+  state.slip_inbox = (state.slip_inbox || []).filter(s => s.id !== slipId);
+  queue.push({ action: 'resolve_slip', id: slipId, status: 'discarded' });
+  saveState();
+  renderSlipInbox();
+  showToast('ลบสลิปออกจากคิวแล้วค่ะ');
+  if (config.apiUrl && config.apiToken) flushQueue(true);
+}
+
+async function approveInboxSlip(slipId, itemEl, silent) {
+  const slip = (state.slip_inbox || []).find(s => s.id === slipId);
+  if (!slip) return false;
+  const readVal = (sel, fallback) => {
+    const el = itemEl ? itemEl.querySelector(sel) : null;
+    return el ? el.value : fallback;
+  };
+  const def = matchSlipDefaults(slip);
+  const amount = parseFloat(readVal('[data-f="amount"]', slip.amount)) || 0;
+  if (amount <= 0) {
+    if (!silent) showToast('กรุณาใส่ยอดเงินก่อนบันทึกค่ะ');
+    return false;
+  }
+
+  const dateVal = readVal('[data-f="date"]', slip.date || new Date().toISOString().slice(0, 10));
+  const bookId = readVal('[data-f="book_id"]', def.book_id);
+  const catId = readVal('[data-f="category_id"]', def.category_id);
+  const accId = readVal('[data-f="account_id"]', def.account_id);
+  const counterparty = String(readVal('[data-f="counterparty"]', slip.counterparty || '')).trim();
+
+  const bookObj = state.books.find(b => b.id === bookId);
+  const catObj = state.categories.find(c => c.id === catId);
+  const accObj = state.accounts.find(a => a.id === accId);
+  const txId = 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+
+  let localReceiptId = '';
+  if (slip.local_data_url) {
+    localReceiptId = 'rec_' + txId;
+    await ReceiptDB.put({
+      id: localReceiptId,
+      tx_id: txId,
+      book_id: bookId,
+      title: counterparty || (catObj ? catObj.name : 'สลิปรายการ'),
+      note: slip.note || '',
+      date: dateVal,
+      amount,
+      dataUrl: slip.local_data_url,
+      drive_url: slip.receipt_url || '',
+      created_at: new Date().toISOString(),
+    });
+  }
+
+  const tx = {
+    id: txId,
+    date: dateVal,
+    time: slip.time || getNowTimeStr(),
+    type: def.type,
+    amount,
+    partner_amount: 0,
+    book_id: bookId,
+    book_name: bookObj ? bookObj.name : '',
+    category_id: catId,
+    category_name: catObj ? catObj.name : '',
+    account_id: accId,
+    account_name: accObj ? accObj.name : '',
+    to_book_id: '',
+    to_account_id: '',
+    tax_type: (bookObj && bookObj.default_tax_type) || '',
+    counterparty,
+    note: slip.note || '',
+    receipt_url: slip.receipt_url || '',
+    local_receipt_id: localReceiptId,
+    receipt_mime: 'image/jpeg',
+    created_at: new Date().toISOString(),
+    _synced: false,
+  };
+
+  state.transactions.unshift(tx);
+  state.slip_inbox = (state.slip_inbox || []).filter(s => s.id !== slipId);
+  queue.push({ action: 'add_transaction', transaction: tx });
+  queue.push({ action: 'resolve_slip', id: slipId, status: 'approved' });
+  saveState();
+
+  if (!silent) {
+    renderHome();
+    renderHistory();
+    playSuccessBurst('บันทึกจากสลิปสำเร็จ', `${formatBaht(amount)} · ${tx.category_name || counterparty}`);
+    if (config.apiUrl && config.apiToken) flushQueue(true);
+  }
+  return true;
+}
+
+async function approveAllInboxSlips() {
+  const items = Array.from(document.querySelectorAll('#slipInboxList .slip-draft-item'));
+  if (!items.length) return;
+  let saved = 0;
+  for (const el of items) {
+    const ok = await approveInboxSlip(el.dataset.slipId, el, true);
+    if (ok) saved++;
+  }
+  renderHome();
+  renderHistory();
+  if (saved > 0) {
+    playSuccessBurst(`บันทึกครบ ${saved} รายการแล้วค่ะ`, 'สลิปทั้งหมดลงสมุดเรียบร้อย');
+    if (config.apiUrl && config.apiToken) flushQueue(true);
+  } else {
+    showToast('กรุณากรอกยอดเงินในสลิปก่อนบันทึกค่ะ');
+  }
 }
 
 // ==================== หน้าคำนวณภาษี (อัตโนมัติ + ขั้นบันไดไทย) ====================
@@ -2648,6 +2916,16 @@ async function pullFromSheet(silent) {
         state.categories = json.categories.map(c => ({ ...c, color: c.color || CATEGORY_COLORS[c.id] || '#ffd400' }));
       }
       if (json.accounts && json.accounts.length) state.accounts = json.accounts;
+      if (Array.isArray(json.slip_inbox)) {
+        const pendingResolvedIds = new Set(
+          queue.filter(q => q.action === 'resolve_slip').map(q => String(q.id).trim())
+        );
+        const localThumbs = new Map((state.slip_inbox || []).map(s => [String(s.id).trim(), s.local_data_url || '']));
+        state.slip_inbox = json.slip_inbox
+          .filter(s => !pendingResolvedIds.has(String(s.id).trim()))
+          .map(s => ({ ...s, local_data_url: localThumbs.get(String(s.id).trim()) || '' }))
+          .reverse();
+      }
       if (Array.isArray(json.transactions)) {
         const pendingDeleteIds = new Set(
           queue.filter(q => q.action === 'delete_transaction').map(q => String(q.id).trim())

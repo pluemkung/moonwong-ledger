@@ -1794,7 +1794,8 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   #tab-home .hero-split-label { font-size: 13px; margin-bottom: 2px; }
   #tab-home .hero-split-val { font-size: 32px; }
 
-  #tab-home .partner-owe-bar {
+  #tab-home .partner-owe-bar,
+  #tab-home .slip-inbox-card {
     grid-column: 1 / -1;
     margin-bottom: 0;
   }
@@ -2222,6 +2223,76 @@ html[data-theme="light"] .success-check { stroke: #ffffff; }
 @keyframes successRingPulse {
   0%   { transform: scale(0.86); opacity: 0.72; }
   100% { transform: scale(1.48); opacity: 0; }
+}
+
+/* ==================== AUTO SLIP INBOX (กล่องสลิปรอตรวจจาก Android / อัปโหลดเหมาวัน) ==================== */
+.slip-inbox-card {
+  border-color: rgba(255, 194, 26, 0.34) !important;
+  background:
+    radial-gradient(circle 220px at 4% 8%, rgba(255, 194, 26, 0.14), transparent 72%),
+    var(--glass-gradient),
+    var(--surface) !important;
+}
+.slip-inbox-head { flex-wrap: wrap; gap: 8px; }
+.slip-inbox-head-actions { display: inline-flex; align-items: center; gap: 8px; }
+.slip-gold-pill {
+  background: var(--select-bg) !important;
+  color: var(--select-ink) !important;
+  font-weight: 700 !important;
+}
+.slip-upload-label { cursor: pointer; display: inline-flex; align-items: center; }
+.slip-inbox-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@media (min-width: 900px) {
+  .slip-inbox-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.slip-draft-item {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  border-radius: 15px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  align-items: start;
+}
+.slip-draft-thumb {
+  width: 74px; height: 98px; border-radius: 10px;
+  object-fit: cover; background: #000;
+  border: 1px solid var(--border);
+  cursor: pointer; display: block;
+}
+.slip-draft-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.slip-draft-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px;
+}
+.slip-draft-input,
+.slip-draft-select {
+  width: 100%; min-width: 0;
+  padding: 7px 9px; border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text);
+  font-family: inherit; font-size: 13px; font-weight: 500;
+}
+.slip-draft-input.amt {
+  font-family: 'Inter', 'Kanit', sans-serif;
+  font-weight: 700; font-size: 14.5px; color: var(--accent-text);
+}
+.slip-draft-actions {
+  display: flex; justify-content: flex-end; gap: 6px; margin-top: 2px;
+}
+.slip-btn-del {
+  padding: 6px 11px; border-radius: 9px; border: 1px solid var(--border);
+  background: transparent; color: var(--expense);
+  font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.slip-btn-ok {
+  padding: 6px 13px; border-radius: 9px; border: none;
+  background: var(--select-bg); color: var(--select-ink);
+  font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
 }
 
 .hidden { display: none !important; }
