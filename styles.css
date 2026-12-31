@@ -1524,7 +1524,17 @@ html[data-theme="light"] .sub-seg-btn { color: var(--muted); }
   filter: drop-shadow(0 -8px 20px rgba(0, 0, 0, 0.36));
 }
 .notch-wave-fill { fill: var(--notch-fill); transition: fill 0.25s ease; }
-.notch-wave-stroke { stroke: var(--notch-stroke); transition: stroke 0.25s ease; }
+.notch-wave-stroke {
+  stroke: rgba(166, 166, 178, 0.34);
+  stroke-width: 1.5;
+  transition: stroke 0.28s ease;
+}
+html[data-sync="online"] .notch-wave-stroke { stroke: rgba(34, 229, 132, 0.78); stroke-width: 1.75; }
+html[data-sync="error"] .notch-wave-stroke  { stroke: rgba(255, 77, 121, 0.86); stroke-width: 1.75; }
+html[data-sync="offline"] .notch-wave-stroke { stroke: rgba(166, 166, 178, 0.34); stroke-width: 1.5; }
+html[data-theme="light"] .notch-wave-stroke { stroke: rgba(15, 15, 20, 0.20); }
+html[data-theme="light"][data-sync="online"] .notch-wave-stroke { stroke: rgba(22, 163, 74, 0.80); }
+html[data-theme="light"][data-sync="error"] .notch-wave-stroke  { stroke: rgba(225, 29, 72, 0.86); }
 html[data-theme="light"] .bottom-nav-notch-bg {
   filter: drop-shadow(0 -6px 20px rgba(15, 23, 42, 0.11));
 }
@@ -1565,7 +1575,7 @@ html[data-theme="light"] .notch-orb {
   transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
 }
 .bottom-nav .nav-item.active { color: var(--select-text); font-weight: 600; }
-.bottom-nav .nav-item.active .nav-icon-wrap { transform: translateY(-20px); color: var(--select-ink); }
+.bottom-nav .nav-item.active .nav-icon-wrap { transform: translateY(-20px); color: #ffffff; }
 
 html[data-theme="light"] .bottom-nav .nav-item { color: #555c68; }
 html[data-theme="light"] .bottom-nav .nav-item.active { color: var(--select-text); }

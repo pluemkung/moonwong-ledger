@@ -2992,6 +2992,7 @@ function updateSyncBadge(connected) {
     label = 'รอซิงก์กับชีท (แตะเพื่อซิงก์)';
   }
 
+  document.documentElement.setAttribute('data-sync', status);
   badges.forEach(el => {
     if (!el) return;
     el.classList.remove('online', 'offline', 'error');
