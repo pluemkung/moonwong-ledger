@@ -304,6 +304,10 @@ function applyTheme(theme) {
   if (desc) {
     desc.textContent = isLight ? 'โหมดกลางวัน (Crisp Alabaster)' : 'โหมดกลางคืน (Sovereign Gold)';
   }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', isLight ? '#f3f4f6' : '#121216');
+  }
 }
 
 function loadJson(key, fallback) {
