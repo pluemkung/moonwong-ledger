@@ -32,11 +32,11 @@
   --nav-inactive: #878e9b;
   --nav-active: #ffffff;
 
-  --primary: #f5f7fa;
-  --primary-bg: linear-gradient(180deg, #ffffff 0%, #e4e8f0 100%);
-  --primary-hover: #ffffff;
+  --primary: #ffffff;
+  --primary-bg: #ffffff;
+  --primary-hover: #e6e8ee;
   --primary-ink: #090b10;
-  --accent-text: #f5f7fa;
+  --accent-text: #ffffff;
 
   --income: #34d399;
   --expense: #f87171;
@@ -76,7 +76,7 @@ html[data-theme="light"] {
   --nav-active: #0f1116;
 
   --primary: #111318;
-  --primary-bg: linear-gradient(180deg, #222630 0%, #0f1116 100%);
+  --primary-bg: #111318;
   --primary-hover: #242934;
   --primary-ink: #ffffff;
   --accent-text: #0f1116;
@@ -212,10 +212,9 @@ html[data-theme="light"] body::before {
   background: var(--primary-bg); color: var(--primary-ink);
   font-family: inherit; font-size: 15.5px; font-weight: 600;
   cursor: pointer; touch-action: manipulation;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transition: opacity 0.15s ease, transform 0.12s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
-.btn-primary:hover { opacity: 0.92; }
+.btn-primary:hover { background: var(--primary-hover); }
 .btn-primary:active { transform: scale(0.985); }
 
 .btn-ef-primary-sm {
@@ -225,10 +224,9 @@ html[data-theme="light"] body::before {
   background: var(--primary-bg); color: var(--primary-ink);
   font-family: inherit; font-size: 14px; font-weight: 600;
   cursor: pointer; touch-action: manipulation;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: opacity 0.15s ease, transform 0.12s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
-.btn-ef-primary-sm:hover { opacity: 0.92; }
+.btn-ef-primary-sm:hover { background: var(--primary-hover); }
 .btn-ef-primary-sm:active { transform: scale(0.97); }
 .btn-ef-primary-sm svg { width: 15px; height: 15px; }
 
@@ -238,10 +236,9 @@ html[data-theme="light"] body::before {
   background: var(--primary-bg); color: var(--primary-ink);
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer; flex-shrink: 0; touch-action: manipulation;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-  transition: opacity 0.15s ease, transform 0.12s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
-.btn-icon-yellow:hover { opacity: 0.9; }
+.btn-icon-yellow:hover { background: var(--primary-hover); }
 .btn-icon-yellow:active { transform: scale(0.94); }
 .btn-icon-yellow svg { width: 18px; height: 18px; pointer-events: none; }
 
@@ -932,20 +929,20 @@ html[data-theme="light"] .bottom-nav-notch-bg {
   filter: drop-shadow(0 -6px 20px rgba(15, 23, 42, 0.11));
 }
 
-/* ลูกแก้วคริสตัลไทเทเนียมที่สไลด์วิ่งตามคลื่น 1→5 (ศูนย์กลาง y = 6 + 24 = 30px) */
+/* วงกลมสีเรียบคมชัดที่สไลด์วิ่งตามคลื่น 1→5 (ศูนย์กลาง y = 6 + 24 = 30px) */
 .notch-orb {
   position: absolute; top: 6px; left: 0;
   width: 48px; height: 48px; margin-left: -24px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #ffffff 0%, #d4dae4 100%);
-  box-shadow: 0 8px 22px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
   transform: translateX(var(--orb-x, 10vw));
   transition: transform 0.42s cubic-bezier(0.32, 1.22, 0.56, 1);
   z-index: 1; pointer-events: none;
 }
 html[data-theme="light"] .notch-orb {
-  background: linear-gradient(145deg, #242834 0%, #0f1116 100%);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  background: #111318;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
 }
 
 .nav-item {
