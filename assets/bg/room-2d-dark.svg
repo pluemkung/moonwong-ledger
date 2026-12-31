@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141418"/>
+      <stop offset="100%" stop-color="#0b0b0e"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#101014"/>
+      <stop offset="100%" stop-color="#070709"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Back Wall & Floor (Pure 2D Flat Architectural Planes) -->
+  <rect width="1440" height="630" fill="url(#wall)"/>
+  <rect y="630" width="1440" height="270" fill="url(#floor)"/>
+  <line x1="0" y1="630" x2="1440" y2="630" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+
+  <!-- Subtle 2D Wall Panel Lines -->
+  <line x1="420" y1="0" x2="420" y2="630" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1.5"/>
+  <line x1="1060" y1="0" x2="1060" y2="630" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1.5"/>
+
+  <!-- Left Tall Minimalist Window (Flat 2D) -->
+  <rect x="76" y="70" width="248" height="490" rx="6" fill="#1e1e24" stroke="#ffffff" stroke-opacity="0.09" stroke-width="2"/>
+  <line x1="200" y1="70" x2="200" y2="560" stroke="#0c0c10" stroke-width="8"/>
+  <line x1="76" y1="315" x2="324" y2="315" stroke="#0c0c10" stroke-width="8"/>
+
+  <!-- Soft Diagonal 2D Window Light Beam -->
+  <polygon points="324,70 760,630 520,630 76,560" fill="url(#beam)"/>
+  <polygon points="76,560 520,630 820,900 180,900" fill="url(#beam)" opacity="0.55"/>
+
+  <!-- Minimalist 2D Wall Art Frame -->
+  <rect x="650" y="150" width="240" height="170" rx="4" fill="#18181d" stroke="#ffffff" stroke-opacity="0.07" stroke-width="2"/>
+  <circle cx="770" cy="235" r="42" fill="#23232a"/>
+
+  <!-- Minimalist 2D Low Sofa Silhouette -->
+  <rect x="550" y="470" width="440" height="105" rx="18" fill="#1b1b21"/>
+  <rect x="526" y="520" width="488" height="82" rx="16" fill="#222229"/>
+  <rect x="552" y="602" width="12" height="28" rx="3" fill="#141418"/>
+  <rect x="976" y="602" width="12" height="28" rx="3" fill="#141418"/>
+
+  <!-- Minimalist 2D Floor Lamp Silhouette -->
+  <line x1="1150" y1="260" x2="1150" y2="630" stroke="#2a2a33" stroke-width="4"/>
+  <rect x="1118" y="624" width="64" height="8" rx="4" fill="#2a2a33"/>
+  <path d="M1110,260 L1190,260 L1176,204 L1124,204 Z" fill="#25252d"/>
+
+  <!-- Minimalist 2D Coffee Table -->
+  <rect x="640" y="685" width="260" height="18" rx="6" fill="#1d1d24"/>
+  <rect x="676" y="703" width="10" height="58" rx="3" fill="#141418"/>
+  <rect x="854" y="703" width="10" height="58" rx="3" fill="#141418"/>
+</svg>

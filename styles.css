@@ -125,7 +125,7 @@ body {
   line-height: 1.45;
 }
 
-/* VisionOS Minimalist Monochrome Penthouse Backdrop (ขาว-เทาจางๆ หลังกระจกฝ้า สลับกลางวัน/กลางคืนอัตโนมัติ) */
+/* Minimalist 2D Flat Monochrome Room Backdrop (เรียบคลีน 2 มิติ โทนขาว-เทา ไม่มีดีเทลรก สลับกลางวัน/กลางคืน) */
 body::before,
 body::after {
   content: '';
@@ -135,26 +135,23 @@ body::after {
   pointer-events: none;
 }
 body::before {
-  background: url('./assets/bg/lounge-dark.jpg') center center / cover no-repeat;
-  opacity: 0.42;
-  filter: grayscale(100%) contrast(1.04) blur(1.5px);
-  transform: scale(1.02);
+  background: url('./assets/bg/room-2d-dark.svg') center center / cover no-repeat;
+  opacity: 0.86;
   transition: opacity 0.35s ease;
 }
 body::after {
   background:
-    radial-gradient(circle 340px at 84% 12%, rgba(255, 194, 26, 0.14), transparent 72%),
-    linear-gradient(180deg, rgba(6, 6, 8, 0.46) 0%, rgba(6, 6, 8, 0.62) 100%);
+    radial-gradient(circle 340px at 84% 12%, rgba(255, 194, 26, 0.13), transparent 72%),
+    linear-gradient(180deg, rgba(6, 6, 8, 0.24) 0%, rgba(6, 6, 8, 0.42) 100%);
 }
 html[data-theme="light"] body::before {
-  background: url('./assets/bg/lounge-light.jpg') center center / cover no-repeat;
-  opacity: 0.56;
-  filter: grayscale(100%) brightness(1.04) blur(1.5px);
+  background: url('./assets/bg/room-2d-light.svg') center center / cover no-repeat;
+  opacity: 0.92;
 }
 html[data-theme="light"] body::after {
   background:
-    radial-gradient(circle 340px at 84% 12%, rgba(255, 194, 26, 0.14), transparent 72%),
-    linear-gradient(180deg, rgba(243, 244, 246, 0.38) 0%, rgba(243, 244, 246, 0.56) 100%);
+    radial-gradient(circle 340px at 84% 12%, rgba(255, 194, 26, 0.13), transparent 72%),
+    linear-gradient(180deg, rgba(243, 244, 246, 0.18) 0%, rgba(243, 244, 246, 0.36) 100%);
 }
 
 /* Pull-to-Refresh Indicator บนมือถือ (ใหญ่ ชัด ไม่กลืนพื้นหลัง + เปลี่ยนสีเมื่อพร้อมปล่อย) */
@@ -344,8 +341,8 @@ html[data-theme="light"] .ptr-indicator {
 .btn-row > * { flex: 1; min-width: 120px; }
 
 /* ==================== MAIN CONTENT ==================== */
-.main-content { padding: 18px 20px 28px; width: 100%; max-width: 1080px; margin: 0 auto; }
-.tab-panel { display: none; }
+.main-content { padding: 18px 20px 28px; width: 100%; max-width: 1080px; margin: 0 auto; min-width: 0; overflow-x: clip; }
+.tab-panel { display: none; width: 100%; max-width: 100%; min-width: 0; }
 .tab-panel.active { display: block; }
 
 .desk-grid-2, .add-layout-grid {
@@ -890,7 +887,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .filter-bar .sheet-picker-btn {
-  flex: 1; min-width: 120px;
+  flex: 1; min-width: 0;
   background: var(--surface);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   box-shadow: var(--glass-rim);
@@ -1692,7 +1689,15 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
     align-items: stretch;
+    width: 100%;
+    max-width: 100%;
   }
+  #tab-home.active > * { min-width: 0; max-width: 100%; }
+  #tab-home .hero-main-col,
+  #tab-home .hero-stat-well,
+  #tab-home .home-books-card,
+  #tab-home .pockets-panel,
+  #tab-home .home-recent-card { min-width: 0; max-width: 100%; overflow: hidden; }
   #tab-home .home-pill-bar {
     grid-column: 1 / -1;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -1803,7 +1808,8 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   .balance-hero { padding: 18px 18px; margin-bottom: 12px; }
   .row-2 { grid-template-columns: 1fr; gap: 0; }
   .filter-bar { flex-direction: column; gap: 8px; }
-  .filter-bar.filter-bar-pair, .filter-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .filter-bar.filter-bar-pair, .filter-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; width: 100%; max-width: 100%; }
+  .filter-bar.filter-bar-pair .sheet-picker-btn, .filter-pair .sheet-picker-btn { width: 100%; min-width: 0; max-width: 100%; }
   .filter-bar input, .filter-bar select { width: 100%; min-width: 0; font-size: 14.5px; }
 
   /* หน้าจดเงินมือถือ: ฟิตพอดีและไม่ตัดคำภาษาไทย */
