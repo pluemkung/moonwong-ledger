@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=16" />
+  <link rel="stylesheet" href="./styles.css?v=17" />
 </head>
 <body>
   <div class="layout">
@@ -135,15 +135,17 @@
           </div>
 
           <div class="balance-hero">
-            <div class="hero-top-row">
-              <span class="hero-balance-label">คงเหลือสุทธิเดือนนี้</span>
-              <span class="hero-chip">ภาพรวม</span>
-            </div>
-            <strong id="kpiNet" class="hero-balance-val">฿0</strong>
+            <div class="hero-main-col">
+              <div class="hero-top-row">
+                <span class="hero-balance-label">คงเหลือสุทธิเดือนนี้</span>
+                <span class="hero-chip">ภาพรวม</span>
+              </div>
+              <strong id="kpiNet" class="hero-balance-val">฿0</strong>
 
-            <div class="hero-ratio-track" aria-hidden="true">
-              <div id="heroRatioInc" class="hero-ratio-inc" style="width:50%"></div>
-              <div id="heroRatioExp" class="hero-ratio-exp" style="width:0%"></div>
+              <div class="hero-ratio-track" aria-hidden="true">
+                <div id="heroRatioInc" class="hero-ratio-inc" style="width:0%"></div>
+                <div id="heroRatioExp" class="hero-ratio-exp" style="width:0%"></div>
+              </div>
             </div>
 
             <div class="hero-split-row">
@@ -402,11 +404,13 @@
           </div>
 
           <div class="balance-hero">
-            <div class="hero-top-row">
-              <span class="hero-balance-label">ภาษีที่คาดว่าต้องจ่าย</span>
-              <span class="hero-chip">ประเมินทั้งปี</span>
+            <div class="hero-main-col">
+              <div class="hero-top-row">
+                <span class="hero-balance-label">ภาษีที่คาดว่าต้องจ่าย</span>
+                <span class="hero-chip">ประเมินทั้งปี</span>
+              </div>
+              <strong id="taxEstimated" class="hero-balance-val expense">฿0</strong>
             </div>
-            <strong id="taxEstimated" class="hero-balance-val expense">฿0</strong>
             <div class="hero-split-row">
               <div class="hero-stat-well">
                 <div class="hero-split-item">
@@ -794,6 +798,6 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=16"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>

@@ -992,13 +992,11 @@ function renderSettingsLists() {
   const accWrap = document.getElementById('manageAccountsList');
   accWrap.innerHTML = '';
   state.accounts.forEach(a => {
-    const linkedBook = state.books.find(b => b.default_account_id === a.id);
     const card = document.createElement('div');
     card.className = 'compact-card compact-acc-card';
-    card.style.setProperty('--row-color', (linkedBook && linkedBook.color) || getAccountBrandColor(a));
     card.innerHTML = `
       <div class="compact-acc-top">
-        ${getAccountBrandIcon(a, linkedBook && linkedBook.color)}
+        ${getAccountBrandIcon(a)}
         <button type="button" class="action-icon-btn danger" data-del-acc="${a.id}" title="ลบกระเป๋าเงิน" aria-label="ลบกระเป๋าเงิน">${ICONS.trash}</button>
       </div>
       <div>
@@ -1509,12 +1507,11 @@ function renderHome() {
         if (t.to_account_id === a.id) bal += amt;
       }
     });
-    const linkedBook = state.books.find(b => b.default_account_id === a.id);
     const tile = document.createElement('div');
     tile.className = 'pocket-tile';
     tile.innerHTML = `
       <div class="pocket-tile-top">
-        ${getAccountBrandIcon(a, linkedBook && linkedBook.color)}
+        ${getAccountBrandIcon(a)}
         <span class="pocket-tile-type">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</span>
       </div>
       <div class="pocket-tile-name">${escapeHtml(displayAccountName(a))}</div>
