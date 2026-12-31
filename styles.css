@@ -9,42 +9,42 @@
 
 :root {
   color-scheme: dark;
-  --bg: #07080c;
-  --surface: rgba(19, 22, 30, 0.62);
-  --surface-strong: rgba(22, 25, 34, 0.84);
-  --surface-2: rgba(255, 255, 255, 0.06);
-  --input-bg: rgba(11, 13, 19, 0.56);
-  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.018) 100%);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
-  --card-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.58);
+  --bg: #06080a;
+  --surface: rgba(14, 18, 22, 0.66);
+  --surface-strong: rgba(16, 21, 26, 0.88);
+  --surface-2: rgba(226, 242, 252, 0.065);
+  --input-bg: rgba(9, 12, 16, 0.58);
+  --glass-gradient: linear-gradient(180deg, rgba(232, 246, 255, 0.08) 0%, rgba(232, 246, 255, 0.018) 100%);
+  --glass-rim: inset 0 1px 0 rgba(232, 246, 255, 0.17), inset 0 -1px 0 rgba(232, 246, 255, 0.03);
+  --card-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.62);
 
-  --nav-bg: rgba(12, 14, 20, 0.72);
-  --topbar-bg: rgba(9, 11, 16, 0.72);
-  --notch-fill: #0d0f15;
-  --notch-stroke: rgba(255, 255, 255, 0.15);
+  --nav-bg: rgba(10, 13, 17, 0.76);
+  --topbar-bg: rgba(7, 10, 13, 0.76);
+  --notch-fill: #0a0d11;
+  --notch-stroke: rgba(226, 244, 255, 0.16);
 
-  --border: rgba(255, 255, 255, 0.10);
-  --border-light: rgba(255, 255, 255, 0.20);
-  --divider: rgba(255, 255, 255, 0.07);
+  --border: rgba(226, 244, 255, 0.10);
+  --border-light: rgba(226, 244, 255, 0.20);
+  --divider: rgba(226, 244, 255, 0.07);
 
-  --text: #f5f6fa;
-  --muted: #949ba8;
-  --nav-inactive: #8a91a0;
-  --nav-active: #ffffff;
+  --text: #f2f8fc;
+  --muted: #8fa3b0;
+  --nav-inactive: #8093a0;
+  --nav-active: #f2f8fc;
 
-  --primary: #cfff74;
-  --primary-bg: linear-gradient(180deg, #d9ff8f 0%, #bdf259 100%);
-  --primary-hover: #e0ffa3;
-  --primary-ink: #0c1205;
-  --accent-text: #cfff74;
+  --primary: #3ef2b0;
+  --primary-bg: linear-gradient(180deg, #62f7c1 0%, #24d999 100%);
+  --primary-hover: #70fad0;
+  --primary-ink: #04160f;
+  --accent-text: #3ef2b0;
 
-  --income: #32d583;
+  --income: #3ef2b0;
   --expense: #ff636b;
-  --transfer: #64d2ff;
+  --transfer: #7dd3fc;
 
   --seg-expense-bg: #d93848;
-  --seg-income-bg: #179c59;
-  --seg-transfer-bg: #2563eb;
+  --seg-income-bg: #159969;
+  --seg-transfer-bg: #0284c7;
 
   --radius: 13px;
   --radius-lg: 20px;
@@ -52,42 +52,42 @@
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #e9edf3;
-  --surface: rgba(255, 255, 255, 0.66);
-  --surface-strong: rgba(255, 255, 255, 0.90);
-  --surface-2: rgba(15, 23, 42, 0.055);
-  --input-bg: rgba(255, 255, 255, 0.74);
-  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.28) 100%);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
-  --card-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --bg: #edf4f8;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --surface-2: rgba(10, 20, 28, 0.055);
+  --input-bg: rgba(255, 255, 255, 0.80);
+  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(242, 248, 252, 0.34) 100%);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(10, 20, 28, 0.04);
+  --card-shadow: 0 12px 32px -12px rgba(10, 25, 38, 0.09), 0 1px 3px rgba(10, 25, 38, 0.04);
 
-  --nav-bg: rgba(255, 255, 255, 0.72);
-  --topbar-bg: rgba(238, 241, 247, 0.76);
+  --nav-bg: rgba(255, 255, 255, 0.78);
+  --topbar-bg: rgba(237, 244, 248, 0.80);
   --notch-fill: #ffffff;
-  --notch-stroke: rgba(15, 23, 42, 0.10);
+  --notch-stroke: rgba(10, 25, 38, 0.09);
 
-  --border: rgba(255, 255, 255, 0.78);
-  --border-light: rgba(15, 23, 42, 0.15);
-  --divider: rgba(15, 23, 42, 0.075);
+  --border: rgba(255, 255, 255, 0.88);
+  --border-light: rgba(10, 25, 38, 0.14);
+  --divider: rgba(10, 25, 38, 0.07);
 
-  --text: #111318;
-  --muted: #5b6270;
-  --nav-inactive: #6c7382;
-  --nav-active: #111318;
+  --text: #0a1014;
+  --muted: #526470;
+  --nav-inactive: #627582;
+  --nav-active: #0a1014;
 
-  --primary: #cfff74;
-  --primary-bg: linear-gradient(180deg, #d6ff85 0%, #bef25c 100%);
-  --primary-hover: #c5f765;
-  --primary-ink: #121a06;
-  --accent-text: #3b6200;
+  --primary: #3ef2b0;
+  --primary-bg: linear-gradient(180deg, #5cf6be 0%, #24d999 100%);
+  --primary-hover: #2ee2a2;
+  --primary-ink: #041a12;
+  --accent-text: #087a52;
 
-  --income: #0f7a4b;
+  --income: #087a52;
   --expense: #c9263c;
-  --transfer: #1d5fa7;
+  --transfer: #0369a1;
 
   --seg-expense-bg: #c9263c;
-  --seg-income-bg: #0f7a4b;
-  --seg-transfer-bg: #1d5fa7;
+  --seg-income-bg: #087a52;
+  --seg-transfer-bg: #0369a1;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -120,15 +120,15 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 82% 46% at 50% -12%, rgba(207, 255, 116, 0.085), transparent 68%),
-    radial-gradient(ellipse 55% 42% at 92% 94%, rgba(148, 163, 184, 0.06), transparent 70%),
-    linear-gradient(180deg, #0b0d11 0%, #07080c 100%);
+    radial-gradient(ellipse 80% 44% at 50% -12%, rgba(62, 242, 176, 0.10), transparent 68%),
+    radial-gradient(ellipse 52% 40% at 92% 94%, rgba(224, 242, 254, 0.07), transparent 70%),
+    linear-gradient(180deg, #090d11 0%, #06080a 100%);
 }
 html[data-theme="light"] body::before {
   background:
-    radial-gradient(ellipse 80% 48% at 50% -10%, rgba(255, 255, 255, 0.98), transparent 72%),
-    radial-gradient(ellipse 55% 42% at 88% 8%, rgba(207, 255, 116, 0.22), transparent 68%),
-    linear-gradient(180deg, #eff2f6 0%, #e4e9f0 100%);
+    radial-gradient(ellipse 80% 48% at 50% -10%, rgba(255, 255, 255, 0.99), transparent 72%),
+    radial-gradient(ellipse 52% 40% at 88% 8%, rgba(62, 242, 176, 0.19), transparent 68%),
+    linear-gradient(180deg, #f4f9fc 0%, #e5eef5 100%);
 }
 
 .mono,
@@ -336,7 +336,7 @@ html[data-theme="light"] .card.ef-panel {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 65% 75% at 100% 0%, rgba(207, 255, 116, 0.09), transparent 65%),
+    radial-gradient(ellipse 65% 75% at 100% 0%, rgba(62, 242, 176, 0.11), transparent 65%),
     var(--glass-gradient),
     var(--surface);
   backdrop-filter: blur(30px) saturate(170%);
@@ -345,11 +345,11 @@ html[data-theme="light"] .card.ef-panel {
   border-radius: 22px;
   padding: 22px 24px;
   margin-bottom: 16px;
-  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(232, 246, 255, 0.24);
 }
 html[data-theme="light"] .balance-hero {
   background:
-    radial-gradient(ellipse 65% 75% at 100% 0%, rgba(207, 255, 116, 0.24), transparent 65%),
+    radial-gradient(ellipse 65% 75% at 100% 0%, rgba(62, 242, 176, 0.20), transparent 65%),
     var(--glass-gradient),
     var(--surface);
   box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 1);
@@ -846,20 +846,20 @@ html[data-theme="light"] .bottom-nav-notch-bg {
   filter: drop-shadow(0 -6px 20px rgba(15, 23, 42, 0.11));
 }
 
-/* ลูกแก้ว Warm Lime #cfff74 ที่สไลด์วิ่งตามคลื่น 1→5 (ศูนย์กลาง y = 6 + 24 = 30px) */
+/* ลูกแก้ว Aurora Green ที่สไลด์วิ่งตามคลื่น 1→5 (ศูนย์กลาง y = 6 + 24 = 30px) */
 .notch-orb {
   position: absolute; top: 6px; left: 0;
   width: 48px; height: 48px; margin-left: -24px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #ddff99 0%, #b7ee52 100%);
-  box-shadow: 0 8px 22px rgba(207, 255, 116, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  background: linear-gradient(145deg, #6df9c8 0%, #1fd191 100%);
+  box-shadow: 0 8px 22px rgba(62, 242, 176, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   transform: translateX(var(--orb-x, 10vw));
   transition: transform 0.42s cubic-bezier(0.32, 1.22, 0.56, 1);
   z-index: 1; pointer-events: none;
 }
 html[data-theme="light"] .notch-orb {
-  background: linear-gradient(145deg, #d8ff8c 0%, #b7ee52 100%);
-  box-shadow: 0 8px 20px rgba(132, 196, 20, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  background: linear-gradient(145deg, #5cf6be 0%, #1fd191 100%);
+  box-shadow: 0 8px 20px rgba(31, 209, 145, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .nav-item {
@@ -874,19 +874,19 @@ html[data-theme="light"] .notch-orb {
 .nav-item .nav-svg { width: 22px; height: 22px; stroke: currentColor; }
 .nav-item.active { color: var(--nav-active); font-weight: 600; }
 
-/* แถบล่างมือถือ: ไอคอนยกเข้าศูนย์กลางวงกลม Warm Lime เป๊ะ (y = 36 + 14 - 20 = 30px) */
-.bottom-nav .nav-item { color: rgba(255, 255, 255, 0.78); padding: 0; gap: 2px; font-size: 11px; }
+/* แถบล่างมือถือ: ไอคอนยกเข้าศูนย์กลางวงกลม Aurora Green เป๊ะ (y = 36 + 14 - 20 = 30px) */
+.bottom-nav .nav-item { color: rgba(235, 246, 252, 0.78); padding: 0; gap: 2px; font-size: 11px; }
 .bottom-nav .nav-icon-wrap {
   width: 44px; height: 28px;
   display: inline-flex; align-items: center; justify-content: center;
   transition: transform 0.34s cubic-bezier(0.32, 1.28, 0.56, 1), color 0.2s ease;
 }
-.bottom-nav .nav-item.active { color: #cfff74; font-weight: 600; }
-.bottom-nav .nav-item.active .nav-icon-wrap { transform: translateY(-20px); color: #0c1205; }
+.bottom-nav .nav-item.active { color: #3ef2b0; font-weight: 600; }
+.bottom-nav .nav-item.active .nav-icon-wrap { transform: translateY(-20px); color: #04160f; }
 
-html[data-theme="light"] .bottom-nav .nav-item { color: #6c7382; }
-html[data-theme="light"] .bottom-nav .nav-item.active { color: #3b6200; }
-html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #121a06; }
+html[data-theme="light"] .bottom-nav .nav-item { color: #627582; }
+html[data-theme="light"] .bottom-nav .nav-item.active { color: #087a52; }
+html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #041a12; }
 
 /* ==================== DESKTOP RESPONSIVE (>= 900px) ==================== */
 .desktop-only { display: none !important; }
