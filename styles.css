@@ -489,13 +489,25 @@ html[data-theme="light"] .balance-hero {
   flex-shrink: 0;
   overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.brand-app-icon.brand-photo {
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14), inset 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
 .brand-app-icon .brand-img {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
-  object-fit: cover; border-radius: inherit;
+  border-radius: inherit;
   z-index: 2; background: #ffffff;
+}
+.brand-app-icon .brand-img-make {
+  object-fit: cover;
+  transform: scale(1.08);
+}
+.brand-app-icon .brand-img-true {
+  object-fit: contain;
+  padding: 3px;
 }
 .brand-corner-dot {
   position: absolute; right: -2px; bottom: -2px;
