@@ -250,14 +250,34 @@ function loadStateWithMigration() {
   return fresh;
 }
 
+function playLaunchIntro() {
+  const intro = document.getElementById('launchIntro');
+  if (!intro) return;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) {
+    intro.remove();
+    return;
+  }
+  let dismissed = false;
+  const dismiss = () => {
+    if (dismissed) return;
+    dismissed = true;
+    intro.classList.add('is-exit');
+    animatePanelCards('tab-home');
+    setTimeout(() => intro.remove(), 380);
+  };
+  intro.addEventListener('click', dismiss, { once: true });
+  setTimeout(dismiss, 1180);
+}
+
 // ==================== Init ====================
 document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
+  playLaunchIntro();
   initDates();
   bindEvents();
   renderAll();
   moveMobileNotch('home');
-  animatePanelCards('tab-home');
   await renderReceipts();
   registerServiceWorker();
   if (config.apiUrl && config.apiToken) {

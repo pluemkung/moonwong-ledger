@@ -1898,10 +1898,144 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   body::before, body::after { animation: none !important; }
+  .launch-intro { display: none !important; }
   .toast, .stagger-card, .skel-shimmer, .success-card, .success-ring, .success-circle, .success-check { animation: none !important; }
   .bottom-sheet, .bottom-sheet-panel, .success-overlay { animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .stagger-card { opacity: 1 !important; transform: none !important; }
+}
+
+/* ==================== LUNAR ECLIPSE ASSEMBLY LAUNCH INTRO ==================== */
+.launch-intro {
+  position: fixed; inset: 0; z-index: 200;
+  background: #060608;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme="light"] .launch-intro {
+  background: #f3f4f6;
+}
+.launch-intro.is-exit {
+  opacity: 0;
+  transform: scale(1.07);
+  pointer-events: none;
+}
+.intro-aura {
+  position: absolute;
+  width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 194, 26, 0.28) 0%, rgba(255, 194, 26, 0.06) 45%, transparent 72%);
+  filter: blur(28px);
+  opacity: 0;
+  animation: introAuraBloom 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.intro-stage {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+}
+.intro-emblem {
+  position: relative;
+  width: 96px; height: 96px;
+  border-radius: 22px;
+  overflow: visible;
+  margin-bottom: 18px;
+  animation: introEmblemIn 0.56s cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
+}
+.intro-logo-svg {
+  width: 100%; height: 100%; display: block;
+  filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.65));
+}
+.intro-tile-stroke {
+  stroke-dasharray: 980;
+  stroke-dashoffset: 980;
+  opacity: 0.9;
+  animation: introStrokeDraw 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+}
+.intro-wallet-fill {
+  opacity: 0;
+  transform-origin: center;
+  animation: introWalletIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+.intro-moon-cut {
+  transform-origin: 112px 116px;
+  animation: introEclipseLock 0.54s cubic-bezier(0.22, 1.15, 0.36, 1) 0.26s both;
+}
+.intro-pulse-ring {
+  position: absolute; inset: -6px; border-radius: 26px;
+  border: 2px solid rgba(255, 194, 26, 0.72);
+  opacity: 0; pointer-events: none;
+  animation: introRingWave 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.50s forwards;
+}
+.intro-shimmer {
+  position: absolute; inset: 0; border-radius: 22px;
+  overflow: hidden; pointer-events: none;
+}
+.intro-shimmer::after {
+  content: '';
+  position: absolute; top: -20%; left: -120%;
+  width: 70%; height: 140%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
+  transform: skewX(-18deg);
+  animation: introShimmerSweep 0.56s ease-in-out 0.50s forwards;
+}
+.intro-wordmark {
+  font-family: 'Inter', 'Kanit', sans-serif;
+  font-size: 22px; font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.48em;
+  padding-left: 0.28em;
+  opacity: 0;
+  animation: introWordIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards;
+}
+html[data-theme="light"] .intro-wordmark { color: #111114; }
+.intro-tagline {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  color: #ffc21a;
+  margin-top: 5px;
+  opacity: 0;
+  animation: introTagIn 0.44s ease-out 0.58s forwards;
+}
+html[data-theme="light"] .intro-tagline { color: #b88200; }
+
+@keyframes introAuraBloom {
+  0%   { opacity: 0; transform: scale(0.55); }
+  55%  { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0.72; transform: scale(1); }
+}
+@keyframes introEmblemIn {
+  0%   { opacity: 0; transform: scale(0.76) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes introStrokeDraw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes introWalletIn {
+  0%   { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes introEclipseLock {
+  0%   { transform: translate(22px, -12px) scale(0.78); opacity: 0.2; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes introRingWave {
+  0%   { transform: scale(0.94); opacity: 0.85; }
+  100% { transform: scale(1.36); opacity: 0; }
+}
+@keyframes introShimmerSweep {
+  0%   { left: -120%; }
+  100% { left: 165%; }
+}
+@keyframes introWordIn {
+  0%   { opacity: 0; letter-spacing: 0.48em; transform: translateY(8px); }
+  100% { opacity: 1; letter-spacing: 0.28em; transform: translateY(0); }
+}
+@keyframes introTagIn {
+  0%   { opacity: 0; transform: translateY(5px); }
+  100% { opacity: 0.88; transform: translateY(0); }
 }
 
 /* ==================== LIQUID GLASS SKELETON LOADING ==================== */
