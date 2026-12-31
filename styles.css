@@ -366,6 +366,7 @@ html[data-theme="light"] .balance-hero {
   color: var(--text);
   margin-bottom: 16px;
 }
+.hero-balance-val.expense { color: var(--expense); }
 .hero-split-row {
   display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
   padding-top: 14px;

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="stylesheet" href="./styles.css?v=11" />
 </head>
 <body>
   <div class="layout">
@@ -382,18 +382,18 @@
             <select id="taxYearSelect"></select>
           </div>
 
-          <div class="kpi-grid">
-            <div class="kpi-card income">
-              <span class="kpi-label">รายได้รวมทั้งปี</span>
-              <strong id="taxTotalIncome" class="kpi-val">฿0</strong>
-            </div>
-            <div class="kpi-card net">
-              <span class="kpi-label">เงินได้สุทธิหลังหักลดหย่อน</span>
-              <strong id="taxNetIncome" class="kpi-val">฿0</strong>
-            </div>
-            <div class="kpi-card expense">
-              <span class="kpi-label">ภาษีที่คาดว่าต้องจ่าย</span>
-              <strong id="taxEstimated" class="kpi-val">฿0</strong>
+          <div class="balance-hero">
+            <span class="hero-balance-label">ภาษีที่คาดว่าต้องจ่าย</span>
+            <strong id="taxEstimated" class="hero-balance-val expense">฿0</strong>
+            <div class="hero-split-row">
+              <div class="hero-split-item">
+                <span class="hero-split-label">รายได้รวมทั้งปี</span>
+                <strong id="taxTotalIncome" class="hero-split-val income">฿0</strong>
+              </div>
+              <div class="hero-split-item">
+                <span class="hero-split-label">เงินได้สุทธิหลังหักลดหย่อน</span>
+                <strong id="taxNetIncome" class="hero-split-val">฿0</strong>
+              </div>
             </div>
           </div>
 
@@ -768,6 +768,6 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>
