@@ -41,6 +41,10 @@
   --primary-ink: #090b10;
   --accent-text: #ffffff;
 
+  --select-bg: #10b981;
+  --select-ink: #04160f;
+  --select-text: #34d399;
+
   --income: #34d399;
   --expense: #f87171;
   --transfer: #60a5fa;
@@ -86,6 +90,10 @@ html[data-theme="light"] {
   --primary-hover: #242934;
   --primary-ink: #ffffff;
   --accent-text: #0f1116;
+
+  --select-bg: #0f7a4e;
+  --select-ink: #ffffff;
+  --select-text: #0f7a4e;
 
   --income: #0f7a4e;
   --expense: #c9263c;
@@ -717,7 +725,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   color: var(--text); font-family: inherit; font-size: 14.5px;
 }
 .filter-pair { display: flex; gap: 8px; flex: 1.4; min-width: 220px; }
-.filter-pair select { flex: 1; min-width: 0; }
+.filter-pair select, .filter-pair .sheet-picker-btn { flex: 1; min-width: 0; }
+.filter-bar.filter-bar-pair .sheet-picker-btn { min-width: 0; width: 100%; }
 
 /* Receipt Upload */
 .receipt-upload { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -858,28 +867,59 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .lightbox-actions { display: flex; gap: 8px; padding: 12px 16px; flex-wrap: wrap; }
 .lightbox-actions > * { flex: 1; text-align: center; }
 
-/* ==================== BOTTOM SHEET (สไลด์ขึ้นจากด้านล่างเลือกหมวดหมู่) ==================== */
+/* ==================== BOTTOM SHEET (สไลด์ขึ้นจากด้านล่างแทน Dropdown ทั้งแอป) ==================== */
+.native-select-hidden { display: none !important; }
+
 .sheet-picker-btn {
   width: 100%; min-height: 46px; padding: 10px 13px;
   border-radius: 11px; border: 1px solid var(--border);
   background: var(--input-bg); color: var(--text);
-  font-family: inherit; font-size: 15.5px; font-weight: 500;
+  font-family: inherit; font-size: 15px; font-weight: 500;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   cursor: pointer; touch-action: manipulation; text-align: left;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
+.filter-bar .sheet-picker-btn {
+  flex: 1; min-width: 120px;
+  background: var(--surface);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--glass-rim);
+  font-size: 14.5px;
+}
+.home-pill-bar .sheet-picker-btn.pill-picker-btn {
+  min-height: 38px; padding: 7px 14px;
+  border-radius: 999px; font-size: 13px;
+}
 .sheet-picker-btn:hover { border-color: var(--border-light); }
 .sheet-picker-btn:active { background: var(--surface-2); }
 .sheet-picker-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.sheet-picker-left span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet-picker-left .picker-val,
+.sheet-picker-left #txCatLabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.picker-deco { display: inline-flex; align-items: center; flex-shrink: 0; }
+.picker-deco .brand-app-icon { width: 22px; height: 22px; border-radius: 6px; box-shadow: none; }
+.picker-deco .brand-app-icon svg { width: 14px; height: 14px; }
 .picker-dot {
   width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
   background: var(--dot-color, var(--muted));
 }
 .picker-chevron { width: 16px; height: 16px; color: var(--muted); flex-shrink: 0; }
 
+/* ปุ่มเลือกหมวดหมู่แบบแถบสีเต็มพร้อมไอคอน */
+.cat-colored-trigger {
+  background: color-mix(in srgb, var(--cat-color, #10b981) 82%, #0a0c10);
+  border-color: color-mix(in srgb, var(--cat-color, #10b981) 92%, #ffffff);
+  color: #ffffff;
+  font-weight: 600;
+}
+.cat-colored-trigger .picker-chevron { color: rgba(255, 255, 255, 0.9); }
+.picker-cat-ico, .cat-svg-ico {
+  width: 18px; height: 18px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.picker-cat-ico svg, .cat-svg-ico svg { width: 17px; height: 17px; stroke: currentColor; }
+
 .bottom-sheet {
-  position: fixed; inset: 0; z-index: 70;
+  position: fixed; inset: 0; z-index: 75;
   background: rgba(6, 8, 12, 0.62);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   display: flex; align-items: flex-end; justify-content: center;
@@ -910,6 +950,33 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   margin-bottom: 12px;
 }
 .bottom-sheet-head strong { font-size: 16.5px; font-weight: 600; }
+
+/* รายการตัวเลือกทั่วไปใน Universal Bottom Sheet (เลือก = เขียว / ไม่เลือก = ขาว) */
+.sheet-opt-list {
+  display: flex; flex-direction: column; gap: 8px;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 2px 2px 6px;
+}
+.sheet-opt-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 48px; padding: 11px 14px;
+  border-radius: 13px; border: 1px solid var(--border);
+  background: var(--input-bg); color: #ffffff;
+  font-family: inherit; font-size: 14.5px; font-weight: 500;
+  text-align: left; cursor: pointer; touch-action: manipulation;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+html[data-theme="light"] .sheet-opt-item { background: #ffffff; color: var(--text); }
+.sheet-opt-item:active { transform: scale(0.985); }
+.sheet-opt-item.active {
+  background: var(--select-bg);
+  border-color: var(--select-bg);
+  color: var(--select-ink);
+  font-weight: 600;
+}
+.sheet-opt-item .brand-app-icon { width: 26px; height: 26px; border-radius: 7px; }
+.sheet-opt-item .brand-app-icon svg { width: 16px; height: 16px; }
+
 .sheet-cat-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
   overflow-y: auto; overscroll-behavior: contain;
@@ -918,24 +985,38 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 @media (min-width: 540px) {
   .sheet-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* แถบหมวดหมู่สีเต็มพร้อมไอคอน (ทั้งใน Bottom Sheet และหน้าตั้งค่า) */
+.cat-color-bar {
+  background: color-mix(in srgb, var(--cat-color, #10b981) 82%, #0a0c10) !important;
+  border-color: color-mix(in srgb, var(--cat-color, #10b981) 92%, #ffffff) !important;
+  color: #ffffff !important;
+}
+.cat-manage-chip.cat-color-bar .cat-chip-main { color: #ffffff; }
+.cat-manage-chip.cat-color-bar .cat-chip-del { color: rgba(255, 255, 255, 0.8); }
+.cat-manage-chip.cat-color-bar .cat-chip-del:hover { color: #ffffff; background: rgba(0, 0, 0, 0.22); }
+
 .sheet-cat-item {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 48px; padding: 11px 12px;
   border-radius: 13px; border: 1px solid var(--border);
-  background: var(--input-bg); color: var(--text);
-  font-family: inherit; font-size: 14px; font-weight: 500;
+  color: #ffffff;
+  font-family: inherit; font-size: 14px; font-weight: 600;
   text-align: left; cursor: pointer; touch-action: manipulation;
-  transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+  transition: border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
 }
 .sheet-cat-item:active { transform: scale(0.97); }
 .sheet-cat-item.active {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 14%, var(--input-bg));
-  font-weight: 600;
+  box-shadow: 0 0 0 2.5px var(--select-bg);
 }
 .sheet-cat-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .sheet-cat-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sheet-cat-check { width: 16px; height: 16px; flex-shrink: 0; color: var(--primary); }
+.sheet-cat-check {
+  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+  background: var(--select-bg); color: var(--select-ink);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.sheet-cat-check svg { width: 13px; height: 13px; }
 
 @keyframes sheetBackdropIn {
   from { opacity: 0; }
@@ -956,12 +1037,13 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 }
 .theme-mini-seg { margin-bottom: 0; min-width: 184px; flex-shrink: 0; }
 .sub-seg-btn {
-  border: none; background: transparent; color: var(--muted);
+  border: none; background: transparent; color: rgba(255, 255, 255, 0.86);
   font-family: inherit; font-size: 13.5px; font-weight: 500;
   padding: 8px 10px; border-radius: 8px; cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease;
 }
-.sub-seg-btn.active { background: var(--primary-bg); color: var(--primary-ink); font-weight: 600; }
+html[data-theme="light"] .sub-seg-btn { color: var(--text); }
+.sub-seg-btn.active { background: var(--select-bg); color: var(--select-ink); font-weight: 600; }
 
 .compact-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .compact-chip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -1039,17 +1121,17 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .sheet-collapse-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--divider); }
 
 .color-swatch-row {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; justify-content: space-between;
   padding: 8px 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--input-bg);
 }
 .color-swatch {
-  width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
-  background: var(--sw, #38bdf8); cursor: pointer; padding: 0;
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
+  background: var(--sw, #38bdf8); cursor: pointer; padding: 0; flex-shrink: 0;
   transition: transform 0.14s ease;
 }
 .color-swatch.active { box-shadow: 0 0 0 2px var(--surface-strong), 0 0 0 4px var(--sw); }
 .color-custom-wrap {
-  position: relative; width: 28px; height: 28px; border-radius: 50%;
+  position: relative; width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
   border: 1.5px dashed var(--border-light); overflow: hidden; cursor: pointer; margin: 0 !important;
   background: conic-gradient(#fb7185, #f97316, #eab308, #22c55e, #38bdf8, #a855f7, #fb7185);
 }
@@ -1095,20 +1177,20 @@ html[data-theme="light"] .bottom-nav-notch-bg {
   filter: drop-shadow(0 -6px 20px rgba(15, 23, 42, 0.11));
 }
 
-/* วงกลมสีเรียบคมชัดที่สไลด์วิ่งตามคลื่น 1→5 (ศูนย์กลาง y = 6 + 24 = 30px) */
+/* วงกลมสีเขียวเรียบที่สไลด์วิ่งตามคลื่น 1→5 (เลือกอยู่ = เขียว / ไม่เลือก = ขาว) */
 .notch-orb {
   position: absolute; top: 6px; left: 0;
   width: 48px; height: 48px; margin-left: -24px;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  background: var(--select-bg);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.30);
   transform: translateX(var(--orb-x, 10vw));
   transition: transform 0.42s cubic-bezier(0.32, 1.22, 0.56, 1);
   z-index: 1; pointer-events: none;
 }
 html[data-theme="light"] .notch-orb {
-  background: #111318;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+  background: var(--select-bg);
+  box-shadow: 0 6px 18px rgba(15, 122, 78, 0.25);
 }
 
 .nav-item {
@@ -1123,18 +1205,18 @@ html[data-theme="light"] .notch-orb {
 .nav-item .nav-svg { width: 22px; height: 22px; stroke: currentColor; }
 .nav-item.active { color: var(--nav-active); font-weight: 600; }
 
-/* แถบล่างมือถือ: ไอคอนยกเข้าศูนย์กลางวงกลมเป๊ะ (y = 36 + 14 - 20 = 30px) */
-.bottom-nav .nav-item { color: rgba(255, 255, 255, 0.72); padding: 0; gap: 2px; font-size: 11px; }
+/* แถบล่างมือถือ: ไม่เลือก = ขาว · เลือกอยู่ = เขียว */
+.bottom-nav .nav-item { color: #ffffff; padding: 0; gap: 2px; font-size: 11px; }
 .bottom-nav .nav-icon-wrap {
   width: 44px; height: 28px;
   display: inline-flex; align-items: center; justify-content: center;
   transition: transform 0.34s cubic-bezier(0.32, 1.28, 0.56, 1), color 0.2s ease;
 }
-.bottom-nav .nav-item.active { color: #ffffff; font-weight: 600; }
-.bottom-nav .nav-item.active .nav-icon-wrap { transform: translateY(-20px); color: #090b10; }
+.bottom-nav .nav-item.active { color: var(--select-text); font-weight: 600; }
+.bottom-nav .nav-item.active .nav-icon-wrap { transform: translateY(-20px); color: var(--select-ink); }
 
-html[data-theme="light"] .bottom-nav .nav-item { color: #676f7d; }
-html[data-theme="light"] .bottom-nav .nav-item.active { color: #0f1116; }
+html[data-theme="light"] .bottom-nav .nav-item { color: #555c68; }
+html[data-theme="light"] .bottom-nav .nav-item.active { color: var(--select-text); }
 html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #ffffff; }
 
 /* ==================== DESKTOP RESPONSIVE (>= 900px) ==================== */
@@ -1192,11 +1274,12 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     flex-direction: row; justify-content: flex-start; gap: 11px;
     min-height: 42px; padding: 10px 13px; border-radius: 11px; font-size: 14.5px;
   }
+  .side-nav .nav-item { color: #ffffff; }
+  html[data-theme="light"] .side-nav .nav-item { color: var(--text); }
   .side-nav .nav-item:hover { background: var(--surface-2); color: var(--text); }
   .side-nav .nav-item.active {
-    background: var(--surface-2);
-    color: var(--text); font-weight: 600;
-    box-shadow: var(--glass-rim);
+    background: var(--select-bg);
+    color: var(--select-ink); font-weight: 600;
   }
   .sidebar-footer { padding: 14px 18px; border-top: 1px solid var(--divider); }
   .sidebar-footnote { font-size: 11.5px; color: var(--muted); }
@@ -1208,9 +1291,11 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   .top-tab {
     flex-direction: row !important; white-space: nowrap; min-height: 36px;
     padding: 6px 14px !important; border-radius: 999px; font-size: 14px !important;
+    color: #ffffff !important;
   }
-  .top-tab:hover { color: var(--text) !important; background: var(--surface-2); }
-  .top-tab.active { color: var(--primary-ink) !important; background: var(--primary-bg) !important; }
+  html[data-theme="light"] .top-tab { color: var(--text) !important; }
+  .top-tab:hover { background: var(--surface-2); }
+  .top-tab.active { color: var(--select-ink) !important; background: var(--select-bg) !important; }
 
   .desk-grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .add-layout-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
@@ -1268,6 +1353,11 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
 * { scrollbar-width: thin; scrollbar-color: var(--border-light) transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
   outline: 2px solid var(--primary); outline-offset: 2px;
+}
+.bottom-nav .nav-item:focus-visible { outline: none; }
+.bottom-nav .nav-item:focus-visible .nav-icon-wrap {
+  box-shadow: 0 0 0 2px var(--select-bg);
+  border-radius: 50%;
 }
 
 .to-top {

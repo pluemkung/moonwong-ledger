@@ -5,7 +5,33 @@ const ICONS = {
   edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
   trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
 };
+
+// ไอคอน SVG โทนเดียวตรงตามแต่ละหมวดหมู่ (รองรับทั้งหมวดตั้งต้นและหมวดที่ผู้ใช้เพิ่มเอง)
+function getCategoryIconSvg(cat) {
+  const id = (cat && cat.id) || '';
+  const name = ((cat && cat.name) || '').toLowerCase();
+  const s = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+
+  if (id === 'inc_salary' || /เงินเดือน/.test(name)) return s('<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 12h20"/>');
+  if (id === 'inc_bonus' || /โบนัส|ot/.test(name)) return s('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8Z"/>');
+  if (id === 'inc_boost' || /รับจ้าง|เล่นเกม/.test(name)) return s('<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>');
+  if (id === 'inc_sell_id' || /ขายไอดี|ขายของ/.test(name)) return s('<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.2"/>');
+  if (id === 'inc_dividend' || id === 'exp_buy_stock' || /หุ้น|ปันผล|กองทุน/.test(name)) return s('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>');
+  if (id === 'inc_partner_refund' || /แฟน|โอนคืน/.test(name)) return s('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>');
+  if (id === 'exp_food' || /อาหาร|ข้าว|กาแฟ|เครื่องดื่ม|กิน/.test(name)) return s('<path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/>');
+  if (id === 'exp_travel' || /เดินทาง|น้ำมัน|รถ/.test(name)) return s('<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M10 17h4"/>');
+  if (id === 'exp_bills' || /น้ำ|ไฟ|เน็ต|บิล|ห้อง/.test(name)) return s('<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>');
+  if (id === 'exp_shop' || /ซื้อของ|ช้อป/.test(name)) return s('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>');
+  if (id === 'exp_tax_deduct' || /ลดหย่อน|ประกัน|ภาษี/.test(name)) return s('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>');
+  if (id === 'exp_topup' || /เติมเกม|ต้นทุน/.test(name)) return s('<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2 5 1.5 5 4a2.5 2.5 0 0 1-5 0M12 6v1.5M12 16.5V18"/>');
+  if (id === 'exp_tool' || /vpn|โปรแกรม|อุปกรณ์/.test(name)) return s('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>');
+  if (id === 'exp_fee' || /ธรรมเนียม|โอน|หนี้/.test(name)) return s('<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2-3-2Z"/><path d="M8 9h8M8 13h6"/>');
+  if (id === 'exp_ads' || /โฆษณา|โปรโมท/.test(name)) return s('<path d="m3 11 18-5v12L3 13v-2Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>');
+  if (/ออม|เก็บเงิน/.test(name)) return s('<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5Z"/>');
+  return s('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>');
+}
 
 // ไอคอนแบรนด์แอปการเงินทรง Squircle (MAKE by KBank, KBank, TrueMoney, Dime/หุ้น, เงินสด) + จุดสีสมุดที่ผูก
 function getAccountBrandIcon(acc, linkedColor) {
@@ -738,16 +764,17 @@ function bindEvents() {
 
   // ปิด Popup Modal และ Bottom Sheet ทั้งหมด
   on('btnPickCategory', 'click', () => { renderCategoryChips(); openModal('categorySheet'); });
+  initUniversalSelectSheets();
   document.querySelectorAll('[data-close-modal]').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
   });
-  ['bookModal', 'catModal', 'accModal', 'categorySheet'].forEach(id => {
+  ['bookModal', 'catModal', 'accModal', 'categorySheet', 'selectSheet'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      ['bookModal', 'catModal', 'accModal', 'categorySheet'].forEach(closeModal);
+      ['bookModal', 'catModal', 'accModal', 'categorySheet', 'selectSheet'].forEach(closeModal);
       closeLightbox();
     }
   });
@@ -807,7 +834,118 @@ function renderAll() {
   renderHistory();
   renderSettingsLists();
   updateSyncBadge();
+  syncAllSelectPickers();
   document.getElementById('pendingCount').textContent = queue.length;
+}
+
+// ==================== Universal Bottom Sheet Picker (แทน Dropdown ทุกตัวในแอป) ====================
+const SELECT_SHEET_TITLES = {
+  dashBookFilter: 'เลือกสมุดบัญชี',
+  histBookFilter: 'กรองตามสมุดบัญชี',
+  histTypeFilter: 'กรองตามประเภท',
+  recBookFilter: 'กรองสลิปตามสมุด',
+  taxYearSelect: 'เลือกปีภาษี',
+  txBook: 'เลือกสมุดบัญชี',
+  txToBook: 'โอนไปยังสมุด',
+  txToAccount: 'เข้ากระเป๋าเงิน',
+  txAccount: 'เลือกกระเป๋าเงิน',
+  txMerchantSelect: 'เลือกร้านค้า',
+  cashEvidenceType: 'เลือกชนิดหลักฐานเงินสด',
+  newBookTax: 'เลือกประเภทรายได้สำหรับภาษี',
+  newBookDefaultAcc: 'เลือกกระเป๋า MAKE ที่ผูกคู่กัน',
+  newCatType: 'เลือกประเภทหมวดหมู่',
+  newCatBook: 'เลือกสมุดที่ใช้หมวดนี้',
+  newAccType: 'เลือกประเภทกระเป๋าเงิน',
+};
+
+function getSelectOptionDecoration(selectId, optVal) {
+  if (['txBook', 'dashBookFilter', 'histBookFilter', 'recBookFilter', 'txToBook', 'newCatBook'].includes(selectId)) {
+    const b = state.books.find(x => x.id === optVal);
+    if (b) return `<span class="picker-dot" style="--dot-color:${b.color || '#38bdf8'}"></span>`;
+  }
+  if (['txAccount', 'txToAccount', 'newBookDefaultAcc'].includes(selectId)) {
+    const a = state.accounts.find(x => x.id === optVal);
+    if (a) return getAccountBrandIcon(a);
+  }
+  return '';
+}
+
+function initUniversalSelectSheets() {
+  document.querySelectorAll('select:not(#txCategory)').forEach(sel => {
+    if (sel.dataset.sheetBound) return;
+    sel.dataset.sheetBound = '1';
+    sel.classList.add('native-select-hidden');
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sheet-picker-btn' + (sel.closest('.home-pill-bar') ? ' pill-picker-btn' : '');
+    btn.dataset.forSelect = sel.id;
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.innerHTML = `
+      <span class="sheet-picker-left">
+        <span class="picker-deco"></span>
+        <span class="picker-val"></span>
+      </span>
+      <svg class="picker-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    `;
+    sel.insertAdjacentElement('afterend', btn);
+
+    btn.addEventListener('click', () => openUniversalSelectSheet(sel));
+    sel.addEventListener('change', () => syncSelectPickerButton(sel));
+  });
+  syncAllSelectPickers();
+}
+
+function syncSelectPickerButton(sel) {
+  if (!sel || !sel.id) return;
+  const btn = document.querySelector(`.sheet-picker-btn[data-for-select="${sel.id}"]`);
+  if (!btn) return;
+  btn.classList.toggle('hidden', sel.classList.contains('hidden'));
+  const opt = sel.options[sel.selectedIndex];
+  const valEl = btn.querySelector('.picker-val');
+  const decoEl = btn.querySelector('.picker-deco');
+  if (valEl) valEl.textContent = opt ? opt.textContent : 'เลือก...';
+  if (decoEl) {
+    const deco = opt ? getSelectOptionDecoration(sel.id, opt.value) : '';
+    decoEl.innerHTML = deco;
+    decoEl.classList.toggle('hidden', !deco);
+  }
+}
+
+function syncAllSelectPickers() {
+  document.querySelectorAll('select[data-sheet-bound="1"]').forEach(syncSelectPickerButton);
+}
+
+function openUniversalSelectSheet(sel) {
+  const titleEl = document.getElementById('selectSheetTitle');
+  const listEl = document.getElementById('selectSheetList');
+  if (!titleEl || !listEl) return;
+
+  titleEl.textContent = SELECT_SHEET_TITLES[sel.id] || 'เลือกรายการ';
+  const curVal = sel.value;
+  listEl.innerHTML = Array.from(sel.options).map(opt => {
+    const isSel = opt.value === curVal;
+    const deco = getSelectOptionDecoration(sel.id, opt.value);
+    return `
+      <button type="button" class="sheet-opt-item ${isSel ? 'active' : ''}" data-opt-val="${escapeHtml(opt.value)}">
+        <span class="sheet-cat-left">
+          ${deco}
+          <span class="sheet-cat-name">${escapeHtml(opt.textContent)}</span>
+        </span>
+        ${isSel ? `<span class="sheet-cat-check" aria-hidden="true">${ICONS.check}</span>` : ''}
+      </button>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('[data-opt-val]').forEach(item => {
+    item.addEventListener('click', () => {
+      sel.value = item.dataset.optVal;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      syncSelectPickerButton(sel);
+      closeModal('selectSheet');
+    });
+  });
+  openModal('selectSheet');
 }
 
 function getCatColor(cat) {
@@ -850,11 +988,13 @@ function renderCategoryChips() {
   sel.value = selectedCatId;
   updateSelectColors();
 
-  // อัปเดตปุ่มเปิด Bottom Sheet + รายการในแผ่นสไลด์เลือกหมวดหมู่
+  // อัปเดตปุ่มเปิด Bottom Sheet + รายการในแผ่นสไลด์เลือกหมวดหมู่ (แถบสีเต็ม + ไอคอนตรงหมวด)
   const activeCat = filtered.find(c => c.id === selectedCatId);
-  const dotEl = document.getElementById('txCatDot');
+  const triggerBtn = document.getElementById('btnPickCategory');
+  const iconEl = document.getElementById('txCatIcon');
   const lblEl = document.getElementById('txCatLabel');
-  if (dotEl) dotEl.style.setProperty('--dot-color', getCatColor(activeCat));
+  if (triggerBtn) triggerBtn.style.setProperty('--cat-color', getCatColor(activeCat));
+  if (iconEl) iconEl.innerHTML = getCategoryIconSvg(activeCat);
   if (lblEl) lblEl.textContent = activeCat ? activeCat.name : 'เลือกหมวดหมู่';
 
   const sheetTitle = document.getElementById('catSheetTitle');
@@ -866,12 +1006,12 @@ function renderCategoryChips() {
       const isSelected = c.id === selectedCatId;
       const color = getCatColor(c);
       return `
-        <button type="button" class="sheet-cat-item ${isSelected ? 'active' : ''}" data-pick-cat="${c.id}">
+        <button type="button" class="sheet-cat-item cat-color-bar ${isSelected ? 'active' : ''}" style="--cat-color:${color}" data-pick-cat="${c.id}">
           <span class="sheet-cat-left">
-            <span class="picker-dot" style="--dot-color:${color}"></span>
+            <span class="cat-svg-ico" aria-hidden="true">${getCategoryIconSvg(c)}</span>
             <span class="sheet-cat-name">${escapeHtml(c.name)}</span>
           </span>
-          ${isSelected ? `<svg class="sheet-cat-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+          ${isSelected ? `<span class="sheet-cat-check" aria-hidden="true">${ICONS.check}</span>` : ''}
         </button>
       `;
     }).join('');
@@ -932,6 +1072,7 @@ function updateCounterpartyField() {
     sel.classList.add('hidden');
     inp.classList.remove('hidden');
   }
+  syncSelectPickerButton(sel);
 }
 
 function getCounterpartyValue() {
@@ -1034,6 +1175,7 @@ function syncBookDefaults() {
   }
   toggleCashEvidence();
   updateTxDetailsSummary();
+  syncAllSelectPickers();
 }
 
 function updateTxDetailsSummary() {
@@ -1118,16 +1260,16 @@ function renderSettingsLists() {
     booksWrap.appendChild(card);
   });
 
-  // หมวดหมู่แบบ Compact Chip แยกตาม รายจ่าย / รายรับ (แตะชื่อเพื่อแก้ไข)
+  // หมวดหมู่แบบแถบสีเต็มพร้อมไอคอนตรงหมวด แยกตาม รายจ่าย / รายรับ (แตะชื่อเพื่อแก้ไข)
   const catWrap = document.getElementById('manageCategoriesList');
   catWrap.innerHTML = '';
   state.categories.filter(c => c.type === settingsCatFilter).forEach(c => {
     const chip = document.createElement('div');
-    chip.className = 'cat-manage-chip';
-    chip.style.setProperty('--row-color', getCatColor(c));
+    chip.className = 'cat-manage-chip cat-color-bar';
+    chip.style.setProperty('--cat-color', getCatColor(c));
     chip.innerHTML = `
       <button type="button" class="cat-chip-main" data-edit-cat="${c.id}" title="แตะเพื่อแก้ไขหมวดนี้">
-        <span class="dot"></span>
+        <span class="cat-svg-ico" aria-hidden="true">${getCategoryIconSvg(c)}</span>
         <span class="cat-chip-name">${escapeHtml(c.name)}</span>
       </button>
       <button type="button" class="cat-chip-del" data-del-cat="${c.id}" title="ลบหมวดหมู่" aria-label="ลบหมวดหมู่">${ICONS.trash}</button>
@@ -1169,6 +1311,7 @@ function startEditBook(id) {
   document.getElementById('newBookDefaultAcc').value = b.default_account_id || '';
   document.getElementById('bookEditorTitle').textContent = `แก้ไขสมุด: ${b.name}`;
   document.getElementById('btnSaveBook').textContent = 'บันทึกการแก้ไข';
+  syncAllSelectPickers();
   openModal('bookModal');
 }
 
@@ -1181,6 +1324,7 @@ function resetBookEditor() {
   document.getElementById('newBookDefaultAcc').value = '';
   document.getElementById('bookEditorTitle').textContent = 'เพิ่มสมุดบัญชีใหม่';
   document.getElementById('btnSaveBook').textContent = 'เพิ่มสมุดใหม่';
+  syncAllSelectPickers();
 }
 
 async function handleSaveBook(e) {
@@ -1245,6 +1389,7 @@ function startEditCat(id) {
   syncColorSwatches('newCatColor');
   document.getElementById('catEditorTitle').textContent = `แก้ไขหมวด: ${c.name}`;
   document.getElementById('btnSaveCat').textContent = 'บันทึกการแก้ไข';
+  syncAllSelectPickers();
   openModal('catModal');
 }
 
@@ -1257,6 +1402,7 @@ function resetCatEditor() {
   syncColorSwatches('newCatColor');
   document.getElementById('catEditorTitle').textContent = 'เพิ่มหมวดหมู่ใหม่';
   document.getElementById('btnSaveCat').textContent = 'เพิ่มหมวดหมู่';
+  syncAllSelectPickers();
 }
 
 async function handleSaveCat(e) {
