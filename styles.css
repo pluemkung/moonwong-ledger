@@ -340,7 +340,11 @@ html[data-theme="light"] .ptr-indicator {
 .btn-row > * { flex: 1; min-width: 120px; }
 
 /* ==================== MAIN CONTENT ==================== */
-.main-content { padding: 18px 20px 28px; width: 100%; max-width: 1080px; margin: 0 auto; min-width: 0; overflow-x: clip; }
+.main-content {
+  padding: clamp(14px, 2vw, 26px) clamp(14px, 2.5vw, 32px) clamp(24px, 3vw, 40px);
+  width: 100%; max-width: min(1480px, 100%);
+  margin: 0 auto; min-width: 0; overflow-x: clip;
+}
 .tab-panel { display: none; width: 100%; max-width: 100%; min-width: 0; }
 .tab-panel.active { display: block; }
 
@@ -358,8 +362,8 @@ html[data-theme="light"] .ptr-indicator {
   -webkit-backdrop-filter: blur(28px) saturate(165%);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 18px 20px;
-  margin-bottom: 16px;
+  padding: clamp(14px, 1.8vw, 22px);
+  margin-bottom: clamp(12px, 1.4vw, 18px);
   box-shadow: var(--card-shadow), var(--glass-rim);
 }
 html[data-theme="light"] .card.ef-panel {
@@ -1048,39 +1052,36 @@ html[data-theme="light"] .sheet-opt-item { background: #ffffff; color: var(--tex
     padding: 24px;
   }
   .bottom-sheet-panel {
-    max-width: 580px;
-    max-height: 82dvh;
+    width: min(92vw, 600px);
+    max-width: 100%;
+    max-height: 84dvh;
     border: 1px solid var(--border-light);
     border-radius: 22px;
-    padding: 18px 22px 22px;
+    padding: clamp(16px, 2vw, 22px) clamp(18px, 2.2vw, 24px) clamp(18px, 2.2vw, 24px);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), var(--glass-rim);
     animation: popupScaleIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .sheet-grabber { display: none; }
 
-  #selectSheet .bottom-sheet-panel { max-width: 620px; }
+  #selectSheet .bottom-sheet-panel { width: min(92vw, 640px); }
   #selectSheet .sheet-opt-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 10px;
   }
 
-  #categorySheet .bottom-sheet-panel { max-width: 680px; }
+  #categorySheet .bottom-sheet-panel { width: min(92vw, 760px); }
   #categorySheet .sheet-cat-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
     gap: 10px;
   }
 
-  #dateSheet .date-sheet-panel { max-width: 400px; }
-  #monthSheet .date-sheet-panel { max-width: 460px; }
+  #dateSheet .date-sheet-panel { width: min(92vw, 420px); }
+  #monthSheet .month-sheet-panel { width: min(92vw, 500px); }
   #monthSheet .cal-month-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 9px;
   }
-}
-@media (min-width: 1080px) {
-  #categorySheet .bottom-sheet-panel { max-width: 760px; }
-  #categorySheet .sheet-cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* ==================== THAI MATERIAL 3 CALENDAR & MONTH BOTTOM SHEET ==================== */
@@ -1346,16 +1347,8 @@ html[data-theme="light"] .sub-seg-btn { color: var(--muted); }
   background: var(--seg-income-bg); color: #ffffff;
 }
 
-.compact-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.compact-chip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-@media (min-width: 720px) {
-  .compact-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .compact-chip-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (min-width: 1040px) {
-  .compact-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .compact-chip-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
+.compact-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(155px, 22vw, 220px), 1fr)); gap: clamp(8px, 1vw, 12px); }
+.compact-chip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(145px, 20vw, 200px), 1fr)); gap: clamp(8px, 1vw, 10px); }
 
 .compact-card {
   display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
@@ -1570,14 +1563,17 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
 @media (min-width: 900px) {
   .mobile-only { display: none !important; }
   .desktop-only { display: inline-flex !important; }
-  .app-shell { padding-bottom: 36px; }
-  .main-content { max-width: 1360px; padding: 22px 30px 40px; }
-  .topbar { padding: 14px 30px; }
-  .brand-title { font-size: 20px; }
+  .app-shell { padding-bottom: clamp(24px, 3vw, 40px); }
+  .main-content {
+    max-width: min(1480px, 100%);
+    padding: clamp(18px, 2vw, 28px) clamp(18px, 2.5vw, 34px) clamp(28px, 3vw, 44px);
+  }
+  .topbar { padding: 14px clamp(18px, 2.5vw, 34px); }
+  .brand-title { font-size: clamp(18px, 1.4vw, 21px); }
 
   .sidebar {
     display: flex; flex-direction: column;
-    width: 224px; flex-shrink: 0;
+    width: clamp(208px, 16.5vw, 252px); flex-shrink: 0;
     background: var(--glass-gradient), var(--nav-bg);
     backdrop-filter: blur(28px) saturate(165%);
     -webkit-backdrop-filter: blur(28px) saturate(165%);
@@ -1585,9 +1581,6 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     position: sticky; top: 0; height: 100dvh;
     transition: width 0.22s ease, opacity 0.18s ease;
     overflow: hidden;
-  }
-  @media (min-width: 1200px) {
-    .sidebar { width: 244px; }
   }
   .layout.sidebar-collapsed .sidebar { width: 0; border-right-color: transparent; opacity: 0; pointer-events: none; }
   .layout.sidebar-collapsed .desktop-collapsed-only { display: flex !important; }
@@ -1661,10 +1654,10 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;
   }
   .home-bar-lead { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-  .home-bar-period { font-size: 19px; font-weight: 600; color: var(--text); }
+  .home-bar-period { font-size: clamp(17px, 1.5vw, 22px); font-weight: 600; color: var(--text); }
   .home-bar-controls {
-    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
-    flex-shrink: 0; max-width: 100%;
+    display: flex; align-items: center; justify-content: flex-end; gap: clamp(8px, 0.8vw, 12px);
+    flex-wrap: wrap; flex-shrink: 0; max-width: 100%;
   }
   .month-stepper-group {
     display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0;
@@ -1681,7 +1674,7 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   }
   .home-bar-controls > .sheet-picker-btn.pill-picker-btn {
     width: auto !important; flex: 0 0 auto;
-    min-width: 140px; max-width: 210px; min-height: 40px; white-space: nowrap;
+    min-width: clamp(124px, 11vw, 180px); max-width: 240px; min-height: 40px; white-space: nowrap;
   }
   .month-step-btn {
     width: 32px; height: 32px; border-radius: 50%; border: none;
@@ -1713,12 +1706,12 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   .receipt-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
 }
 
-/* ==================== WIDE DESKTOP 3×2 SWISS BENTO DASHBOARD (>= 1080px) ==================== */
+/* ==================== WIDE DESKTOP 3×2 FLUID SYMMETRICAL BENTO (>= 1080px) ==================== */
 @media (min-width: 1080px) {
   #tab-home.active {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    gap: clamp(14px, 1.5vw, 20px);
     align-items: stretch;
     width: 100%;
     max-width: 100%;
@@ -1737,43 +1730,8 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   #tab-home .home-bar-lead {
     display: flex; align-items: baseline; gap: 10px;
   }
-  .home-bar-kicker { font-size: 13px; font-weight: 500; color: var(--muted); }
-  .home-bar-period { font-size: 19px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
-  #tab-home .home-bar-controls {
-    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
-    flex-shrink: 0; max-width: 100%;
-  }
-  #tab-home .month-stepper-group {
-    display: inline-flex; align-items: center; gap: 2px;
-    flex-shrink: 0;
-    padding: 3px;
-    border-radius: 999px;
-    background: var(--surface);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--border);
-    box-shadow: var(--glass-rim);
-  }
-  #tab-home .month-stepper-group .sheet-picker-btn.pill-picker-btn {
-    width: auto !important; flex: 0 0 auto;
-    border: none; background: transparent; box-shadow: none; backdrop-filter: none;
-    min-width: 0; max-width: none; min-height: 34px; padding: 4px 10px;
-    white-space: nowrap;
-  }
-  #tab-home .home-bar-controls > .sheet-picker-btn.pill-picker-btn {
-    width: auto !important; flex: 0 0 auto;
-    min-width: 148px; max-width: 220px; min-height: 40px;
-    white-space: nowrap;
-  }
-  .month-step-btn {
-    width: 32px; height: 32px; border-radius: 50%; border: none;
-    background: transparent; color: var(--muted);
-    display: inline-flex; align-items: center; justify-content: center;
-    cursor: pointer; transition: background 0.14s ease, color 0.14s ease;
-  }
-  .month-step-btn:hover { background: var(--surface-2); color: var(--text); }
-  .month-step-btn svg { width: 16px; height: 16px; }
 
-  /* Row 1: แตก .balance-hero เป็น 3 การ์ด KPI เสมอกันตรงกับ 3 คอลัมน์ Bento ด้านล่างเป๊ะ! */
+  /* Row 1: แตก .balance-hero เป็น 3 การ์ด KPI สมมาตรตรงกับ 3 คอลัมน์ Bento ด้านล่างเป๊ะ */
   #tab-home .balance-hero,
   #tab-home .hero-split-row {
     display: contents;
@@ -1784,12 +1742,12 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     backdrop-filter: blur(28px) saturate(160%);
     -webkit-backdrop-filter: blur(28px) saturate(160%);
     border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 20px 22px;
+    border-radius: var(--radius-lg);
+    padding: clamp(16px, 1.8vw, 24px);
     box-shadow: var(--card-shadow), var(--glass-rim);
     display: flex; flex-direction: column; justify-content: space-between;
   }
-  #tab-home .hero-balance-val { font-size: 38px; margin-bottom: 12px; }
+  #tab-home .hero-balance-val { font-size: clamp(28px, 2.7vw, 42px); margin-bottom: 12px; }
   #tab-home .hero-ratio-track { margin-bottom: 0; }
 
   #tab-home .hero-stat-well {
@@ -1797,8 +1755,8 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     backdrop-filter: blur(28px) saturate(160%);
     -webkit-backdrop-filter: blur(28px) saturate(160%);
     border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 20px 22px;
+    border-radius: var(--radius-lg);
+    padding: clamp(16px, 1.8vw, 24px);
     box-shadow: var(--card-shadow), var(--glass-rim);
     flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px;
     transition: border-color 0.16s ease;
@@ -1806,10 +1764,10 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   #tab-home .hero-stat-well:hover { border-color: var(--border-light); }
   #tab-home .hero-stat-well:first-child { grid-column: 2 / 3; }
   #tab-home .hero-stat-well:last-child  { grid-column: 3 / 4; }
-  #tab-home .hero-stat-ico { width: 38px; height: 38px; border-radius: 12px; }
+  #tab-home .hero-stat-ico { width: clamp(34px, 2.6vw, 40px); height: clamp(34px, 2.6vw, 40px); border-radius: 12px; }
   #tab-home .hero-stat-ico svg { width: 19px; height: 19px; }
   #tab-home .hero-split-label { font-size: 13px; margin-bottom: 2px; }
-  #tab-home .hero-split-val { font-size: 32px; }
+  #tab-home .hero-split-val { font-size: clamp(24px, 2.3vw, 34px); }
 
   #tab-home .partner-owe-bar,
   #tab-home .slip-inbox-card {
@@ -1835,8 +1793,8 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     display: flex; flex-direction: column;
   }
   #tab-home .pocket-carousel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(clamp(124px, 10.5vw, 165px), 1fr));
+    gap: clamp(8px, 0.9vw, 12px);
   }
 }
 
