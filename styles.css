@@ -9,8 +9,11 @@
 
 :root {
   color-scheme: dark;
-  --bg: #08090c;
-  --surface: rgba(20, 22, 28, 0.72);
+  --bg: #070a09;
+  --aurora-1: rgba(16, 185, 129, 0.25);
+  --aurora-2: rgba(13, 148, 136, 0.22);
+  --aurora-3: rgba(52, 211, 153, 0.14);
+  --surface: rgba(16, 22, 20, 0.66);
   --surface-strong: rgba(22, 25, 32, 0.92);
   --surface-2: rgba(255, 255, 255, 0.065);
   --input-bg: rgba(12, 14, 19, 0.72);
@@ -52,8 +55,11 @@
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #eceff4;
-  --surface: rgba(255, 255, 255, 0.82);
+  --bg: #ecf2f0;
+  --aurora-1: rgba(16, 185, 129, 0.22);
+  --aurora-2: rgba(20, 184, 166, 0.16);
+  --aurora-3: rgba(167, 243, 208, 0.32);
+  --surface: rgba(255, 255, 255, 0.78);
   --surface-strong: rgba(255, 255, 255, 0.96);
   --surface-2: rgba(15, 23, 42, 0.055);
   --input-bg: #f3f5f8;
@@ -113,21 +119,65 @@ body {
 }
 
 /* แสงสตูดิโอนิ่งเรียบหรูหลังกระจกฝ้า (ไม่ฟุ้งสีรุ้ง AI — แต่ทำให้แผ่นกระจกสะท้อนมิติจริง) */
-body::before {
+/* Luxury Emerald Aurora Gradient (ลอยนุ่มๆ 60fps หลังกระจกฝ้า โทนเขียวมรกต-ทีลหรูหรา) */
+body::before,
+body::after {
   content: '';
   position: fixed;
-  inset: 0;
+  inset: -12%;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 80% 42% at 50% -12%, rgba(203, 213, 225, 0.11), transparent 70%),
-    linear-gradient(180deg, #0b0d12 0%, #08090c 100%);
+  filter: blur(76px);
+  will-change: transform;
 }
-html[data-theme="light"] body::before {
+body::before {
   background:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 255, 255, 0.96), transparent 72%),
-    linear-gradient(180deg, #f2f4f8 0%, #e7ebf2 100%);
+    radial-gradient(ellipse 46% 38% at 18% 18%, var(--aurora-1), transparent 70%),
+    radial-gradient(ellipse 44% 40% at 84% 26%, var(--aurora-2), transparent 70%);
+  animation: auroraDriftA 22s ease-in-out infinite alternate;
 }
+body::after {
+  background:
+    radial-gradient(ellipse 50% 42% at 50% 84%, var(--aurora-3), transparent 72%),
+    radial-gradient(ellipse 36% 34% at 82% 76%, var(--aurora-1), transparent 70%);
+  animation: auroraDriftB 28s ease-in-out infinite alternate;
+}
+@keyframes auroraDriftA {
+  0%   { transform: translate3d(-3%, -2%, 0) scale(1); }
+  50%  { transform: translate3d(4%, 3%, 0) scale(1.06); }
+  100% { transform: translate3d(-2%, 5%, 0) scale(1.02); }
+}
+@keyframes auroraDriftB {
+  0%   { transform: translate3d(3%, 2%, 0) scale(1.04); }
+  50%  { transform: translate3d(-4%, -3%, 0) scale(1); }
+  100% { transform: translate3d(2%, -4%, 0) scale(1.07); }
+}
+
+/* Pull-to-Refresh Indicator บนมือถือ (ลากลงเพื่อรีเฟรชโดยแถบล่างไม่เด้ง) */
+.ptr-indicator {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translate(-50%, -72px);
+  z-index: 50;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--glass-gradient), var(--surface-strong);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  color: var(--text);
+  font-size: 13px; font-weight: 500;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.ptr-indicator.pulling { transition: none; }
+.ptr-indicator svg { width: 16px; height: 16px; transition: transform 0.2s ease; }
+.ptr-indicator.ready svg { transform: rotate(180deg); color: var(--income); }
+.ptr-indicator.refreshing svg { animation: ptrSpin 0.7s linear infinite; color: var(--income); }
+@keyframes ptrSpin { to { transform: rotate(360deg); } }
 
 .mono,
 .kpi-val,
@@ -1183,6 +1233,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  body::before, body::after { animation: none !important; }
   .toast, .stagger-card { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
 

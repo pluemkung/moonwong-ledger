@@ -425,6 +425,56 @@ function bindEvents() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
+
+  // Pull-to-Refresh บนมือถือ (ลากลงเพื่อรีเฟรชโดยแถบล่างยังคงนิ่งสนิทไม่เด้ง)
+  const ptr = document.getElementById('ptrIndicator');
+  const ptrText = document.getElementById('ptrText');
+  if (appShell && ptr && ptrText) {
+    let startY = 0;
+    let pulling = false;
+    let pullDist = 0;
+    const THRESHOLD = 68;
+
+    appShell.addEventListener('touchstart', (e) => {
+      if (window.innerWidth >= 900 || appShell.scrollTop > 2 || e.touches.length !== 1) return;
+      startY = e.touches[0].clientY;
+      pulling = true;
+      pullDist = 0;
+    }, { passive: true });
+
+    appShell.addEventListener('touchmove', (e) => {
+      if (!pulling || appShell.scrollTop > 2) { pulling = false; return; }
+      const dy = e.touches[0].clientY - startY;
+      if (dy <= 6) { pullDist = 0; ptr.style.opacity = '0'; return; }
+      pullDist = Math.min(110, dy * 0.52);
+      ptr.classList.add('pulling');
+      ptr.classList.toggle('ready', pullDist >= THRESHOLD);
+      ptr.style.opacity = String(Math.min(1, pullDist / 45));
+      ptr.style.transform = `translate(-50%, ${Math.round(pullDist - 54)}px)`;
+      ptrText.textContent = pullDist >= THRESHOLD ? 'ปล่อยเพื่อรีเฟรช' : 'ลากลงเพื่อรีเฟรช';
+    }, { passive: true });
+
+    const endPull = () => {
+      if (!pulling) return;
+      pulling = false;
+      ptr.classList.remove('pulling');
+      if (pullDist >= THRESHOLD) {
+        ptr.classList.remove('ready');
+        ptr.classList.add('refreshing');
+        ptr.style.opacity = '1';
+        ptr.style.transform = 'translate(-50%, 6px)';
+        ptrText.textContent = 'กำลังรีเฟรช...';
+        setTimeout(() => location.reload(), 260);
+      } else {
+        ptr.classList.remove('ready');
+        ptr.style.opacity = '0';
+        ptr.style.transform = 'translate(-50%, -72px)';
+      }
+      pullDist = 0;
+    };
+    appShell.addEventListener('touchend', endPull, { passive: true });
+    appShell.addEventListener('touchcancel', endPull, { passive: true });
+  }
   on('txAccount', 'change', () => { toggleCashEvidence(); updateTxDetailsSummary(); });
   on('txDate', 'change', updateTxDetailsSummary);
   on('txTime', 'change', updateTxDetailsSummary);
