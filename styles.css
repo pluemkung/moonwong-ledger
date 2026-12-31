@@ -817,6 +817,21 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   transform: translateZ(0);
   overflow: visible;
 }
+.bottom-nav::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 116px;
+  background: linear-gradient(
+    to top,
+    var(--bg) 26%,
+    color-mix(in srgb, var(--bg) 74%, transparent) 58%,
+    color-mix(in srgb, var(--bg) 24%, transparent) 82%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
 
 .bottom-nav-notch-bg {
   position: absolute; left: -50%; bottom: 0;
