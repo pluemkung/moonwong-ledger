@@ -891,7 +891,9 @@ function formatThaiFullDateBtn(iso) {
 function formatThaiMonthBtn(ym) {
   const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
   if (!m) return 'เลือกเดือน';
-  return `${THAI_MONTHS_SHORT[Number(m[2]) - 1]} ${Number(m[1]) + 543}`;
+  const isWide = window.innerWidth >= 640;
+  const list = isWide ? THAI_MONTHS_FULL : THAI_MONTHS_SHORT;
+  return `${list[Number(m[2]) - 1]} ${Number(m[1]) + 543}`;
 }
 
 function syncDatePickerButtons() {
