@@ -1589,22 +1589,28 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   .receipt-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
 }
 
-/* ==================== WIDE DESKTOP 12-COLUMN EXECUTIVE BENTO (>= 1080px) ==================== */
+/* ==================== WIDE DESKTOP 3-COLUMN BENTO DASHBOARD (>= 1080px) ==================== */
 @media (min-width: 1080px) {
   #tab-home.active {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
-    align-items: start;
+    align-items: stretch;
   }
   #tab-home .home-pill-bar {
     grid-column: 1 / -1;
     margin-bottom: 0;
   }
   #tab-home .balance-hero {
-    grid-column: 1 / 8;
+    grid-column: 1 / -1;
     margin-bottom: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
+    padding: 22px 28px;
   }
+  #tab-home .balance-hero .hero-ratio-track { margin-bottom: 0; }
   #tab-home .partner-owe-bar {
     grid-column: 1 / -1;
     margin-bottom: 0;
@@ -1613,24 +1619,23 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     display: contents;
   }
   #tab-home .home-books-card {
-    grid-column: 8 / 13;
+    grid-column: 1 / 2;
     margin-bottom: 0;
     display: flex; flex-direction: column;
   }
   #tab-home .pockets-panel {
-    grid-column: 1 / 8;
-    margin-bottom: 0;
-  }
-  #tab-home .home-recent-card {
-    grid-column: 8 / 13;
+    grid-column: 2 / 3;
     margin-bottom: 0;
     display: flex; flex-direction: column;
   }
-}
-
-@media (min-width: 1280px) {
+  #tab-home .home-recent-card {
+    grid-column: 3 / 4;
+    margin-bottom: 0;
+    display: flex; flex-direction: column;
+  }
   #tab-home .pocket-carousel {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 }
 
