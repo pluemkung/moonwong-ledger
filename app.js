@@ -282,7 +282,7 @@ function applyTheme(theme) {
   }
   const desc = document.getElementById('themeModeDesc');
   if (desc) {
-    desc.textContent = isLight ? 'โหมดกลางวัน (Silver Mist Light)' : 'โหมดกลางคืน (Obsidian Dark)';
+    desc.textContent = isLight ? 'โหมดกลางวัน (Warm Alabaster)' : 'โหมดกลางคืน (Champagne Black)';
   }
 }
 
