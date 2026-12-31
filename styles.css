@@ -487,8 +487,15 @@ html[data-theme="light"] .balance-hero {
   position: relative;
   width: 34px; height: 34px; border-radius: 10px;
   flex-shrink: 0;
+  overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.brand-app-icon .brand-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; border-radius: inherit;
+  z-index: 2; background: #ffffff;
 }
 .brand-corner-dot {
   position: absolute; right: -2px; bottom: -2px;

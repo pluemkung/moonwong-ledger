@@ -14,13 +14,13 @@ function getAccountBrandIcon(acc, linkedColor) {
   const cornerDot = linkedColor ? `<span class="brand-corner-dot" style="--dot-color:${linkedColor}"></span>` : '';
 
   if (hay.includes('make') || type === 'make_pocket') {
-    return `<span class="brand-app-icon brand-make" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 17.5V7.5a1 1 0 0 1 1.7-.7L12 12.2l5.8-5.4a1 1 0 0 1 1.7.7v10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6.5" r="1.6" fill="#e6fff7"/></svg>${cornerDot}</span>`;
+    return `<span class="brand-app-icon brand-make" aria-hidden="true"><img src="./assets/icons/makebykbank.png" alt="" class="brand-img" onerror="this.remove()" /><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 17.5V7.5a1 1 0 0 1 1.7-.7L12 12.2l5.8-5.4a1 1 0 0 1 1.7.7v10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6.5" r="1.6" fill="#e6fff7"/></svg>${cornerDot}</span>`;
   }
   if (hay.includes('kbank') || hay.includes('k+') || hay.includes('กสิกร')) {
     return `<span class="brand-app-icon brand-kbank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6v12M6 12l6-6M8.8 9.4 13 18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 8.5v5M15 11h5" stroke="#d9f99d" stroke-width="2.2" stroke-linecap="round"/></svg>${cornerDot}</span>`;
   }
   if (hay.includes('true') || hay.includes('ทรู') || type === 'ewallet') {
-    return `<span class="brand-app-icon brand-true" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6.5" width="16" height="11" rx="2.8" stroke="#ffffff" stroke-width="2.1"/><path d="M14.5 12h5.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/><circle cx="14.5" cy="12" r="1.3" fill="#fff4e6"/></svg>${cornerDot}</span>`;
+    return `<span class="brand-app-icon brand-true" aria-hidden="true"><img src="./assets/icons/truemoney.png" alt="" class="brand-img" onerror="this.remove()" /><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6.5" width="16" height="11" rx="2.8" stroke="#ffffff" stroke-width="2.1"/><path d="M14.5 12h5.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/><circle cx="14.5" cy="12" r="1.3" fill="#fff4e6"/></svg>${cornerDot}</span>`;
   }
   if (hay.includes('dime') || hay.includes('stock') || hay.includes('หุ้น') || hay.includes('innovest') || type === 'investment') {
     return `<span class="brand-app-icon brand-stock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 16.5 9.5 11.5 13 14.8 19.5 7.5" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7.5h4v4" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${cornerDot}</span>`;
