@@ -415,17 +415,25 @@ function closeMobileSidebar() {
   if (bd) bd.classList.add('hidden');
 }
 
-// Stagger Entrance Animation (การ์ดทยอยลอยขึ้นทีละใบอย่างมีชีวิตเมื่อเปลี่ยนหน้า)
+// Stagger Entrance Animation (เฟดขึ้นนุ่มๆ แล้วคืนเลเยอร์ทันที กันบัคการ์ดดำบน Android Chrome)
 function animatePanelCards(panelId) {
   const panel = document.getElementById(panelId);
   if (!panel) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cards = panel.querySelectorAll('.balance-hero, .kpi-card, .card.ef-panel, .partner-owe-bar, .pocket-tile, .tx-item, .receipt-card');
+  const cards = panel.querySelectorAll('.balance-hero, .kpi-card, .card.ef-panel, .partner-owe-bar');
   cards.forEach((el, idx) => {
     el.classList.remove('stagger-card');
+    if (el._staggerTimer) clearTimeout(el._staggerTimer);
     void el.offsetWidth;
-    el.style.setProperty('--stagger-delay', `${Math.min(idx, 10) * 40}ms`);
+    const delay = Math.min(idx, 5) * 35;
+    el.style.setProperty('--stagger-delay', `${delay}ms`);
     el.classList.add('stagger-card');
+    const cleanup = () => {
+      el.classList.remove('stagger-card');
+      el.style.removeProperty('--stagger-delay');
+    };
+    el.addEventListener('animationend', cleanup, { once: true });
+    el._staggerTimer = setTimeout(cleanup, delay + 460);
   });
 }
 
@@ -891,9 +899,7 @@ function formatThaiFullDateBtn(iso) {
 function formatThaiMonthBtn(ym) {
   const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
   if (!m) return 'เลือกเดือน';
-  const isWide = window.innerWidth >= 640;
-  const list = isWide ? THAI_MONTHS_FULL : THAI_MONTHS_SHORT;
-  return `${list[Number(m[2]) - 1]} ${Number(m[1]) + 543}`;
+  return `${THAI_MONTHS_FULL[Number(m[2]) - 1]} ${Number(m[1]) + 543}`;
 }
 
 function syncDatePickerButtons() {
@@ -1240,7 +1246,7 @@ function getSelectOptionDecoration(selectId, optVal) {
 }
 
 function initUniversalSelectSheets() {
-  document.querySelectorAll('select:not(#txCategory)').forEach(sel => {
+  document.querySelectorAll('select:not(#txCategory):not(#dashBookFilter)').forEach(sel => {
     if (sel.dataset.sheetBound) return;
     sel.dataset.sheetBound = '1';
     sel.classList.add('native-select-hidden');

@@ -358,6 +358,8 @@ html[data-theme="light"] .ptr-indicator {
 
 /* ==================== TRUE LIQUID GLASS CARD ==================== */
 .card.ef-panel {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   max-width: 100%;
   background: var(--glass-gradient), var(--surface);
@@ -1177,58 +1179,60 @@ html[data-theme="light"] .cal-month-pill { background: #ffffff; color: var(--tex
 .date-ok-btn { background: var(--select-bg); color: var(--select-ink); min-height: 38px; padding: 7px 18px; }
 .date-ok-btn:hover { opacity: 0.92; background: var(--select-bg); }
 
-/* แบบที่ 3: Tappable Title Header (กดชื่อเดือนใหญ่ตรงๆ + ลูกศรข้างๆ + ปุ่มสมุดขอบมนคม 12px สูง 44px+) */
-.home-title-bar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; flex-wrap: nowrap;
+/* แถบเลือกเดือนหน้าหลักชิ้นเดียวสมมาตร (< | ธันวาคม 2569 ⌄ | > · ขอบมนคม 12px สูง 46px) */
+.home-month-dock {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   margin-bottom: 14px !important;
 }
-.month-headline-group { display: flex; align-items: center; min-width: 0; flex: 1 1 auto; }
-.home-title-bar .month-stepper-group {
-  display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%;
-}
-.home-title-bar .month-stepper-group .sheet-picker-btn.pill-picker-btn {
-  width: auto !important; flex: 0 1 auto; min-width: 0;
-  min-height: 46px; padding: 8px 12px;
+.home-month-dock .month-stepper-group {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-height: 46px;
   border-radius: 12px;
-  background: transparent;
-  border: 1px solid transparent;
-  box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
-  font-size: clamp(18px, 4.6vw, 23px); font-weight: 700; color: var(--text);
-}
-.home-title-bar .month-stepper-group .sheet-picker-btn.pill-picker-btn:hover,
-.home-title-bar .month-stepper-group .sheet-picker-btn.pill-picker-btn:active {
-  background: var(--surface); border-color: var(--border);
-}
-.home-title-bar .month-stepper-group .picker-cat-ico { display: none; }
-.home-title-bar .month-stepper-group .picker-chevron { width: 18px; height: 18px; color: var(--muted); }
-.home-title-bar .month-step-btn {
-  width: 38px; height: 38px; flex-shrink: 0;
-  border-radius: 10px;
+  background: var(--glass-gradient), var(--surface);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid var(--border);
-  background: var(--surface);
-  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-  color: var(--muted);
+  box-shadow: var(--glass-rim);
+  overflow: hidden;
+}
+@media (min-width: 900px) {
+  .home-month-dock { justify-content: flex-start; }
+  .home-month-dock .month-stepper-group { width: min(100%, 340px); }
+}
+.home-month-dock .month-step-btn {
+  width: 46px; height: 100%; min-height: 46px;
+  border: none; border-radius: 0;
+  background: transparent; color: var(--muted);
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer; touch-action: manipulation;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: background 0.14s ease, color 0.14s ease;
 }
-.home-title-bar .month-step-btn:hover { background: var(--surface-2); border-color: var(--border-light); color: var(--text); }
-.home-title-bar .month-step-btn svg { width: 17px; height: 17px; }
-.home-title-bar .home-bar-controls {
-  display: flex; align-items: center; flex-shrink: 0;
+.home-month-dock .month-step-btn:first-child { border-right: 1px solid var(--divider); }
+.home-month-dock .month-step-btn:last-child  { border-left: 1px solid var(--divider); }
+.home-month-dock .month-step-btn:hover { background: var(--surface-2); color: var(--text); }
+.home-month-dock .month-step-btn:active { background: var(--surface-2); }
+.home-month-dock .month-step-btn svg { width: 18px; height: 18px; }
+
+.home-month-dock .sheet-picker-btn.pill-picker-btn {
+  width: 100% !important; min-width: 0; max-width: none;
+  min-height: 46px; padding: 8px 14px;
+  border: none; border-radius: 0;
+  background: transparent; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  justify-content: center; gap: 8px;
+  font-size: 16px; font-weight: 600; color: var(--text);
 }
-.home-title-bar .home-bar-controls > .sheet-picker-btn.pill-picker-btn {
-  width: auto !important; min-width: clamp(104px, 28vw, 176px); max-width: 220px;
-  min-height: 44px; padding: 9px 13px;
-  border-radius: 12px; font-size: 14px; font-weight: 500;
-  white-space: nowrap;
-}
-@media (max-width: 640px) {
-  .filter-bar.home-title-bar { flex-direction: row !important; align-items: center; gap: 8px; }
-  .home-title-bar .month-step-btn { width: 34px; height: 38px; border-radius: 9px; }
-  .home-title-bar .month-stepper-group .sheet-picker-btn.pill-picker-btn { padding: 6px 8px; min-height: 44px; }
-}
+.home-month-dock .sheet-picker-btn.pill-picker-btn:hover { background: var(--surface-2); }
+.home-month-dock .picker-cat-ico { display: none; }
+.home-month-dock .picker-chevron { width: 16px; height: 16px; color: var(--muted); }
 
 /* Luxury Month Picker Popup / Bottom Sheet */
 .month-sheet-panel { max-width: 480px; }
@@ -1906,21 +1910,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 ::view-transition-old(root) { z-index: 1; }
 ::view-transition-new(root) { z-index: 9999; }
 
-/* Stagger Entrance Animation (การ์ดค่อยๆ ลอยขึ้นมาทีละใบอย่างมีชีวิตแบบ Apple HIG) */
+/* Stagger Entrance Animation (การ์ดค่อยๆ ลอยขึ้นแล้วคืนเลเยอร์ทันที ไม่ค้าง GPU บน Android) */
 @keyframes cardFadeUp {
   0% {
     opacity: 0;
-    transform: translateY(12px) scale(0.99);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 .stagger-card {
-  opacity: 0;
-  animation: cardFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--stagger-delay, 0ms);
+  animation: cardFadeUp 0.30s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
