@@ -418,19 +418,15 @@ html[data-theme="light"] .balance-hero {
 .hero-split-val.income { color: var(--income); }
 .hero-split-val.expense { color: var(--expense); }
 
-/* ==================== MAKE POCKET CARDS (Contained Swipe on Mobile · 2-Col Grid on Desktop) ==================== */
+/* ==================== POCKET CARDS (2-Col Grid ทั้งมือถือและคอม เห็นครบไม่ต้องปัดหา) ==================== */
 .pocket-carousel {
-  display: flex; gap: 10px;
-  width: 100%; max-width: 100%;
-  overflow-x: auto; scroll-snap-type: x mandatory;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
 }
-.pocket-carousel::-webkit-scrollbar { display: none; }
 .pocket-tile {
-  flex: 0 0 142px;
-  scroll-snap-align: start;
   display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
   padding: 12px;
   background: var(--input-bg);
