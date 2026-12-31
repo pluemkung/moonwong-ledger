@@ -1595,10 +1595,8 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
 
   .sidebar-brand {
     display: flex; align-items: center; gap: 12px;
-    padding: 20px 20px 14px;
+    padding: 20px 20px; border-bottom: 1px solid var(--divider);
   }
-  .sidebar-cta-wrap { padding: 0 12px 14px; border-bottom: 1px solid var(--divider); }
-  .sidebar-cta-btn { width: 100%; min-height: 42px; border-radius: 12px; font-size: 14.5px; }
   .side-nav { display: flex; flex-direction: column; gap: 5px; padding: 14px 12px; flex: 1; overflow-y: auto; }
   .side-nav .nav-item {
     flex-direction: row; justify-content: flex-start; gap: 12px;
