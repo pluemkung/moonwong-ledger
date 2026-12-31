@@ -431,7 +431,13 @@ html[data-theme="light"] .balance-hero {
 }
 .hero-top-row {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
+}
+.hero-title-group { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.hero-stat-ico.net {
+  background: rgba(255, 194, 26, 0.16);
+  border: 1px solid rgba(255, 194, 26, 0.36);
+  color: var(--accent-text);
 }
 .hero-balance-label {
   display: block; font-size: 13px; font-weight: 500; color: var(--muted);
@@ -1589,9 +1595,11 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
 
   .sidebar-brand {
     display: flex; align-items: center; gap: 12px;
-    padding: 20px 20px; border-bottom: 1px solid var(--divider);
+    padding: 20px 20px 14px;
   }
-  .side-nav { display: flex; flex-direction: column; gap: 5px; padding: 16px 12px; flex: 1; overflow-y: auto; }
+  .sidebar-cta-wrap { padding: 0 12px 14px; border-bottom: 1px solid var(--divider); }
+  .sidebar-cta-btn { width: 100%; min-height: 42px; border-radius: 12px; font-size: 14.5px; }
+  .side-nav { display: flex; flex-direction: column; gap: 5px; padding: 14px 12px; flex: 1; overflow-y: auto; }
   .side-nav .nav-item {
     flex-direction: row; justify-content: flex-start; gap: 12px;
     min-height: 44px; padding: 10px 14px; border-radius: 12px; font-size: 14.5px;
@@ -1608,7 +1616,12 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   html[data-theme="light"] .side-nav .nav-item.active {
     box-shadow: 0 6px 16px rgba(154, 129, 72, 0.22);
   }
-  .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--divider); }
+  .sidebar-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 16px; border-top: 1px solid var(--divider);
+  }
+  .sidebar-footer .sheet-status-btn { width: 34px; height: 34px; border-radius: 10px; }
+  .sidebar-footer .sheet-status-btn svg { width: 17px; height: 17px; }
   .sidebar-footnote { font-size: 11.5px; letter-spacing: 0.04em; color: var(--muted); }
 
   .top-tabs {
@@ -1973,8 +1986,17 @@ html[data-theme="light"] .launch-intro {
   animation: introWalletIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
 }
 .intro-moon-cut {
-  transform-origin: 112px 116px;
-  animation: introEclipseLock 0.54s cubic-bezier(0.22, 1.15, 0.36, 1) 0.26s both;
+  transform-origin: 152px 102px;
+  animation: introEclipseLock 0.54s cubic-bezier(0.22, 1.15, 0.36, 1) 0.24s both;
+}
+.intro-orb-dot {
+  transform-origin: 164px 92px;
+  opacity: 0;
+  animation: introOrbPop 0.38s cubic-bezier(0.22, 1.35, 0.36, 1) 0.46s forwards;
+}
+@keyframes introOrbPop {
+  0%   { opacity: 0; transform: scale(0.2); }
+  100% { opacity: 1; transform: scale(1); }
 }
 .intro-pulse-ring {
   position: absolute; inset: -6px; border-radius: 26px;

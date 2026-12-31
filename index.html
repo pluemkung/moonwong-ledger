@@ -9,13 +9,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Lunar</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=43" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=52" />
   <link rel="icon" href="./assets/icons/favicon.ico" sizes="48x48" />
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=51" />
+  <link rel="stylesheet" href="./styles.css?v=52" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -26,28 +26,16 @@
         <span class="intro-pulse-ring"></span>
         <svg class="intro-logo-svg" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="introBgGrad" x1="0.1" y1="1" x2="0.9" y2="0">
-              <stop offset="0" stop-color="#111113"/>
-              <stop offset="1" stop-color="#232328"/>
-            </linearGradient>
-            <linearGradient id="introGoldGrad" x1="0.1" y1="0" x2="0.9" y2="1">
-              <stop offset="0" stop-color="#f8df7b"/>
-              <stop offset="0.5" stop-color="#ffc21a"/>
-              <stop offset="1" stop-color="#a87b16"/>
-            </linearGradient>
-            <mask id="introWalletMask">
+            <mask id="introCrescentMask">
               <rect width="256" height="256" fill="#000"/>
-              <g transform="translate(128 128) scale(.8) translate(-128 -128)">
-                <path fill="#fff" d="M58 56H198a30 30 0 0 1 30 30V170a30 30 0 0 1 -30 30H58a30 30 0 0 1 -30 -30V86a30 30 0 0 1 30 -30Z"/>
-                <path fill="#000" d="M228 122H172a16 16 0 0 0 -16 16V146a16 16 0 0 0 16 16H228Z"/>
-                <path fill="#fff" d="M163 142a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-                <path class="intro-moon-cut" fill="#000" d="M88.60 81.21A47 47 0 1 0 137.01 144.51A40 40 0 0 1 88.60 81.21Z"/>
-              </g>
+              <circle cx="122" cy="132" r="68" fill="#fff"/>
+              <circle class="intro-moon-cut" cx="152" cy="102" r="56" fill="#000"/>
             </mask>
           </defs>
-          <rect class="intro-tile-bg" width="256" height="256" rx="58" fill="url(#introBgGrad)"/>
-          <rect class="intro-tile-stroke" x="3" y="3" width="250" height="250" rx="55" stroke="#ffc21a" stroke-width="4.5"/>
-          <rect class="intro-wallet-fill" width="256" height="256" fill="url(#introGoldGrad)" mask="url(#introWalletMask)"/>
+          <rect class="intro-tile-bg" width="256" height="256" rx="56" fill="#0e0e11"/>
+          <rect class="intro-tile-stroke" x="3" y="3" width="250" height="250" rx="53" stroke="#ffc21a" stroke-width="3.5"/>
+          <rect class="intro-wallet-fill" width="256" height="256" fill="#ffc21a" mask="url(#introCrescentMask)"/>
+          <circle class="intro-orb-dot" cx="164" cy="92" r="13" fill="#ffc21a"/>
         </svg>
         <span class="intro-shimmer"></span>
       </div>
@@ -62,11 +50,18 @@
     <aside id="sidebar" class="sidebar">
       <div class="ef-accent-bar"></div>
       <div class="sidebar-brand">
-        <div class="brand-mark"><img src="./icon.svg?v=43" alt="Lunar" class="brand-logo-img" /></div>
+        <div class="brand-mark"><img src="./icon.svg?v=52" alt="Lunar" class="brand-logo-img" /></div>
         <div>
           <div class="brand-title">Lunar</div>
           <div class="brand-sub">สมุดบัญชีส่วนตัว</div>
         </div>
+      </div>
+
+      <div class="sidebar-cta-wrap">
+        <button id="btnQuickJumpAdd" class="btn-ef-primary-sm sidebar-cta-btn" title="จดรายการใหม่">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>จดรายการใหม่</span>
+        </button>
       </div>
 
       <nav class="side-nav" aria-label="เมนูหลัก">
@@ -98,49 +93,16 @@
 
       <div class="sidebar-footer">
         <div class="sidebar-footnote">Lunar · Private Ledger</div>
+        <button id="syncBadge" type="button" class="icon-btn sheet-status-btn offline" title="ยังไม่เชื่อมต่อชีท" aria-label="สถานะชีท: ยังไม่เชื่อมต่อ">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
+        </button>
       </div>
     </aside>
 
     <!-- ==================== พื้นที่หลัก ==================== -->
     <div class="app-shell">
       <div class="ef-accent-bar mobile-only"></div>
-
-      <!-- Sticky Header (แสดงเฉพาะบนคอม — มือถือตัดออกให้เต็มจอ) -->
-      <div class="sticky-header desktop-header">
-        <header class="topbar">
-          <div class="brand">
-            <button id="btnToggleSidebar" class="icon-btn desktop-only" title="สลับเมนูด้านซ้าย / แถบด้านบน" aria-label="สลับรูปแบบเมนู" aria-expanded="true">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-            </button>
-            <div class="brand-mark mobile-only" aria-hidden="true"><img src="./icon.svg?v=43" alt="" class="brand-logo-img" /></div>
-            <div>
-              <h1 id="pageTitle" class="brand-title">หน้าหลัก</h1>
-            </div>
-          </div>
-          <div class="topbar-actions">
-            <button id="syncBadge" type="button" class="icon-btn sheet-status-btn offline" title="ยังไม่เชื่อมต่อชีท" aria-label="สถานะชีท: ยังไม่เชื่อมต่อ">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
-            </button>
-            <button id="btnTopSettings" class="icon-btn mobile-only" title="ตั้งค่า" aria-label="ตั้งค่า">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.83 2.83-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-4v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06-2.83-2.83.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06L7.04 4.3l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3h4v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.83 2.83-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21v4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
-            </button>
-            <button id="btnQuickJumpAdd" class="btn-ef-primary-sm desktop-only" title="จดรายการใหม่">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg>
-              <span>จดรายการ</span>
-            </button>
-          </div>
-        </header>
-
-        <!-- แถบ Tab ด้านบน: แสดงเฉพาะบนคอมตอนพับ Slide Bar ซ้ายเก็บ (ไม่ซ้ำกับแถบซ้าย และไม่แสดงบนมือถือ) -->
-        <nav class="top-tabs desktop-collapsed-only" role="tablist" aria-label="แท็บนำทางด้านบน">
-          <button class="nav-item top-tab active" role="tab" aria-selected="true" data-tab="home">หน้าหลัก</button>
-          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="add">จดรายการ</button>
-          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="history">รายการทั้งหมด</button>
-          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="receipts">คลังสลิป</button>
-          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="tax">คำนวณภาษี</button>
-          <button class="nav-item top-tab" role="tab" aria-selected="false" data-tab="settings">ตั้งค่า</button>
-        </nav>
-      </div>
+      <span id="pageTitle" class="hidden" aria-hidden="true">หน้าหลัก</span>
 
       <main class="main-content">
 
@@ -149,7 +111,7 @@
           <!-- แถบเครื่องมือจิ๋วเฉพาะมือถือ (ชื่อแบรนด์ + สถานะชีท + สลับโหมดสีน้ำ) -->
           <div class="mobile-home-tools mobile-only">
             <div class="brand">
-              <div class="brand-mark" aria-hidden="true"><img src="./icon.svg?v=43" alt="" class="brand-logo-img" /></div>
+              <div class="brand-mark" aria-hidden="true"><img src="./icon.svg?v=52" alt="" class="brand-logo-img" /></div>
               <strong class="brand-title">Lunar</strong>
             </div>
             <div class="topbar-actions">
@@ -183,7 +145,12 @@
           <div class="balance-hero">
             <div class="hero-main-col">
               <div class="hero-top-row">
-                <span class="hero-balance-label">คงเหลือสุทธิเดือนนี้</span>
+                <span class="hero-title-group">
+                  <span class="hero-stat-ico net" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/></svg>
+                  </span>
+                  <span class="hero-balance-label">คงเหลือสุทธิเดือนนี้</span>
+                </span>
                 <span class="hero-chip">ภาพรวม</span>
               </div>
               <strong id="kpiNet" class="hero-balance-val">฿0</strong>
@@ -197,7 +164,7 @@
             <div class="hero-split-row">
               <div class="hero-stat-well">
                 <span class="hero-stat-ico income" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M17 17H7V7"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
                 </span>
                 <div class="hero-split-item">
                   <span class="hero-split-label">รายรับเดือนนี้</span>
@@ -206,7 +173,7 @@
               </div>
               <div class="hero-stat-well">
                 <span class="hero-stat-ico expense" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M5 19h14"/></svg>
                 </span>
                 <div class="hero-split-item">
                   <span class="hero-split-label">รายจ่ายเดือนนี้</span>
@@ -1019,6 +986,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=51"></script>
+  <script src="./app.js?v=52"></script>
 </body>
 </html>
