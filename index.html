@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=28" />
+  <link rel="stylesheet" href="./styles.css?v=29" />
 </head>
 <body>
   <div class="layout">
@@ -232,8 +232,15 @@
                 </div>
 
                 <div id="categoryField" class="field">
-                  <label for="txCategory">หมวดหมู่</label>
-                  <select id="txCategory" class="color-select"></select>
+                  <label for="btnPickCategory">หมวดหมู่</label>
+                  <select id="txCategory" class="hidden" aria-hidden="true" tabindex="-1"></select>
+                  <button type="button" id="btnPickCategory" class="sheet-picker-btn" aria-haspopup="dialog" aria-controls="categorySheet">
+                    <span class="sheet-picker-left">
+                      <span id="txCatDot" class="picker-dot"></span>
+                      <span id="txCatLabel">เลือกหมวดหมู่</span>
+                    </span>
+                    <svg class="picker-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
                 </div>
               </div>
 
@@ -794,6 +801,20 @@
     </div>
   </div>
 
+  <!-- Bottom Sheet: เลือกหมวดหมู่ (สไลด์ขึ้นจากด้านล่างแบบแอปเนทีฟ) -->
+  <div id="categorySheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="catSheetTitle">
+    <div class="bottom-sheet-panel">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="bottom-sheet-head">
+        <strong id="catSheetTitle">เลือกหมวดหมู่</strong>
+        <button type="button" class="icon-btn" data-close-modal="categorySheet" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="categorySheetGrid" class="sheet-cat-grid"></div>
+    </div>
+  </div>
+
   <button id="btnToTop" class="to-top hidden" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
@@ -803,6 +824,6 @@
     <span id="ptrText">ลากลงเพื่อรีเฟรช</span>
   </div>
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=28"></script>
+  <script src="./app.js?v=29"></script>
 </body>
 </html>

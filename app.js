@@ -736,17 +736,18 @@ function bindEvents() {
     });
   });
 
-  // ปิด Popup Modal ทั้งหมด
+  // ปิด Popup Modal และ Bottom Sheet ทั้งหมด
+  on('btnPickCategory', 'click', () => { renderCategoryChips(); openModal('categorySheet'); });
   document.querySelectorAll('[data-close-modal]').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
   });
-  ['bookModal', 'catModal', 'accModal'].forEach(id => {
+  ['bookModal', 'catModal', 'accModal', 'categorySheet'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      ['bookModal', 'catModal', 'accModal'].forEach(closeModal);
+      ['bookModal', 'catModal', 'accModal', 'categorySheet'].forEach(closeModal);
       closeLightbox();
     }
   });
@@ -848,6 +849,41 @@ function renderCategoryChips() {
   sel.innerHTML = filtered.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
   sel.value = selectedCatId;
   updateSelectColors();
+
+  // อัปเดตปุ่มเปิด Bottom Sheet + รายการในแผ่นสไลด์เลือกหมวดหมู่
+  const activeCat = filtered.find(c => c.id === selectedCatId);
+  const dotEl = document.getElementById('txCatDot');
+  const lblEl = document.getElementById('txCatLabel');
+  if (dotEl) dotEl.style.setProperty('--dot-color', getCatColor(activeCat));
+  if (lblEl) lblEl.textContent = activeCat ? activeCat.name : 'เลือกหมวดหมู่';
+
+  const sheetTitle = document.getElementById('catSheetTitle');
+  if (sheetTitle) sheetTitle.textContent = currentType === 'income' ? 'เลือกหมวดรายรับ' : 'เลือกหมวดรายจ่าย';
+
+  const grid = document.getElementById('categorySheetGrid');
+  if (grid) {
+    grid.innerHTML = filtered.map(c => {
+      const isSelected = c.id === selectedCatId;
+      const color = getCatColor(c);
+      return `
+        <button type="button" class="sheet-cat-item ${isSelected ? 'active' : ''}" data-pick-cat="${c.id}">
+          <span class="sheet-cat-left">
+            <span class="picker-dot" style="--dot-color:${color}"></span>
+            <span class="sheet-cat-name">${escapeHtml(c.name)}</span>
+          </span>
+          ${isSelected ? `<svg class="sheet-cat-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+        </button>
+      `;
+    }).join('');
+    grid.querySelectorAll('[data-pick-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedCatId = btn.dataset.pickCat;
+        sel.value = selectedCatId;
+        renderCategoryChips();
+        closeModal('categorySheet');
+      });
+    });
+  }
 }
 
 function renderDropdowns() {
