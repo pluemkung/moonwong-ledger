@@ -876,6 +876,11 @@ function syncDatePickerButtons() {
   if (dashMonth && mBtn) {
     mBtn.querySelector('.picker-val').textContent = formatThaiMonthBtn(dashMonth.value);
   }
+  const periodLabel = document.getElementById('homeActivePeriodLabel');
+  if (dashMonth && periodLabel) {
+    const pm = /^(\d{4})-(\d{2})$/.exec(String(dashMonth.value || ''));
+    if (pm) periodLabel.textContent = `${THAI_MONTHS_FULL[Number(pm[2]) - 1]} ${Number(pm[1]) + 543}`;
+  }
 }
 
 function initThaiDatePickers() {
@@ -1075,17 +1080,66 @@ function initThaiDatePickers() {
     closeModal('dateSheet');
   });
 
-  // Month Sheet (เลือกเดือนหน้าหลัก)
+  // Month Sheet (Luxury Quick Month Picker + Stepper ซ้าย/ขวาบนคอม)
   let monthViewYear = new Date().getFullYear();
   let activeMonthInput = null;
 
+  const shiftDashMonth = (delta) => {
+    const dm = document.getElementById('dashMonth');
+    if (!dm) return;
+    const m = /^(\d{4})-(\d{2})$/.exec(String(dm.value || ''));
+    const d = m ? new Date(Number(m[1]), Number(m[2]) - 1 + delta, 1) : new Date();
+    dm.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    dm.dispatchEvent(new Event('change', { bubbles: true }));
+    syncDatePickerButtons();
+  };
+  on('btnHomeMonthPrev', 'click', () => shiftDashMonth(-1));
+  on('btnHomeMonthNext', 'click', () => shiftDashMonth(1));
+
   const renderMonthSheet = () => {
-    document.getElementById('monthSheetYear').textContent = String(monthViewYear + 543);
     const curYm = activeMonthInput ? activeMonthInput.value : '';
+    const now = new Date();
+    const nowYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const titleEl = document.getElementById('monthSheetTitle');
+    if (titleEl) {
+      const cm = /^(\d{4})-(\d{2})$/.exec(String(curYm || ''));
+      titleEl.textContent = cm ? `${THAI_MONTHS_FULL[Number(cm[2]) - 1]} ${Number(cm[1]) + 543}` : `ปี ${monthViewYear + 543}`;
+    }
+
+    // แท็บเลือกปี 3 ปีเรียงกัน (ปีก่อน · ปีนี้ · ปีหน้า)
+    const yearTabs = document.getElementById('monthYearTabs');
+    if (yearTabs) {
+      const years = [monthViewYear - 1, monthViewYear, monthViewYear + 1];
+      yearTabs.innerHTML = years.map(y =>
+        `<button type="button" class="month-year-tab ${y === monthViewYear ? 'active' : ''}" data-pick-yr="${y}">${y + 543}</button>`
+      ).join('');
+      yearTabs.querySelectorAll('[data-pick-yr]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          monthViewYear = Number(btn.dataset.pickYr);
+          renderMonthSheet();
+        });
+      });
+    }
+
+    // ตรวจว่าเดือนไหนมีรายการจดไว้แล้วเพื่อติดจุดสีทอง
+    const activeMonths = new Set(
+      (state.transactions || []).map(t => String(t.date || '').slice(0, 7))
+    );
+
     const grid = document.getElementById('monthSheetGrid');
     grid.innerHTML = THAI_MONTHS_SHORT.map((lbl, idx) => {
-      const ym = `${monthViewYear}-${String(idx + 1).padStart(2, '0')}`;
-      return `<button type="button" class="cal-month-pill ${ym === curYm ? 'active' : ''}" data-ym="${ym}">${lbl}</button>`;
+      const mm = String(idx + 1).padStart(2, '0');
+      const ym = `${monthViewYear}-${mm}`;
+      const isAct = ym === curYm;
+      const isNow = ym === nowYm;
+      const hasData = activeMonths.has(ym);
+      return `
+        <button type="button" class="month-tile ${isAct ? 'active' : ''} ${isNow ? 'is-now' : ''}" data-ym="${ym}">
+          ${hasData ? '<span class="month-tile-dot" aria-hidden="true"></span>' : ''}
+          <span class="month-tile-num">${mm}</span>
+          <span class="month-tile-name">${lbl}</span>
+        </button>
+      `;
     }).join('');
     grid.querySelectorAll('[data-ym]').forEach(b => {
       b.addEventListener('click', () => {
@@ -1109,6 +1163,16 @@ function initThaiDatePickers() {
 
   on('btnMonthYearPrev', 'click', () => { monthViewYear--; renderMonthSheet(); });
   on('btnMonthYearNext', 'click', () => { monthViewYear++; renderMonthSheet(); });
+  on('btnMonthJumpToday', 'click', () => {
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    if (activeMonthInput) {
+      activeMonthInput.value = ym;
+      activeMonthInput.dispatchEvent(new Event('change', { bubbles: true }));
+      syncDatePickerButtons();
+    }
+    closeModal('monthSheet');
+  });
   syncDatePickerButtons();
 }
 

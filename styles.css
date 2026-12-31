@@ -1173,6 +1173,102 @@ html[data-theme="light"] .cal-month-pill { background: #ffffff; color: var(--tex
 .date-ok-btn { background: var(--select-bg); color: var(--select-ink); min-height: 38px; padding: 7px 18px; }
 .date-ok-btn:hover { opacity: 0.92; background: var(--select-bg); }
 
+.home-bar-controls { display: contents; }
+.month-stepper-group { display: contents; }
+
+/* Luxury Month Picker Popup / Bottom Sheet */
+.month-sheet-panel { max-width: 480px; }
+.month-sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 2px 2px 14px;
+  border-bottom: 1px solid var(--divider);
+  margin-bottom: 14px;
+}
+.month-sheet-current { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+.month-sheet-head-actions { display: inline-flex; align-items: center; gap: 8px; }
+.month-today-pill {
+  min-height: 34px; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid rgba(255, 194, 26, 0.45);
+  background: rgba(255, 194, 26, 0.14);
+  color: var(--accent-text);
+  font-family: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; touch-action: manipulation;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.month-today-pill:hover { background: rgba(255, 194, 26, 0.24); }
+.month-today-pill:active { transform: scale(0.96); }
+
+.month-year-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 14px;
+}
+.month-year-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1;
+  background: var(--input-bg); border: 1px solid var(--border);
+  padding: 4px; border-radius: 12px;
+}
+.month-year-tab {
+  min-height: 34px; border: none; border-radius: 9px;
+  background: transparent; color: var(--muted);
+  font-family: 'Inter', 'Kanit', sans-serif; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+}
+.month-year-tab:hover { color: var(--text); }
+.month-year-tab.active {
+  background: var(--select-bg); color: var(--select-ink);
+}
+
+.month-tile-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px;
+}
+@media (min-width: 768px) {
+  .month-tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+}
+.month-tile {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 60px; padding: 10px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: inherit; cursor: pointer; touch-action: manipulation;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+}
+html[data-theme="light"] .month-tile { background: #ffffff; }
+.month-tile:hover { border-color: var(--border-light); transform: translateY(-1px); }
+.month-tile:active { transform: scale(0.96); }
+.month-tile-num {
+  font-family: 'Inter', sans-serif; font-size: 10.5px; font-weight: 600;
+  color: var(--muted); opacity: 0.72; letter-spacing: 0.04em;
+}
+.month-tile-name { font-size: 15px; font-weight: 600; line-height: 1.2; }
+.month-tile-dot {
+  position: absolute; top: 8px; right: 8px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--select-bg);
+  box-shadow: 0 0 8px rgba(255, 194, 26, 0.7);
+}
+.month-tile.is-now { border-color: rgba(255, 194, 26, 0.48); }
+.month-tile.active {
+  background: var(--select-bg); border-color: var(--select-bg);
+  color: var(--select-ink);
+  box-shadow: 0 8px 22px -6px rgba(255, 194, 26, 0.46);
+}
+.month-tile.active .month-tile-num { color: var(--select-ink); opacity: 0.72; }
+.month-tile.active .month-tile-dot { background: var(--select-ink); box-shadow: none; }
+
+.month-sheet-legend {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  margin-top: 14px; padding-top: 10px;
+  border-top: 1px solid var(--divider);
+  font-size: 12px; color: var(--muted);
+}
+.month-legend-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--select-bg);
+}
+
 /* ==================== SETTINGS COMPACT GLASS GRIDS & SWATCHES ==================== */
 .theme-pref-card { padding: 14px 18px !important; }
 .theme-pref-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; }
@@ -1589,7 +1685,7 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   .receipt-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
 }
 
-/* ==================== WIDE DESKTOP 3-COLUMN BENTO DASHBOARD (>= 1080px) ==================== */
+/* ==================== WIDE DESKTOP 3×2 SWISS BENTO DASHBOARD (>= 1080px) ==================== */
 @media (min-width: 1080px) {
   #tab-home.active {
     display: grid;
@@ -1599,18 +1695,80 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   }
   #tab-home .home-pill-bar {
     grid-column: 1 / -1;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
     margin-bottom: 0;
   }
-  #tab-home .balance-hero {
-    grid-column: 1 / -1;
-    margin-bottom: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
-    column-gap: 32px;
-    padding: 22px 28px;
+  #tab-home .home-bar-lead {
+    display: flex; align-items: baseline; gap: 10px;
   }
-  #tab-home .balance-hero .hero-ratio-track { margin-bottom: 0; }
+  .home-bar-kicker { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .home-bar-period { font-size: 19px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+  #tab-home .home-bar-controls {
+    display: flex; align-items: center; gap: 10px;
+  }
+  #tab-home .month-stepper-group {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    box-shadow: var(--glass-rim);
+  }
+  #tab-home .month-stepper-group .sheet-picker-btn.pill-picker-btn {
+    border: none; background: transparent; box-shadow: none; backdrop-filter: none;
+    min-width: 132px; min-height: 34px; padding: 4px 10px;
+  }
+  .month-step-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: transparent; color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.14s ease, color 0.14s ease;
+  }
+  .month-step-btn:hover { background: var(--surface-2); color: var(--text); }
+  .month-step-btn svg { width: 16px; height: 16px; }
+
+  /* Row 1: แตก .balance-hero เป็น 3 การ์ด KPI เสมอกันตรงกับ 3 คอลัมน์ Bento ด้านล่างเป๊ะ! */
+  #tab-home .balance-hero,
+  #tab-home .hero-split-row {
+    display: contents;
+  }
+  #tab-home .hero-main-col {
+    grid-column: 1 / 2;
+    background:
+      radial-gradient(circle 200px at 96% 8%, rgba(255, 194, 26, 0.24), transparent 72%),
+      var(--glass-gradient),
+      var(--surface);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: var(--card-shadow), var(--glass-rim);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  #tab-home .hero-balance-val { font-size: 38px; margin-bottom: 12px; }
+  #tab-home .hero-ratio-track { margin-bottom: 0; }
+
+  #tab-home .hero-stat-well {
+    background: var(--glass-gradient), var(--surface);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: var(--card-shadow), var(--glass-rim);
+    flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  #tab-home .hero-stat-well:hover { transform: translateY(-2px); border-color: var(--border-light); }
+  #tab-home .hero-stat-well:first-child { grid-column: 2 / 3; }
+  #tab-home .hero-stat-well:last-child  { grid-column: 3 / 4; }
+  #tab-home .hero-stat-ico { width: 38px; height: 38px; border-radius: 12px; }
+  #tab-home .hero-stat-ico svg { width: 19px; height: 19px; }
+  #tab-home .hero-split-label { font-size: 13px; margin-bottom: 2px; }
+  #tab-home .hero-split-val { font-size: 32px; }
+
   #tab-home .partner-owe-bar {
     grid-column: 1 / -1;
     margin-bottom: 0;

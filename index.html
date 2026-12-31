@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=47" />
+  <link rel="stylesheet" href="./styles.css?v=48" />
 </head>
 <body>
   <div class="layout">
@@ -122,10 +122,24 @@
           </div>
 
           <div class="filter-bar filter-bar-pair home-pill-bar">
-            <input id="dashMonth" type="month" aria-label="เลือกเดือน" />
-            <select id="dashBookFilter" aria-label="กรองตามสมุด">
-              <option value="all">ทุกสมุด</option>
-            </select>
+            <div class="home-bar-lead desktop-only">
+              <span class="home-bar-kicker">ภาพรวมการเงิน</span>
+              <span id="homeActivePeriodLabel" class="home-bar-period">ธันวาคม 2569</span>
+            </div>
+            <div class="home-bar-controls">
+              <div class="month-stepper-group">
+                <button type="button" id="btnHomeMonthPrev" class="month-step-btn desktop-only" title="เดือนก่อนหน้า" aria-label="เดือนก่อนหน้า">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <input id="dashMonth" type="month" aria-label="เลือกเดือน" />
+                <button type="button" id="btnHomeMonthNext" class="month-step-btn desktop-only" title="เดือนถัดไป" aria-label="เดือนถัดไป">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+              <select id="dashBookFilter" aria-label="กรองตามสมุด">
+                <option value="all">ทุกสมุด</option>
+              </select>
+            </div>
           </div>
 
           <div class="balance-hero">
@@ -882,26 +896,36 @@
     </div>
   </div>
 
-  <!-- Bottom Sheet: เลือกเดือนบนหน้าหลัก -->
-  <div id="monthSheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="monthSheetYear">
-    <div class="bottom-sheet-panel date-sheet-panel">
+  <!-- Bottom Sheet / Desktop Popup: เลือกเดือนบนหน้าหลัก (Luxury Quick Month Picker) -->
+  <div id="monthSheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="monthSheetTitle">
+    <div class="bottom-sheet-panel month-sheet-panel">
       <div class="sheet-grabber" aria-hidden="true"></div>
-      <div class="bottom-sheet-head">
-        <strong>เลือกเดือน</strong>
-        <button type="button" class="icon-btn" data-close-modal="monthSheet" aria-label="ปิด">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
+      <div class="month-sheet-head">
+        <div>
+          <div class="date-sheet-overline">เลือกช่วงเวลา</div>
+          <strong id="monthSheetTitle" class="month-sheet-current">ธันวาคม 2569</strong>
+        </div>
+        <div class="month-sheet-head-actions">
+          <button type="button" id="btnMonthJumpToday" class="month-today-pill">เดือนนี้</button>
+          <button type="button" class="icon-btn" data-close-modal="monthSheet" aria-label="ปิด">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="cal-year-row" style="margin-bottom:12px;">
+      <div class="month-year-bar">
         <button type="button" id="btnMonthYearPrev" class="icon-btn cal-arrow-btn" aria-label="ปีก่อนหน้า">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <strong id="monthSheetYear">2569</strong>
+        <div id="monthYearTabs" class="month-year-tabs" role="tablist" aria-label="เลือกปี"></div>
         <button type="button" id="btnMonthYearNext" class="icon-btn cal-arrow-btn" aria-label="ปีถัดไป">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
-      <div id="monthSheetGrid" class="cal-month-grid"></div>
+      <div id="monthSheetGrid" class="month-tile-grid"></div>
+      <div class="month-sheet-legend">
+        <span class="month-legend-dot" aria-hidden="true"></span>
+        <span>มีรายการที่บันทึกไว้ในเดือนนี้</span>
+      </div>
     </div>
   </div>
 
@@ -957,6 +981,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=47"></script>
+  <script src="./app.js?v=48"></script>
 </body>
 </html>
