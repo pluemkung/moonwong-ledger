@@ -125,38 +125,36 @@ body {
   line-height: 1.45;
 }
 
-/* แสงสตูดิโอนิ่งเรียบหรูหลังกระจกฝ้า (ไม่ฟุ้งสีรุ้ง AI — แต่ทำให้แผ่นกระจกสะท้อนมิติจริง) */
-/* Luxury Emerald Aurora Gradient (ลอยนุ่มๆ 60fps หลังกระจกฝ้า โทนเขียวมรกต-ทีลหรูหรา) */
+/* VisionOS Minimalist Monochrome Penthouse Backdrop (ขาว-เทาจางๆ หลังกระจกฝ้า สลับกลางวัน/กลางคืนอัตโนมัติ) */
 body::before,
 body::after {
   content: '';
   position: fixed;
-  inset: -12%;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  filter: blur(76px);
-  will-change: transform;
 }
 body::before {
-  background:
-    radial-gradient(circle 340px at 82% 14%, var(--aurora-1), transparent 72%),
-    radial-gradient(circle 300px at 14% 24%, var(--aurora-2), transparent 72%);
-  animation: auroraDriftA 22s ease-in-out infinite alternate;
+  background: url('./assets/bg/lounge-dark.jpg') center center / cover no-repeat;
+  opacity: 0.42;
+  filter: grayscale(100%) contrast(1.04) blur(1.5px);
+  transform: scale(1.02);
+  transition: opacity 0.35s ease;
 }
 body::after {
   background:
-    radial-gradient(circle 320px at 46% 90%, var(--aurora-3), transparent 72%);
-  animation: auroraDriftB 28s ease-in-out infinite alternate;
+    radial-gradient(circle 340px at 84% 12%, rgba(255, 194, 26, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(6, 6, 8, 0.46) 0%, rgba(6, 6, 8, 0.62) 100%);
 }
-@keyframes auroraDriftA {
-  0%   { transform: translate3d(-3%, -2%, 0) scale(1); }
-  50%  { transform: translate3d(4%, 3%, 0) scale(1.06); }
-  100% { transform: translate3d(-2%, 5%, 0) scale(1.02); }
+html[data-theme="light"] body::before {
+  background: url('./assets/bg/lounge-light.jpg') center center / cover no-repeat;
+  opacity: 0.56;
+  filter: grayscale(100%) brightness(1.04) blur(1.5px);
 }
-@keyframes auroraDriftB {
-  0%   { transform: translate3d(3%, 2%, 0) scale(1.04); }
-  50%  { transform: translate3d(-4%, -3%, 0) scale(1); }
-  100% { transform: translate3d(2%, -4%, 0) scale(1.07); }
+html[data-theme="light"] body::after {
+  background:
+    radial-gradient(circle 340px at 84% 12%, rgba(255, 194, 26, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(243, 244, 246, 0.38) 0%, rgba(243, 244, 246, 0.56) 100%);
 }
 
 /* Pull-to-Refresh Indicator บนมือถือ (ใหญ่ ชัด ไม่กลืนพื้นหลัง + เปลี่ยนสีเมื่อพร้อมปล่อย) */
