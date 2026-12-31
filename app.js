@@ -23,7 +23,7 @@ function getAccountBrandIcon(acc, linkedColor) {
     return `<span class="brand-app-icon brand-true brand-photo" aria-hidden="true"><img src="./assets/icons/truewallet.jpg" alt="" class="brand-img brand-img-true" onerror="this.remove()" /><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6.5" width="16" height="11" rx="2.8" stroke="#ffffff" stroke-width="2.1"/><path d="M14.5 12h5.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/><circle cx="14.5" cy="12" r="1.3" fill="#fff4e6"/></svg>${cornerDot}</span>`;
   }
   if (hay.includes('dime') || hay.includes('stock') || hay.includes('หุ้น') || hay.includes('innovest') || type === 'investment') {
-    return `<span class="brand-app-icon brand-stock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 16.5 9.5 11.5 13 14.8 19.5 7.5" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7.5h4v4" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${cornerDot}</span>`;
+    return `<span class="brand-app-icon brand-stock brand-photo-dark" aria-hidden="true"><img src="./assets/icons/dime.png" alt="" class="brand-img brand-img-dime" onerror="this.remove()" /><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 16.5 9.5 11.5 13 14.8 19.5 7.5" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7.5h4v4" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${cornerDot}</span>`;
   }
   if (hay.includes('cash') || hay.includes('เงินสด') || type === 'cash') {
     return `<span class="brand-app-icon brand-cash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="7" width="17" height="10" rx="2.2" stroke="#a7f3d0" stroke-width="2"/><circle cx="12" cy="12" r="2.6" stroke="#a7f3d0" stroke-width="2"/></svg>${cornerDot}</span>`;
@@ -33,9 +33,10 @@ function getAccountBrandIcon(acc, linkedColor) {
 
 function displayAccountName(acc) {
   if (!acc) return '';
-  return acc.type === 'make_pocket'
-    ? String(acc.name || '').replace(/^MAKE\s*Pocket\s*:\s*/i, '')
-    : String(acc.name || '');
+  let name = String(acc.name || '');
+  if (acc.type === 'make_pocket') name = name.replace(/^MAKE\s*Pocket\s*:\s*/i, '');
+  if (acc.id === 'stock_port' || acc.type === 'investment') name = name.replace(/\s*\(Dime\/InnovestX\)/i, '');
+  return name.trim();
 }
 
 function getAccountBrandColor(acc) {
@@ -138,7 +139,7 @@ const DEFAULT_DATA = {
     { id: 'make_invest', name: 'MAKE Pocket: รอลงทุน/หุ้น', type: 'make_pocket', initial_balance: 0 },
     { id: 'make_tax', name: 'MAKE Pocket: กันเงินภาษี', type: 'make_pocket', initial_balance: 0 },
     { id: 'truemoney', name: 'TrueMoney Wallet', type: 'ewallet', initial_balance: 0 },
-    { id: 'stock_port', name: 'พอร์ตหุ้น (Dime/InnovestX)', type: 'investment', initial_balance: 0 },
+    { id: 'stock_port', name: 'พอร์ตหุ้น', type: 'investment', initial_balance: 0 },
     { id: 'cash', name: 'เงินสด', type: 'cash', initial_balance: 0 },
   ],
   transactions: [],
