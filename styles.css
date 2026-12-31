@@ -1240,10 +1240,12 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
-    padding-bottom: calc(106px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 0;
   }
   .desktop-header, .sidebar, .sidebar-backdrop { display: none !important; }
-  .main-content { padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 24px; }
+  .main-content {
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(142px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (min-width: 900px) {
