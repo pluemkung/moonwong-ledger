@@ -1455,6 +1455,20 @@ function renderHome() {
   animateBaht('kpiExpense', exp);
   animateBaht('kpiNet', inc - exp);
 
+  // อัปเดตแถบสัดส่วนรายรับ-รายจ่ายในการ์ดยอดสุทธิ
+  const rInc = document.getElementById('heroRatioInc');
+  const rExp = document.getElementById('heroRatioExp');
+  if (rInc && rExp) {
+    const total = inc + exp;
+    if (total <= 0) {
+      rInc.style.width = '0%';
+      rExp.style.width = '0%';
+    } else {
+      rInc.style.width = ((inc / total) * 100).toFixed(1) + '%';
+      rExp.style.width = ((exp / total) * 100).toFixed(1) + '%';
+    }
+  }
+
   const bookList = document.getElementById('bookSummaryList');
   bookList.innerHTML = '';
   state.books.forEach(b => {
@@ -1496,22 +1510,19 @@ function renderHome() {
       }
     });
     const linkedBook = state.books.find(b => b.default_account_id === a.id);
-    const row = document.createElement('div');
-    row.className = 'summary-row';
-    row.style.setProperty('--row-color', (linkedBook && linkedBook.color) || getAccountBrandColor(a));
-    row.innerHTML = `
-      <div class="acc-row-left">
+    const tile = document.createElement('div');
+    tile.className = 'pocket-tile';
+    tile.innerHTML = `
+      <div class="pocket-tile-top">
         ${getAccountBrandIcon(a, linkedBook && linkedBook.color)}
-        <div style="min-width:0;">
-          <div class="summary-title">${escapeHtml(displayAccountName(a))}</div>
-          <div class="summary-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
-        </div>
+        <span class="pocket-tile-type">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</span>
       </div>
-      <div class="summary-nums" style="color:${bal < 0 ? 'var(--expense)' : (bal > 0 ? 'var(--text)' : 'var(--muted)')}">
+      <div class="pocket-tile-name">${escapeHtml(displayAccountName(a))}</div>
+      <div class="pocket-tile-bal mono" style="color:${bal < 0 ? 'var(--expense)' : (bal > 0 ? 'var(--text)' : 'var(--muted)')}">
         ${formatBaht(bal)}
       </div>
     `;
-    accList.appendChild(row);
+    accList.appendChild(tile);
   });
 
   renderTxListInto(document.getElementById('homeRecentList'), state.transactions.slice(0, 5));

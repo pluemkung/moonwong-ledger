@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=16" />
 </head>
 <body>
   <div class="layout">
@@ -127,7 +127,7 @@
             </div>
           </div>
 
-          <div class="filter-bar filter-bar-pair">
+          <div class="filter-bar filter-bar-pair home-pill-bar">
             <input id="dashMonth" type="month" aria-label="เลือกเดือน" />
             <select id="dashBookFilter" aria-label="กรองตามสมุด">
               <option value="all">ทุกสมุด</option>
@@ -135,16 +135,35 @@
           </div>
 
           <div class="balance-hero">
-            <span class="hero-balance-label">คงเหลือสุทธิเดือนนี้</span>
+            <div class="hero-top-row">
+              <span class="hero-balance-label">คงเหลือสุทธิเดือนนี้</span>
+              <span class="hero-chip">ภาพรวม</span>
+            </div>
             <strong id="kpiNet" class="hero-balance-val">฿0</strong>
+
+            <div class="hero-ratio-track" aria-hidden="true">
+              <div id="heroRatioInc" class="hero-ratio-inc" style="width:50%"></div>
+              <div id="heroRatioExp" class="hero-ratio-exp" style="width:0%"></div>
+            </div>
+
             <div class="hero-split-row">
-              <div class="hero-split-item">
-                <span class="hero-split-label">รายรับเดือนนี้</span>
-                <strong id="kpiIncome" class="hero-split-val income">฿0</strong>
+              <div class="hero-stat-well">
+                <span class="hero-stat-ico income" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M17 17H7V7"/></svg>
+                </span>
+                <div class="hero-split-item">
+                  <span class="hero-split-label">รายรับเดือนนี้</span>
+                  <strong id="kpiIncome" class="hero-split-val income">฿0</strong>
+                </div>
               </div>
-              <div class="hero-split-item">
-                <span class="hero-split-label">รายจ่ายเดือนนี้</span>
-                <strong id="kpiExpense" class="hero-split-val expense">฿0</strong>
+              <div class="hero-stat-well">
+                <span class="hero-stat-ico expense" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                </span>
+                <div class="hero-split-item">
+                  <span class="hero-split-label">รายจ่ายเดือนนี้</span>
+                  <strong id="kpiExpense" class="hero-split-val expense">฿0</strong>
+                </div>
               </div>
             </div>
           </div>
@@ -167,12 +186,12 @@
               <div id="bookSummaryList" class="summary-list"></div>
             </div>
 
-            <div class="card ef-panel">
+            <div class="card ef-panel pockets-panel">
               <div class="card-header">
-                <div class="section-tag">ยอดคงเหลือแยกตามกระเป๋า</div>
+                <div class="section-tag">กระเป๋าเงิน & MAKE</div>
                 <button type="button" id="btnManageAccShortcut" class="btn-link">จัดการกระเป๋า ›</button>
               </div>
-              <div id="accountBalanceList" class="summary-list"></div>
+              <div id="accountBalanceList" class="pocket-carousel"></div>
             </div>
           </div>
 
@@ -199,8 +218,8 @@
                 <button type="button" class="seg-btn" data-type="transfer">โอนข้ามกระเป๋า</button>
               </div>
 
-              <div class="amount-box">
-                <div class="currency-pill">บาท</div>
+              <div class="amount-box amount-stage">
+                <span class="currency-sign" aria-hidden="true">฿</span>
                 <input id="txAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" aria-label="จำนวนเงิน" required />
               </div>
 
@@ -383,16 +402,23 @@
           </div>
 
           <div class="balance-hero">
-            <span class="hero-balance-label">ภาษีที่คาดว่าต้องจ่าย</span>
+            <div class="hero-top-row">
+              <span class="hero-balance-label">ภาษีที่คาดว่าต้องจ่าย</span>
+              <span class="hero-chip">ประเมินทั้งปี</span>
+            </div>
             <strong id="taxEstimated" class="hero-balance-val expense">฿0</strong>
             <div class="hero-split-row">
-              <div class="hero-split-item">
-                <span class="hero-split-label">รายได้รวมทั้งปี</span>
-                <strong id="taxTotalIncome" class="hero-split-val income">฿0</strong>
+              <div class="hero-stat-well">
+                <div class="hero-split-item">
+                  <span class="hero-split-label">รายได้รวมทั้งปี</span>
+                  <strong id="taxTotalIncome" class="hero-split-val income">฿0</strong>
+                </div>
               </div>
-              <div class="hero-split-item">
-                <span class="hero-split-label">เงินได้สุทธิหลังหักลดหย่อน</span>
-                <strong id="taxNetIncome" class="hero-split-val">฿0</strong>
+              <div class="hero-stat-well">
+                <div class="hero-split-item">
+                  <span class="hero-split-label">เงินได้สุทธิหลังหักลดหย่อน</span>
+                  <strong id="taxNetIncome" class="hero-split-val">฿0</strong>
+                </div>
               </div>
             </div>
           </div>
@@ -768,6 +794,6 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=15"></script>
+  <script src="./app.js?v=16"></script>
 </body>
 </html>
