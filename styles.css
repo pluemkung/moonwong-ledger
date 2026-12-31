@@ -1709,10 +1709,12 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   .home-bar-kicker { font-size: 13px; font-weight: 500; color: var(--muted); }
   .home-bar-period { font-size: 19px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
   #tab-home .home-bar-controls {
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+    flex-shrink: 0; max-width: 100%;
   }
   #tab-home .month-stepper-group {
-    display: inline-flex; align-items: center; gap: 4px;
+    display: inline-flex; align-items: center; gap: 2px;
+    flex-shrink: 0;
     padding: 3px;
     border-radius: 999px;
     background: var(--surface);
@@ -1721,8 +1723,15 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     box-shadow: var(--glass-rim);
   }
   #tab-home .month-stepper-group .sheet-picker-btn.pill-picker-btn {
+    width: auto !important; flex: 0 0 auto;
     border: none; background: transparent; box-shadow: none; backdrop-filter: none;
-    min-width: 132px; min-height: 34px; padding: 4px 10px;
+    min-width: 0; max-width: none; min-height: 34px; padding: 4px 10px;
+    white-space: nowrap;
+  }
+  #tab-home .home-bar-controls > .sheet-picker-btn.pill-picker-btn {
+    width: auto !important; flex: 0 0 auto;
+    min-width: 148px; max-width: 220px; min-height: 40px;
+    white-space: nowrap;
   }
   .month-step-btn {
     width: 32px; height: 32px; border-radius: 50%; border: none;
