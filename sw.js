@@ -1,9 +1,9 @@
-const CACHE_NAME = 'lunar-ledger-v70';
+const CACHE_NAME = 'lunar-ledger-v71';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=68',
-  './app.js?v=68',
+  './styles.css?v=69',
+  './app.js?v=69',
   './assets/bg/silk-dark.jpg',
   './assets/bg/silk-light.jpg',
   './assets/icons/makebykbank.png',

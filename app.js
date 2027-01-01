@@ -84,6 +84,7 @@ const STORAGE_KEYS = {
   THEME: 'kita_fin_theme_v1',
   TAX_DEDUCT: 'moonwong_tax_deduct_v1',
   PARTNER_OWE: 'moonwong_partner_owe_v1',
+  DAILY_BUDGET: 'lunar_daily_budget_v1',
 };
 
 const ACCOUNT_TYPE_LABELS = {
@@ -795,15 +796,30 @@ function bindEvents() {
   document.querySelectorAll('[data-close-modal]').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
   });
-  ['bookModal', 'catModal', 'accModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(id => {
+  ['bookModal', 'catModal', 'accModal', 'budgetModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      ['bookModal', 'catModal', 'accModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(closeModal);
+      ['bookModal', 'catModal', 'accModal', 'budgetModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(closeModal);
       closeLightbox();
     }
+  });
+
+  // Daily Personal Budget Modal Events (คำนวณรายวัน <-> รายเดือนอัตโนมัติ)
+  on('budgetConfigForm', 'submit', handleSaveDailyBudget);
+  on('btnDisableBudget', 'click', handleDisableDailyBudget);
+  on('budgetDailyInput', 'input', () => syncBudgetModalInputs('daily'));
+  on('budgetMonthlyInput', 'input', () => syncBudgetModalInputs('monthly'));
+  document.querySelectorAll('[data-daily-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const inp = document.getElementById('budgetDailyInput');
+      if (inp) {
+        inp.value = btn.dataset.dailyPreset;
+        syncBudgetModalInputs('daily');
+      }
+    });
   });
 
   // Filters
@@ -2301,9 +2317,396 @@ function renderHome() {
   });
 
   renderTxListInto(document.getElementById('homeRecentList'), state.transactions.slice(0, 5));
+  renderDailyBudgetCard();
   renderPartnerOweBanner();
   renderSlipInbox();
   renderTaxCalculator();
+}
+
+// ==================== Daily Personal Discipline Budget (งบใช้ส่วนตัวรายวัน + หักทบเมื่อใช้เกิน + โยนเหลือออม) ====================
+function loadDailyBudgetConfig() {
+  const cfg = loadJson(STORAGE_KEYS.DAILY_BUDGET, null);
+  if (cfg && typeof cfg === 'object') {
+    if (!cfg.months || typeof cfg.months !== 'object') cfg.months = {};
+    return cfg;
+  }
+  return { defaultDaily: 0, months: {} };
+}
+
+function saveDailyBudgetConfig(cfg) {
+  localStorage.setItem(STORAGE_KEYS.DAILY_BUDGET, JSON.stringify(cfg));
+}
+
+function getPersonalBookId() {
+  const b = state.books.find(x => x.id === 'personal')
+    || state.books.find(x => x.default_tax_type === '40(1)')
+    || state.books[0];
+  return b ? b.id : 'personal';
+}
+
+function getDaysInYm(ym) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+  if (!m) {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  }
+  return new Date(Number(m[1]), Number(m[2]), 0).getDate();
+}
+
+function getMonthBudgetConfig(ym) {
+  const cfg = loadDailyBudgetConfig();
+  if (Object.prototype.hasOwnProperty.call(cfg.months, ym)) {
+    const entry = cfg.months[ym] || {};
+    return { daily: Math.max(0, Number(entry.daily) || 0), startDay: Math.max(1, Number(entry.startDay) || 1) };
+  }
+  return { daily: Math.max(0, Number(cfg.defaultDaily) || 0), startDay: 1 };
+}
+
+function computeDailyBudgetSummary(ym) {
+  const daysInMonth = getDaysInYm(ym);
+  const { daily, startDay } = getMonthBudgetConfig(ym);
+  const now = new Date();
+  const todayYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const todayDay = now.getDate();
+  const mode = ym === todayYm ? 'current' : (ym < todayYm ? 'past' : 'future');
+
+  if (daily <= 0) {
+    return { enabled: false, ym, mode, daysInMonth, daily: 0, monthlyBudget: 0 };
+  }
+
+  const personalBookId = getPersonalBookId();
+  const daySpend = new Map();
+  let monthSpentTotal = 0;
+  let firstTxDay = null;
+  let alreadySavedTotal = 0;
+
+  state.transactions.forEach(t => {
+    const dStr = String(t.date || '');
+    if (!dStr.startsWith(ym)) return;
+    if (t.type === 'expense' && t.book_id === personalBookId) {
+      const amt = ownAmount(t);
+      if (amt <= 0) return;
+      const dayNum = parseInt(dStr.slice(8, 10), 10);
+      if (dayNum >= 1 && dayNum <= daysInMonth) {
+        daySpend.set(dayNum, (daySpend.get(dayNum) || 0) + amt);
+        monthSpentTotal += amt;
+        if (firstTxDay === null || dayNum < firstTxDay) firstTxDay = dayNum;
+      }
+    } else if (t.type === 'transfer' && t.book_id === personalBookId && String(t.note || '').includes('งบรายวัน')) {
+      alreadySavedTotal += Number(t.amount) || 0;
+    }
+  });
+
+  const simStart = Math.max(1, Math.min(daysInMonth, firstTxDay !== null ? Math.min(startDay, firstTxDay) : startDay));
+  const lastFinishedDay = mode === 'past' ? daysInMonth : (mode === 'current' ? todayDay - 1 : 0);
+
+  let debtCarry = 0;
+  let rawSurplus = 0;
+  for (let d = simStart; d <= lastFinishedDay; d++) {
+    const spent = daySpend.get(d) || 0;
+    const net = (daily - debtCarry) - spent;
+    if (net >= 0) {
+      debtCarry = 0;
+      rawSurplus += net;
+    } else {
+      debtCarry = Math.abs(net);
+    }
+  }
+
+  const monthlyBudget = Number((daily * daysInMonth).toFixed(2));
+  const saveableSurplus = Math.max(0, Number((rawSurplus - alreadySavedTotal).toFixed(2)));
+  const earlySavedToday = Math.max(0, Number((alreadySavedTotal - rawSurplus).toFixed(2)));
+
+  let todaySpent = 0;
+  let todayAllowedRaw = daily;
+  let todayRemaining = daily;
+  let nextDayPenalty = 0;
+  let canSaveToday = 0;
+  let remainingDaysAfterToday = 0;
+
+  if (mode === 'current') {
+    todaySpent = daySpend.get(todayDay) || 0;
+    todayAllowedRaw = Number((daily - debtCarry).toFixed(2));
+    todayRemaining = Number((todayAllowedRaw - todaySpent).toFixed(2));
+    nextDayPenalty = todayRemaining < 0 ? Number(Math.abs(todayRemaining).toFixed(2)) : 0;
+    canSaveToday = todayRemaining > 0 && todaySpent > 0
+      ? Math.max(0, Number((todayRemaining - earlySavedToday).toFixed(2)))
+      : 0;
+    remainingDaysAfterToday = Math.max(0, daysInMonth - todayDay);
+  }
+
+  return {
+    enabled: true,
+    ym,
+    mode,
+    daysInMonth,
+    daily,
+    monthlyBudget,
+    monthSpentTotal: Number(monthSpentTotal.toFixed(2)),
+    debtCarry: Number(debtCarry.toFixed(2)),
+    rawSurplus: Number(rawSurplus.toFixed(2)),
+    alreadySavedTotal: Number(alreadySavedTotal.toFixed(2)),
+    saveableSurplus,
+    todaySpent: Number(todaySpent.toFixed(2)),
+    todayAllowedRaw,
+    todayAllowedDisplay: Math.max(0, todayAllowedRaw),
+    todayRemaining,
+    nextDayPenalty,
+    canSaveToday,
+    earlySavedToday,
+    remainingDaysAfterToday,
+  };
+}
+
+function renderDailyBudgetCard() {
+  const card = document.getElementById('dailyBudgetCard');
+  if (!card) return;
+  const dm = document.getElementById('dashMonth');
+  const ym = (dm && dm.value) || `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+  const s = computeDailyBudgetSummary(ym);
+  const walletIco = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`;
+  const saveIco = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5Z"/></svg>`;
+
+  card.classList.remove('is-over');
+
+  if (!s.enabled) {
+    card.innerHTML = `
+      <div class="daily-budget-empty">
+        <div class="daily-budget-empty-left">
+          <span class="budget-ico-badge" aria-hidden="true">${walletIco}</span>
+          <div style="min-width:0;">
+            <div class="daily-budget-title">งบใช้ส่วนตัวรายวัน</div>
+            <div class="muted-text">ตั้งลิมิตต่อวัน คำนวณงบทั้งเดือน หักยอดเกินวันถัดไป และเตือนโยนเงินเหลือเข้าออม</div>
+          </div>
+        </div>
+        <button type="button" id="btnOpenBudgetSetup" class="btn-ef-primary-sm">ตั้งงบรายวัน</button>
+      </div>
+    `;
+    const btn = card.querySelector('#btnOpenBudgetSetup');
+    if (btn) btn.addEventListener('click', () => openDailyBudgetModal(ym));
+    return;
+  }
+
+  let mainLabel = '';
+  let mainClass = 'ok';
+  let subLine = '';
+  let pct = 0;
+  let fillClass = '';
+  const alerts = [];
+  let saveBtnHtml = '';
+
+  if (s.mode === 'current') {
+    const effRemaining = Number((s.todayRemaining - s.earlySavedToday).toFixed(2));
+    if (s.todayRemaining < 0) {
+      card.classList.add('is-over');
+      mainLabel = `เกินงบวันนี้ ${formatBaht(s.nextDayPenalty)}`;
+      mainClass = 'over';
+      pct = 100;
+      fillClass = 'over';
+    } else if (effRemaining <= 0 && s.earlySavedToday > 0) {
+      mainLabel = `ครบงบวันนี้ (โยนออมแล้ว)`;
+      mainClass = 'ok';
+      pct = 100;
+    } else {
+      const ratioLeft = s.todayAllowedDisplay > 0 ? (effRemaining / s.todayAllowedDisplay) : 0;
+      mainLabel = `เหลือใช้วันนี้ ${formatBaht(effRemaining)}`;
+      mainClass = ratioLeft <= 0.22 ? 'caution' : 'ok';
+      pct = s.todayAllowedDisplay > 0 ? Math.min(100, ((s.todaySpent + s.earlySavedToday) / s.todayAllowedDisplay) * 100) : 100;
+      fillClass = ratioLeft <= 0.22 ? 'caution' : '';
+    }
+    subLine = `ใช้ไป ${formatBaht(s.todaySpent)} / งบวันนี้ ${formatBaht(s.todayAllowedDisplay)}`;
+
+    if (s.debtCarry > 0) {
+      alerts.push(`<span class="daily-budget-alert penalty">โดนหักยอดใช้เกินจากวันก่อน -${formatBaht(s.debtCarry)}</span>`);
+    }
+    if (s.nextDayPenalty > 0) {
+      alerts.push(`<span class="daily-budget-alert penalty">พรุ่งนี้จะถูกหักงบออก -${formatBaht(s.nextDayPenalty)} เพื่อบังคับวินัย</span>`);
+    }
+    if (s.alreadySavedTotal > 0) {
+      alerts.push(`<span class="daily-budget-alert saved">โยนเงินเหลือเข้าออมเดือนนี้แล้ว ${formatBaht(s.alreadySavedTotal)}</span>`);
+    }
+
+    if (s.saveableSurplus > 0) {
+      saveBtnHtml = `<button type="button" class="btn-save-surplus" data-save-surplus="${s.saveableSurplus}">${saveIco}<span>โยนเหลือเก็บออม ${formatBaht(s.saveableSurplus)}</span></button>`;
+    } else if (s.canSaveToday > 0) {
+      saveBtnHtml = `<button type="button" class="btn-save-surplus" data-save-surplus="${s.canSaveToday}">${saveIco}<span>จบวันแล้ว · โยนออม ${formatBaht(s.canSaveToday)}</span></button>`;
+    }
+  } else if (s.mode === 'past') {
+    const diff = Number((s.monthlyBudget - s.monthSpentTotal).toFixed(2));
+    if (diff < 0) {
+      card.classList.add('is-over');
+      mainLabel = `ใช้เกินงบเดือนนี้ ${formatBaht(Math.abs(diff))}`;
+      mainClass = 'over';
+      pct = 100;
+      fillClass = 'over';
+    } else {
+      mainLabel = `เหลือจากงบเดือนนี้ ${formatBaht(diff)}`;
+      mainClass = 'ok';
+      pct = s.monthlyBudget > 0 ? Math.min(100, (s.monthSpentTotal / s.monthlyBudget) * 100) : 0;
+    }
+    subLine = `ใช้ส่วนตัวรวม ${formatBaht(s.monthSpentTotal)} / ${formatBaht(s.monthlyBudget)}`;
+    if (s.alreadySavedTotal > 0) {
+      alerts.push(`<span class="daily-budget-alert saved">โยนเข้าออมแล้ว ${formatBaht(s.alreadySavedTotal)}</span>`);
+    }
+    if (s.saveableSurplus > 0) {
+      saveBtnHtml = `<button type="button" class="btn-save-surplus" data-save-surplus="${s.saveableSurplus}">${saveIco}<span>โยนเหลือเก็บออม ${formatBaht(s.saveableSurplus)}</span></button>`;
+    }
+  } else {
+    mainLabel = `งบวางแผน ${formatBaht(s.monthlyBudget)}`;
+    mainClass = 'caution';
+    subLine = `${formatBaht(s.daily)}/วัน × ${s.daysInMonth} วัน`;
+    pct = 0;
+  }
+
+  const monthFootLine = s.mode === 'current'
+    ? `ทั้งเดือนใช้ไป <strong>${formatBaht(s.monthSpentTotal)}</strong> / <strong>${formatBaht(s.monthlyBudget)}</strong> (${s.daysInMonth} วัน · เหลืออีก ${s.remainingDaysAfterToday} วัน)`
+    : `งบเดือนนี้ <strong>${formatBaht(s.monthlyBudget)}</strong> (${formatBaht(s.daily)}/วัน × ${s.daysInMonth} วัน)`;
+
+  card.innerHTML = `
+    <div class="daily-budget-grid">
+      <div style="min-width:0;">
+        <div class="daily-budget-head">
+          <div class="daily-budget-title-wrap">
+            <span class="budget-ico-badge" aria-hidden="true">${walletIco}</span>
+            <span class="daily-budget-title">งบใช้ส่วนตัวรายวัน</span>
+            <span class="daily-budget-pill">วันละ ${formatBaht(s.daily)}</span>
+          </div>
+          <button type="button" class="daily-budget-edit-btn" id="btnEditDailyBudget" title="ตั้งค่างบรายวัน" aria-label="ตั้งค่างบรายวัน">${ICONS.edit}</button>
+        </div>
+        <div class="daily-budget-metrics">
+          <strong class="daily-budget-main-val ${mainClass}">${mainLabel}</strong>
+          <span class="daily-budget-sub-val">${subLine}</span>
+        </div>
+        <div class="daily-budget-track">
+          <div class="daily-budget-fill ${fillClass}" style="width:${pct.toFixed(1)}%"></div>
+        </div>
+      </div>
+
+      <div class="daily-budget-meta-col">
+        <div class="daily-budget-month-line">${monthFootLine}</div>
+        ${alerts.join('')}
+      </div>
+
+      ${saveBtnHtml ? `<div class="daily-budget-actions">${saveBtnHtml}</div>` : ''}
+    </div>
+  `;
+
+  const editBtn = card.querySelector('#btnEditDailyBudget');
+  if (editBtn) editBtn.addEventListener('click', () => openDailyBudgetModal(ym));
+  const saveBtn = card.querySelector('[data-save-surplus]');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => handleTransferBudgetSurplus(Number(saveBtn.dataset.saveSurplus) || 0));
+  }
+}
+
+let activeBudgetModalYm = '';
+
+function openDailyBudgetModal(ym) {
+  activeBudgetModalYm = ym;
+  const daysInMonth = getDaysInYm(ym);
+  const { daily } = getMonthBudgetConfig(ym);
+  const badge = document.getElementById('budgetModalMonthBadge');
+  if (badge) badge.textContent = `${formatThaiMonthBtn(ym)} · ${daysInMonth} วัน`;
+
+  const dailyInp = document.getElementById('budgetDailyInput');
+  const monthlyInp = document.getElementById('budgetMonthlyInput');
+  if (dailyInp) dailyInp.value = daily > 0 ? daily : '';
+  if (monthlyInp) monthlyInp.value = daily > 0 ? Math.round(daily * daysInMonth) : '';
+
+  syncBudgetPresetHighlight(daily);
+  openModal('budgetModal');
+  if (dailyInp) setTimeout(() => dailyInp.focus(), 80);
+}
+
+function syncBudgetPresetHighlight(val) {
+  const num = Number(val) || 0;
+  document.querySelectorAll('[data-daily-preset]').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.dailyPreset) === num);
+  });
+}
+
+function syncBudgetModalInputs(source) {
+  const days = getDaysInYm(activeBudgetModalYm);
+  const dailyInp = document.getElementById('budgetDailyInput');
+  const monthlyInp = document.getElementById('budgetMonthlyInput');
+  if (!dailyInp || !monthlyInp) return;
+
+  if (source === 'daily') {
+    const d = parseFloat(dailyInp.value);
+    monthlyInp.value = d > 0 ? Math.round(d * days) : '';
+    syncBudgetPresetHighlight(d);
+  } else {
+    const m = parseFloat(monthlyInp.value);
+    const d = m > 0 ? Number((m / days).toFixed(2)) : 0;
+    dailyInp.value = d > 0 ? d : '';
+    syncBudgetPresetHighlight(d);
+  }
+}
+
+function handleSaveDailyBudget(e) {
+  e.preventDefault();
+  const ym = activeBudgetModalYm || document.getElementById('dashMonth').value;
+  const daily = parseFloat(document.getElementById('budgetDailyInput').value) || 0;
+  if (daily <= 0) {
+    showToast('กรุณากรอกงบต่อวันมากกว่า 0 ค่ะ');
+    return;
+  }
+
+  const cfg = loadDailyBudgetConfig();
+  const now = new Date();
+  const todayYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const existing = cfg.months[ym];
+  const startDay = existing && existing.startDay
+    ? existing.startDay
+    : (ym === todayYm ? now.getDate() : 1);
+
+  cfg.months[ym] = { daily: Number(daily.toFixed(2)), startDay };
+  cfg.defaultDaily = Number(daily.toFixed(2));
+  saveDailyBudgetConfig(cfg);
+  closeModal('budgetModal');
+  renderDailyBudgetCard();
+
+  const days = getDaysInYm(ym);
+  playSuccessBurst('ตั้งงบรายวันสำเร็จ', `วันละ ${formatBaht(daily)} · ทั้งเดือน ${formatBaht(Math.round(daily * days))}`);
+}
+
+function handleDisableDailyBudget() {
+  const ym = activeBudgetModalYm || document.getElementById('dashMonth').value;
+  const cfg = loadDailyBudgetConfig();
+  cfg.months[ym] = { daily: 0, startDay: 1 };
+  saveDailyBudgetConfig(cfg);
+  closeModal('budgetModal');
+  renderDailyBudgetCard();
+  showToast('ปิดการตั้งงบสำหรับเดือนนี้แล้วค่ะ');
+}
+
+function handleTransferBudgetSurplus(amount) {
+  if (!amount || amount <= 0) return;
+  const personalBookId = getPersonalBookId();
+  const savingsBook = state.books.find(b => b.id === 'tax_reserve')
+    || state.books.find(b => b.id === 'invest')
+    || state.books.find(b => b.id !== personalBookId)
+    || state.books[0];
+
+  resetTxForm();
+  switchTab('add');
+  currentType = 'transfer';
+  document.querySelectorAll('#txTypeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === 'transfer'));
+  selectedBookId = personalBookId;
+  renderBookPills();
+  updateFormByType();
+
+  document.getElementById('txAmount').value = Number(amount.toFixed(2));
+  if (savingsBook) {
+    document.getElementById('txToBook').value = savingsBook.id;
+    if (savingsBook.default_account_id && state.accounts.some(a => a.id === savingsBook.default_account_id)) {
+      document.getElementById('txToAccount').value = savingsBook.default_account_id;
+    }
+  }
+  document.getElementById('txNote').value = 'โยนเงินเหลือจากงบรายวันเข้าออม';
+  syncAllSelectPickers();
+  updateTxDetailsSummary();
+  showToast(`เตรียมโอนเงินเหลือ ${formatBaht(amount)} เข้ากระเป๋าออมแล้วค่ะ แนบสลิปแล้วกดบันทึกได้เลยค่ะ`);
 }
 
 // ==================== Auto Slip Inbox (กล่องสลิปรอตรวจจาก Android MacroDroid / อัปโหลดเหมาวัน) ====================

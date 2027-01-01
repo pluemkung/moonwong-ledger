@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=68" />
+  <link rel="stylesheet" href="./styles.css?v=69" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -183,6 +183,9 @@
               </div>
             </div>
           </div>
+
+          <!-- การ์ดงบใช้ส่วนตัวรายวัน (คำนวณงบทั้งเดือน · หักยอดเกินวันถัดไป · สะสมเงินเหลือไว้โยนออม) -->
+          <div id="dailyBudgetCard" class="card ef-panel daily-budget-card"></div>
 
           <!-- แถบยอดที่แฟนค้างโอนคืน (โผล่เฉพาะตอนมียอดค้าง) -->
           <div id="partnerOweBanner" class="partner-owe-bar hidden">
@@ -852,6 +855,52 @@
     </div>
   </div>
 
+  <!-- Popup Modal: ตั้งงบใช้ส่วนตัวรายวัน + คำนวณค่ากินทั้งเดือนอัตโนมัติ -->
+  <div id="budgetModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+    <div class="lightbox-card modal-form-card">
+      <div class="lightbox-head">
+        <strong id="budgetModalTitle">ตั้งงบใช้ส่วนตัวรายวัน</strong>
+        <button type="button" class="icon-btn" data-close-modal="budgetModal" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="budgetConfigForm" class="modal-form-body">
+        <div id="budgetModalMonthBadge" class="budget-month-badge">มกราคม 2570 · 31 วัน</div>
+
+        <div class="field">
+          <label for="budgetDailyInput">งบใช้ต่อวัน (บาท/วัน)</label>
+          <input id="budgetDailyInput" type="number" inputmode="decimal" step="1" min="0" placeholder="เช่น 250" />
+          <div class="budget-presets" role="group" aria-label="เลือกงบรายวันด่วน">
+            <button type="button" class="budget-preset-btn" data-daily-preset="150">฿150</button>
+            <button type="button" class="budget-preset-btn" data-daily-preset="200">฿200</button>
+            <button type="button" class="budget-preset-btn" data-daily-preset="250">฿250</button>
+            <button type="button" class="budget-preset-btn" data-daily-preset="300">฿300</button>
+            <button type="button" class="budget-preset-btn" data-daily-preset="400">฿400</button>
+            <button type="button" class="budget-preset-btn" data-daily-preset="500">฿500</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="budgetMonthlyInput">งบทั้งเดือนนี้ (คำนวณให้อัตโนมัติ หรือพิมพ์แก้ได้เลย)</label>
+          <input id="budgetMonthlyInput" type="number" inputmode="decimal" step="10" min="0" placeholder="เช่น 7750" />
+        </div>
+
+        <div class="budget-rules-note">
+          <div class="budget-rule-item"><span class="budget-rule-dot ok"></span>นับรายจ่ายส่วนตัวทั้งหมดของวันนั้น (หักส่วนจ่ายแทนให้อัตโนมัติ)</div>
+          <div class="budget-rule-item"><span class="budget-rule-dot gold"></span>วันไหนใช้เหลือ ระบบเก็บสะสมไว้เตือนให้โยนเข้าออม</div>
+          <div class="budget-rule-item"><span class="budget-rule-dot warn"></span>วันไหนใช้เกิน จะหักลบจากงบวันถัดไปทันทีเพื่อบังคับวินัย</div>
+        </div>
+
+        <div class="btn-row" style="margin-top:14px;">
+          <button type="submit" class="btn-primary">บันทึกงบเดือนนี้</button>
+        </div>
+        <div style="text-align:center;margin-top:8px;">
+          <button type="button" id="btnDisableBudget" class="btn-link">ปิดการตั้งงบเดือนนี้</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Bottom Sheet: ปฏิทินเลือกวันที่ (สไตล์ Material 3: พฤ 31 ธ.ค. + ดินสอ/ปฏิทิน + อา-ส) -->
   <div id="dateSheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="dateSheetDisplay">
     <div class="bottom-sheet-panel date-sheet-panel">
@@ -1007,6 +1056,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=68"></script>
+  <script src="./app.js?v=69"></script>
 </body>
 </html>
