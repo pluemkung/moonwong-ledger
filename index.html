@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=73" />
+  <link rel="stylesheet" href="./styles.css?v=74" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -270,6 +270,17 @@
                 </div>
               </div>
               <div id="homeRecentList" class="tx-list"></div>
+            </div>
+
+            <!-- การ์ดเป้าหมาย & ผ่อนครบ (ผูกหมวด/กระเป๋าอัตโนมัติ ปรับยอดระหว่างทางได้ตลอด) -->
+            <div class="card ef-panel home-goals-card">
+              <div class="card-header">
+                <div class="section-tag">เป้าหมาย &amp; ผ่อนครบ</div>
+                <button type="button" id="btnOpenAddGoal" class="btn-icon-yellow" title="เพิ่มเป้าหมายใหม่" aria-label="เพิ่มเป้าหมายใหม่">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+              </div>
+              <div id="homeGoalsList" class="goals-grid"></div>
             </div>
           </div>
         </section>
@@ -888,6 +899,49 @@
     </div>
   </div>
 
+  <!-- Popup Modal: เพิ่ม / แก้ไขเป้าหมาย & ผ่อนครบ (ปรับยอดระหว่างทางได้ตลอด) -->
+  <div id="goalModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="lightbox-card modal-form-card">
+      <div class="lightbox-head">
+        <strong id="goalModalTitle">เพิ่มเป้าหมายใหม่</strong>
+        <button type="button" class="icon-btn" data-close-modal="goalModal" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="goalEditorForm" class="modal-form-body">
+        <input type="hidden" id="editGoalId" value="" />
+        <div class="field">
+          <label for="goalNameInput">ชื่อเป้าหมาย</label>
+          <input id="goalNameInput" type="text" placeholder="เช่น ผ่อนรถ หรือ เก็บเงินสำรอง" required />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="goalTargetInput">ยอดทั้งหมด (บาท)</label>
+            <input id="goalTargetInput" class="mono" type="number" inputmode="decimal" step="0.01" min="1" placeholder="เช่น 50000" required />
+          </div>
+          <div class="field">
+            <label for="goalPriorInput">จ่าย/เก็บมาก่อนแล้ว (บาท)</label>
+            <input id="goalPriorInput" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="goalLinkSelect">นับยอดเพิ่มอัตโนมัติจาก (ไม่บังคับ)</label>
+          <select id="goalLinkSelect"></select>
+        </div>
+        <div class="field">
+          <label for="goalMonthlyInput">ตั้งใจจ่าย/เก็บเดือนละ (บาท · ไม่บังคับ)</label>
+          <input id="goalMonthlyInput" class="mono" type="number" inputmode="decimal" step="10" min="0" placeholder="เช่น 2500 (ไว้คำนวณว่าอีกกี่เดือนจบ)" />
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="submit" id="btnSaveGoal" class="btn-primary">เพิ่มเป้าหมาย</button>
+        </div>
+        <div id="goalDeleteWrap" class="hidden" style="text-align:center;margin-top:8px;">
+          <button type="button" id="btnDeleteGoal" class="btn-danger-text">ลบเป้าหมายนี้</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Popup Modal: ตั้งงบค่ากินรายวัน (กระชับ 1 ช่องกรอก · ล็อกเริ่มทุกวันที่ 1 ของเดือน) -->
   <div id="budgetModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
     <div class="lightbox-card modal-form-card">
@@ -1084,6 +1138,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=73"></script>
+  <script src="./app.js?v=74"></script>
 </body>
 </html>

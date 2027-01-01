@@ -85,6 +85,7 @@ const STORAGE_KEYS = {
   TAX_DEDUCT: 'moonwong_tax_deduct_v1',
   PARTNER_OWE: 'moonwong_partner_owe_v1',
   DAILY_BUDGET: 'lunar_daily_budget_v1',
+  GOALS: 'lunar_goals_v1',
 };
 
 const ACCOUNT_TYPE_LABELS = {
@@ -779,10 +780,13 @@ function bindEvents() {
   on('addAccountForm', 'submit', handleAddAccount);
   on('categoryEditorForm', 'submit', handleSaveCat);
 
-  // ปุ่ม + เปิด Popup ในหน้าตั้งค่า
+  // ปุ่ม + เปิด Popup ในหน้าตั้งค่า & เป้าหมาย
   on('btnOpenAddBook', 'click', () => { resetBookEditor(); openModal('bookModal'); });
   on('btnOpenAddCat', 'click', () => { resetCatEditor(); document.getElementById('newCatType').value = settingsCatFilter; openModal('catModal'); });
   on('btnOpenAddAcc', 'click', () => { resetAccountEditor(); openModal('accModal'); });
+  on('btnOpenAddGoal', 'click', () => { resetGoalEditor(); openModal('goalModal'); });
+  on('goalEditorForm', 'submit', handleSaveGoal);
+  on('btnDeleteGoal', 'click', handleDeleteGoal);
 
   // สลับแท็บ รายจ่าย / รายรับ ในหน้าจัดการหมวดหมู่
   document.querySelectorAll('#catSettingsFilter .sub-seg-btn').forEach(btn => {
@@ -800,13 +804,13 @@ function bindEvents() {
   document.querySelectorAll('[data-close-modal]').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
   });
-  ['bookModal', 'catModal', 'accModal', 'budgetModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(id => {
+  ['bookModal', 'catModal', 'accModal', 'budgetModal', 'goalModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      ['bookModal', 'catModal', 'accModal', 'budgetModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(closeModal);
+      ['bookModal', 'catModal', 'accModal', 'budgetModal', 'goalModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(closeModal);
       closeLightbox();
     }
   });
@@ -1358,6 +1362,7 @@ const SELECT_SHEET_TITLES = {
   newCatBook: 'เลือกสมุดที่ใช้หมวดนี้',
   newAccType: 'เลือกประเภทกระเป๋าเงิน',
   budgetTargetAccount: 'เลือกกระเป๋าโยนเงินเหลือ',
+  goalLinkSelect: 'นับยอดเพิ่มอัตโนมัติจาก',
 };
 
 function getSelectOptionDecoration(selectId, optVal) {
@@ -1368,6 +1373,16 @@ function getSelectOptionDecoration(selectId, optVal) {
   if (['txAccount', 'txToAccount', 'newBookDefaultAcc', 'budgetTargetAccount'].includes(selectId)) {
     const a = state.accounts.find(x => x.id === optVal);
     if (a) return getAccountBrandIcon(a);
+  }
+  if (selectId === 'goalLinkSelect' && optVal) {
+    if (optVal.startsWith('cat:')) {
+      const c = state.categories.find(x => x.id === optVal.slice(4));
+      if (c) return `<span class="picker-dot" style="--dot-color:${getCatColor(c)}"></span>`;
+    }
+    if (optVal.startsWith('acc:')) {
+      const a = state.accounts.find(x => x.id === optVal.slice(4));
+      if (a) return getAccountBrandIcon(a);
+    }
   }
   return '';
 }
@@ -1547,6 +1562,17 @@ function renderDropdowns() {
   const keepCatBook = catBookSel.value;
   catBookSel.innerHTML = `<option value="all">ทุกสมุด</option>` + state.books.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
   if (keepCatBook) catBookSel.value = keepCatBook;
+
+  const goalLinkSel = document.getElementById('goalLinkSelect');
+  if (goalLinkSel) {
+    const keepLink = goalLinkSel.value;
+    const catOpts = state.categories.filter(c => c.type === 'expense')
+      .map(c => `<option value="cat:${c.id}">หมวดรายจ่าย: ${escapeHtml(c.name)}</option>`).join('');
+    const accOpts = state.accounts
+      .map(a => `<option value="acc:${a.id}">ยอดในกระเป๋า: ${escapeHtml(displayAccountName(a))}</option>`).join('');
+    goalLinkSel.innerHTML = `<option value="">อัปเดตยอดเอง (ไม่ผูกอัตโนมัติ)</option>${catOpts}${accOpts}`;
+    if (keepLink) goalLinkSel.value = keepLink;
+  }
 
   const bookOpts = state.books.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
   document.getElementById('txToBook').innerHTML = bookOpts;
@@ -2380,9 +2406,174 @@ function renderHome() {
 
   renderTxListInto(document.getElementById('homeRecentList'), state.transactions.slice(0, 5));
   renderTodayView();
+  renderGoalsCard();
   renderPartnerOweBanner();
   renderSlipInbox();
   renderTaxCalculator();
+}
+
+// ==================== Goals & Payoff Tracker (เป้าหมาย & ผ่อนครบ · ผูกหมวด/กระเป๋า ปรับระหว่างทางได้) ====================
+function loadGoals() {
+  const list = loadJson(STORAGE_KEYS.GOALS, []);
+  return Array.isArray(list) ? list : [];
+}
+
+function saveGoals(list) {
+  localStorage.setItem(STORAGE_KEYS.GOALS, JSON.stringify(list));
+}
+
+function getAccountLiveBalance(accId) {
+  const a = state.accounts.find(x => x.id === accId);
+  if (!a) return 0;
+  let bal = Number(a.initial_balance) || 0;
+  state.transactions.forEach(t => {
+    const amt = Number(t.amount) || 0;
+    if (t.type === 'income' && t.account_id === a.id) bal += amt;
+    if (t.type === 'expense' && t.account_id === a.id) bal -= amt;
+    if (t.type === 'transfer') {
+      if (t.account_id === a.id) bal -= amt;
+      if (t.to_account_id === a.id) bal += amt;
+    }
+  });
+  return Math.max(0, Number(bal.toFixed(2)));
+}
+
+function computeGoalProgress(g) {
+  const target = Math.max(0, Number(g.target_amount) || 0);
+  const prior = Math.max(0, Number(g.prior_amount) || 0);
+  const monthly = Math.max(0, Number(g.monthly_pace) || 0);
+  const link = String(g.link || '');
+
+  let autoAmt = 0;
+  if (link.startsWith('cat:')) {
+    const catId = link.slice(4);
+    state.transactions.forEach(t => {
+      if (t.type === 'expense' && t.category_id === catId) autoAmt += ownAmount(t);
+    });
+  } else if (link.startsWith('acc:')) {
+    autoAmt = getAccountLiveBalance(link.slice(4));
+  }
+
+  const done = Number((prior + autoAmt).toFixed(2));
+  const remaining = Math.max(0, Number((target - done).toFixed(2)));
+  const pct = target > 0 ? Math.min(100, (done / target) * 100) : 0;
+  const isDone = target > 0 && remaining <= 0;
+  const etaMonths = (!isDone && monthly > 0) ? Math.ceil(remaining / monthly) : 0;
+  return { target, done, remaining, pct, isDone, etaMonths };
+}
+
+function renderGoalsCard() {
+  const wrap = document.getElementById('homeGoalsList');
+  if (!wrap) return;
+  const goals = loadGoals();
+  if (!goals.length) {
+    wrap.innerHTML = `<div class="goals-empty">ยังไม่ได้ตั้งเป้าหมาย — กดปุ่ม + ด้านขวาเพื่อเพิ่มเป้าหมายผ่อนชำระหรือเก็บออมค่ะ</div>`;
+    return;
+  }
+
+  wrap.innerHTML = '';
+  goals.forEach(g => {
+    const p = computeGoalProgress(g);
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = `goal-tile${p.isDone ? ' is-done' : ''}`;
+    tile.innerHTML = `
+      <div class="goal-tile-head">
+        <span class="goal-tile-name">${escapeHtml(g.name)}</span>
+        <span class="goal-pct-pill">${p.isDone ? 'ครบแล้ว' : p.pct.toFixed(1) + '%'}</span>
+      </div>
+      <div class="goal-progress-track">
+        <div class="goal-progress-fill" style="width:${p.pct.toFixed(1)}%"></div>
+      </div>
+      <div class="goal-tile-foot">
+        <span>
+          <strong class="goal-remain-val">${p.isDone ? 'ครบเป้าหมายแล้ว' : 'เหลือ ' + formatBaht(p.remaining)}</strong>
+          <span> · จาก ${formatBaht(p.target)}</span>
+        </span>
+        ${p.etaMonths > 0 ? `<span class="goal-eta">อีก ~${p.etaMonths} เดือน</span>` : ''}
+      </div>
+    `;
+    tile.addEventListener('click', () => startEditGoal(g.id));
+    wrap.appendChild(tile);
+  });
+}
+
+function resetGoalEditor() {
+  document.getElementById('editGoalId').value = '';
+  document.getElementById('goalNameInput').value = '';
+  document.getElementById('goalTargetInput').value = '';
+  document.getElementById('goalPriorInput').value = '';
+  document.getElementById('goalLinkSelect').value = '';
+  document.getElementById('goalMonthlyInput').value = '';
+  document.getElementById('goalModalTitle').textContent = 'เพิ่มเป้าหมายใหม่';
+  document.getElementById('btnSaveGoal').textContent = 'เพิ่มเป้าหมาย';
+  document.getElementById('goalDeleteWrap').classList.add('hidden');
+  syncAllSelectPickers();
+}
+
+function startEditGoal(id) {
+  const g = loadGoals().find(x => x.id === id);
+  if (!g) return;
+  document.getElementById('editGoalId').value = g.id;
+  document.getElementById('goalNameInput').value = g.name || '';
+  document.getElementById('goalTargetInput').value = g.target_amount || '';
+  document.getElementById('goalPriorInput').value = g.prior_amount || '';
+  document.getElementById('goalLinkSelect').value = g.link || '';
+  document.getElementById('goalMonthlyInput').value = g.monthly_pace || '';
+  document.getElementById('goalModalTitle').textContent = `แก้ไข: ${g.name}`;
+  document.getElementById('btnSaveGoal').textContent = 'บันทึกการแก้ไข';
+  document.getElementById('goalDeleteWrap').classList.remove('hidden');
+  syncAllSelectPickers();
+  openModal('goalModal');
+}
+
+function handleSaveGoal(e) {
+  e.preventDefault();
+  const editId = document.getElementById('editGoalId').value;
+  const name = document.getElementById('goalNameInput').value.trim();
+  const target_amount = parseFloat(document.getElementById('goalTargetInput').value) || 0;
+  const prior_amount = parseFloat(document.getElementById('goalPriorInput').value) || 0;
+  const link = document.getElementById('goalLinkSelect').value || '';
+  const monthly_pace = parseFloat(document.getElementById('goalMonthlyInput').value) || 0;
+  if (!name || target_amount <= 0) {
+    showToast('กรุณากรอกชื่อเป้าหมายและยอดทั้งหมดค่ะ');
+    return;
+  }
+
+  const goals = loadGoals();
+  const payload = {
+    name,
+    target_amount: Number(target_amount.toFixed(2)),
+    prior_amount: Number(prior_amount.toFixed(2)),
+    link,
+    monthly_pace: Number(monthly_pace.toFixed(2)),
+  };
+
+  if (editId) {
+    const idx = goals.findIndex(x => x.id === editId);
+    if (idx > -1) goals[idx] = { ...goals[idx], ...payload };
+    playSuccessBurst('อัปเดตเป้าหมายแล้วค่ะ', name);
+  } else {
+    goals.push({ id: 'goal_' + Date.now(), ...payload });
+    playSuccessBurst('เพิ่มเป้าหมายแล้วค่ะ', name);
+  }
+
+  saveGoals(goals);
+  resetGoalEditor();
+  closeModal('goalModal');
+  renderGoalsCard();
+}
+
+function handleDeleteGoal() {
+  const editId = document.getElementById('editGoalId').value;
+  if (!editId) return;
+  if (!confirm('ยืนยันลบเป้าหมายนี้ใช่ไหมคะ?')) return;
+  const next = loadGoals().filter(x => x.id !== editId);
+  saveGoals(next);
+  resetGoalEditor();
+  closeModal('goalModal');
+  renderGoalsCard();
+  showToast('ลบเป้าหมายแล้วค่ะ');
 }
 
 // ==================== Home View Switch (วันนี้ | ภาพรวม) & Locked Day-1 Daily Food Budget (v71) ====================
