@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=72" />
+  <link rel="stylesheet" href="./styles.css?v=73" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -853,7 +853,7 @@
     </div>
   </div>
 
-  <!-- Popup Modal: เพิ่มกระเป๋า MAKE / บัญชีเงิน -->
+  <!-- Popup Modal: เพิ่ม / แก้ไขกระเป๋า MAKE และตั้งยอดยกมาปีใหม่ -->
   <div id="accModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="accModalTitle">
     <div class="lightbox-card modal-form-card">
       <div class="lightbox-head">
@@ -863,6 +863,7 @@
         </button>
       </div>
       <form id="addAccountForm" class="modal-form-body">
+        <input type="hidden" id="editAccId" value="" />
         <div class="field">
           <label for="newAccName">ชื่อกระเป๋าเงิน</label>
           <input id="newAccName" type="text" placeholder="เช่น MAKE เงินเที่ยว" required />
@@ -877,7 +878,12 @@
             <option value="cash">เงินสด</option>
           </select>
         </div>
-        <button type="submit" class="btn-primary">เพิ่มกระเป๋าเงิน</button>
+        <div class="field">
+          <label for="newAccInitialBalance">ยอดยกมาตั้งต้น (บาท)</label>
+          <input id="newAccInitialBalance" class="mono" type="number" inputmode="decimal" step="0.01" placeholder="0" />
+          <p class="muted-text" style="margin-top:6px;">ใส่เงินคงเหลือที่ยกมาจากปีก่อนได้เลย ไม่ต้องใช้สลิป และไม่นับเป็นรายรับหรือภาษีปีใหม่ค่ะ</p>
+        </div>
+        <button type="submit" id="btnSaveAcc" class="btn-primary">เพิ่มกระเป๋าเงิน</button>
       </form>
     </div>
   </div>
@@ -1078,6 +1084,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=72"></script>
+  <script src="./app.js?v=73"></script>
 </body>
 </html>

@@ -782,7 +782,7 @@ function bindEvents() {
   // ปุ่ม + เปิด Popup ในหน้าตั้งค่า
   on('btnOpenAddBook', 'click', () => { resetBookEditor(); openModal('bookModal'); });
   on('btnOpenAddCat', 'click', () => { resetCatEditor(); document.getElementById('newCatType').value = settingsCatFilter; openModal('catModal'); });
-  on('btnOpenAddAcc', 'click', () => { document.getElementById('newAccName').value = ''; openModal('accModal'); });
+  on('btnOpenAddAcc', 'click', () => { resetAccountEditor(); openModal('accModal'); });
 
   // สลับแท็บ รายจ่าย / รายรับ ในหน้าจัดการหมวดหมู่
   document.querySelectorAll('#catSettingsFilter .sub-seg-btn').forEach(btn => {
@@ -1790,22 +1790,28 @@ function renderSettingsLists() {
     catWrap.appendChild(chip);
   });
 
-  // กระเป๋า MAKE และบัญชีเงินแบบการ์ด 2-4 คอลัมน์ (ไอคอนบนซ้าย + ปุ่มลบบนขวา ชื่อเต็มกว้าง)
+  // กระเป๋า MAKE และบัญชีเงินแบบการ์ด 2-4 คอลัมน์ (แก้ไขชื่อ/ยอดยกมาตั้งต้นได้โดยไม่ต้องใช้สลิป)
   const accWrap = document.getElementById('manageAccountsList');
   accWrap.innerHTML = '';
   state.accounts.forEach(a => {
+    const initBal = Number(a.initial_balance) || 0;
+    const typeLbl = ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type);
     const card = document.createElement('div');
     card.className = 'compact-card compact-acc-card';
     card.innerHTML = `
       <div class="compact-acc-top">
         ${getAccountBrandIcon(a)}
-        <button type="button" class="action-icon-btn danger" data-del-acc="${a.id}" title="ลบกระเป๋าเงิน" aria-label="ลบกระเป๋าเงิน">${ICONS.trash}</button>
+        <div style="display:inline-flex;gap:5px;">
+          <button type="button" class="action-icon-btn" data-edit-acc="${a.id}" title="แก้ไข / ตั้งยอดยกมา" aria-label="แก้ไขกระเป๋าเงิน">${ICONS.edit}</button>
+          <button type="button" class="action-icon-btn danger" data-del-acc="${a.id}" title="ลบกระเป๋าเงิน" aria-label="ลบกระเป๋าเงิน">${ICONS.trash}</button>
+        </div>
       </div>
       <div>
         <div class="compact-card-title">${escapeHtml(displayAccountName(a))}</div>
-        <div class="compact-card-sub">${ACCOUNT_TYPE_LABELS[a.type] || escapeHtml(a.type)}</div>
+        <div class="compact-card-sub">${typeLbl}${initBal !== 0 ? ` · ยกมา ${formatBaht(initBal)}` : ''}</div>
       </div>
     `;
+    card.querySelector('[data-edit-acc]').addEventListener('click', () => startEditAccount(a.id));
     card.querySelector('[data-del-acc]').addEventListener('click', () => deleteAccount(a.id));
     accWrap.appendChild(card);
   });
@@ -1968,23 +1974,62 @@ async function deleteCat(id) {
   if (config.apiUrl && config.apiToken) await flushQueue(true);
 }
 
+function startEditAccount(id) {
+  const a = state.accounts.find(x => x.id === id);
+  if (!a) return;
+  document.getElementById('editAccId').value = a.id;
+  document.getElementById('newAccName').value = a.name || '';
+  document.getElementById('newAccType').value = a.type || 'make_pocket';
+  const balInp = document.getElementById('newAccInitialBalance');
+  if (balInp) balInp.value = Number(a.initial_balance) || '';
+  document.getElementById('accModalTitle').textContent = `แก้ไขกระเป๋า: ${displayAccountName(a)}`;
+  const saveBtn = document.getElementById('btnSaveAcc');
+  if (saveBtn) saveBtn.textContent = 'บันทึกการแก้ไข';
+  syncAllSelectPickers();
+  openModal('accModal');
+  if (balInp) setTimeout(() => balInp.focus(), 80);
+}
+
+function resetAccountEditor() {
+  document.getElementById('editAccId').value = '';
+  document.getElementById('newAccName').value = '';
+  document.getElementById('newAccType').value = 'make_pocket';
+  const balInp = document.getElementById('newAccInitialBalance');
+  if (balInp) balInp.value = '';
+  document.getElementById('accModalTitle').textContent = 'เพิ่มกระเป๋าเงินใหม่';
+  const saveBtn = document.getElementById('btnSaveAcc');
+  if (saveBtn) saveBtn.textContent = 'เพิ่มกระเป๋าเงิน';
+  syncAllSelectPickers();
+}
+
 async function handleAddAccount(e) {
   e.preventDefault();
+  const editId = (document.getElementById('editAccId') && document.getElementById('editAccId').value) || '';
   const name = document.getElementById('newAccName').value.trim();
   if (!name) return;
-  const acc = {
-    id: 'acc_' + Date.now(),
-    name,
-    type: document.getElementById('newAccType').value,
-    initial_balance: 0,
-  };
-  state.accounts.push(acc);
-  queue.push({ action: 'add_account', account: acc });
+  const type = document.getElementById('newAccType').value;
+  const balEl = document.getElementById('newAccInitialBalance');
+  const initial_balance = Number((parseFloat(balEl && balEl.value) || 0).toFixed(2));
+
+  if (editId) {
+    const idx = state.accounts.findIndex(a => a.id === editId);
+    if (idx > -1) {
+      state.accounts[idx] = { ...state.accounts[idx], name, type, initial_balance };
+      queue = queue.filter(q => !(q.action === 'update_account' && q.account && q.account.id === editId));
+      queue.push({ action: 'update_account', account: state.accounts[idx] });
+      playSuccessBurst('อัปเดตกระเป๋าเงินแล้วค่ะ', `${displayAccountName(state.accounts[idx])} · ยกมา ${formatBaht(initial_balance)}`);
+    }
+  } else {
+    const acc = { id: 'acc_' + Date.now(), name, type, initial_balance };
+    state.accounts.push(acc);
+    queue.push({ action: 'add_account', account: acc });
+    playSuccessBurst('เพิ่มกระเป๋าเงินแล้วค่ะ', `${displayAccountName(acc)}${initial_balance ? ' · ยกมา ' + formatBaht(initial_balance) : ''}`);
+  }
+
   saveState();
-  document.getElementById('newAccName').value = '';
+  resetAccountEditor();
   closeModal('accModal');
   renderAll();
-  playSuccessBurst('เพิ่มกระเป๋าเงินแล้วค่ะ', name);
   if (config.apiUrl && config.apiToken) await flushQueue(true);
 }
 
@@ -3482,7 +3527,12 @@ async function pullFromSheet(silent) {
       if (json.categories && json.categories.length) {
         state.categories = json.categories.map(c => ({ ...c, color: c.color || CATEGORY_COLORS[c.id] || '#ffd400' }));
       }
-      if (json.accounts && json.accounts.length) state.accounts = json.accounts;
+      if (json.accounts && json.accounts.length) {
+        const pendingAccUpdates = new Map(
+          queue.filter(q => q.action === 'update_account' && q.account).map(q => [String(q.account.id), q.account])
+        );
+        state.accounts = json.accounts.map(a => pendingAccUpdates.get(String(a.id)) || a);
+      }
       if (Array.isArray(json.slip_inbox)) {
         const pendingResolvedIds = new Set(
           queue.filter(q => q.action === 'resolve_slip').map(q => String(q.id).trim())
