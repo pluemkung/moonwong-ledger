@@ -302,11 +302,11 @@ function applyTheme(theme) {
   }
   const desc = document.getElementById('themeModeDesc');
   if (desc) {
-    desc.textContent = isLight ? 'โหมดกลางวัน (Crisp Alabaster)' : 'โหมดกลางคืน (Sovereign Gold)';
+    desc.textContent = isLight ? 'โหมดกลางวัน (Porcelain & Emerald)' : 'โหมดกลางคืน (Obsidian Emerald Velvet)';
   }
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', isLight ? '#f3f4f6' : '#121216');
+    metaTheme.setAttribute('content', isLight ? '#f1f2ee' : '#090f0d');
   }
 }
 
@@ -858,6 +858,8 @@ function ensureRefundCategory() {
 function renderHeroSilkWave(monthTxs) {
   const lineEl = document.getElementById('heroSilkWaveLine');
   const areaEl = document.getElementById('heroSilkWaveArea');
+  const dotEl = document.getElementById('heroSilkWaveDot');
+  const glowEl = document.getElementById('heroSilkWaveGlow');
   if (!lineEl || !areaEl) return;
 
   const W = 320, H = 52, PAD_T = 8, PAD_B = 44;
@@ -866,6 +868,8 @@ function renderHeroSilkWave(monthTxs) {
     lineEl.setAttribute('d', `M0,${PAD_B} L${W},${PAD_B}`);
     lineEl.setAttribute('opacity', '0.32');
     areaEl.setAttribute('d', `M0,${PAD_B} L${W},${PAD_B} L${W},${H} L0,${H} Z`);
+    if (dotEl) dotEl.setAttribute('opacity', '0');
+    if (glowEl) glowEl.setAttribute('opacity', '0');
     return;
   }
 
@@ -908,8 +912,19 @@ function renderHeroSilkWave(monthTxs) {
   }
 
   lineEl.setAttribute('d', d);
-  lineEl.setAttribute('opacity', '0.92');
+  lineEl.setAttribute('opacity', '0.95');
   areaEl.setAttribute('d', `${d} L${W},${H} L0,${H} Z`);
+  const lastPt = pts[pts.length - 1];
+  if (dotEl && lastPt) {
+    dotEl.setAttribute('cx', lastPt.x.toFixed(1));
+    dotEl.setAttribute('cy', lastPt.y.toFixed(1));
+    dotEl.setAttribute('opacity', '1');
+  }
+  if (glowEl && lastPt) {
+    glowEl.setAttribute('cx', lastPt.x.toFixed(1));
+    glowEl.setAttribute('cy', lastPt.y.toFixed(1));
+    glowEl.setAttribute('opacity', '0.28');
+  }
 }
 
 function renderAll() {
