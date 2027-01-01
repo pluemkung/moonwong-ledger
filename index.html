@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=71" />
+  <link rel="stylesheet" href="./styles.css?v=72" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -901,6 +901,11 @@
           <div id="budgetLiveCalcLine" class="budget-live-calc mono">มกราคม 2570 (31 วัน) = ฿0</div>
         </div>
 
+        <div class="field">
+          <label for="budgetTargetAccount">โยนเงินเหลือเข้ากระเป๋า</label>
+          <select id="budgetTargetAccount"></select>
+        </div>
+
         <label class="budget-scope-check" for="budgetIncludeAllPersonal">
           <input id="budgetIncludeAllPersonal" type="checkbox" />
           <span>นับรวมรายจ่ายส่วนตัวอื่นด้วย (ไม่ใช่แค่ค่ากิน)</span>
@@ -1073,6 +1078,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=71"></script>
+  <script src="./app.js?v=72"></script>
 </body>
 </html>

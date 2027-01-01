@@ -1357,6 +1357,7 @@ const SELECT_SHEET_TITLES = {
   newCatType: 'เลือกประเภทหมวดหมู่',
   newCatBook: 'เลือกสมุดที่ใช้หมวดนี้',
   newAccType: 'เลือกประเภทกระเป๋าเงิน',
+  budgetTargetAccount: 'เลือกกระเป๋าโยนเงินเหลือ',
 };
 
 function getSelectOptionDecoration(selectId, optVal) {
@@ -1364,7 +1365,7 @@ function getSelectOptionDecoration(selectId, optVal) {
     const b = state.books.find(x => x.id === optVal);
     if (b) return `<span class="picker-dot" style="--dot-color:${b.color || '#38bdf8'}"></span>`;
   }
-  if (['txAccount', 'txToAccount', 'newBookDefaultAcc'].includes(selectId)) {
+  if (['txAccount', 'txToAccount', 'newBookDefaultAcc', 'budgetTargetAccount'].includes(selectId)) {
     const a = state.accounts.find(x => x.id === optVal);
     if (a) return getAccountBrandIcon(a);
   }
@@ -1533,6 +1534,15 @@ function renderDropdowns() {
   document.getElementById('txAccount').innerHTML = accHtml;
   document.getElementById('txToAccount').innerHTML = accHtml;
   document.getElementById('newBookDefaultAcc').innerHTML = `<option value="">ไม่ผูก (เลือกเองตอนจด)</option>` + accHtml;
+  const budgetTargetSel = document.getElementById('budgetTargetAccount');
+  if (budgetTargetSel) {
+    const personalAccId = (state.books.find(b => b.id === getPersonalBookId()) || {}).default_account_id || 'make_personal';
+    const targetCandidates = state.accounts.filter(a => a.id !== personalAccId);
+    const list = targetCandidates.length ? targetCandidates : state.accounts;
+    budgetTargetSel.innerHTML = list.map(a => `<option value="${a.id}">${escapeHtml(displayAccountName(a))}</option>`).join('');
+    const chosen = getBudgetTargetAccount(loadDailyBudgetConfig());
+    if (chosen) budgetTargetSel.value = chosen.id;
+  }
   const catBookSel = document.getElementById('newCatBook');
   const keepCatBook = catBookSel.value;
   catBookSel.innerHTML = `<option value="all">ทุกสมุด</option>` + state.books.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
@@ -2382,6 +2392,23 @@ function getPersonalBookId() {
   return b ? b.id : 'personal';
 }
 
+function getBudgetTargetAccount(cfg) {
+  const personalBook = state.books.find(b => b.id === getPersonalBookId());
+  const personalAccId = (personalBook && personalBook.default_account_id) || 'make_personal';
+  if (cfg && cfg.targetAccountId) {
+    const exact = state.accounts.find(a => a.id === cfg.targetAccountId);
+    if (exact) return exact;
+  }
+  const candidates = state.accounts.filter(a => a.id !== personalAccId);
+  const pool = candidates.length ? candidates : state.accounts;
+  return pool.find(a => /หนี้|ติ๊กต็อก|tiktok/i.test(a.name))
+    || pool.find(a => /ฉุกเฉิน|ออม|a1/i.test(a.name))
+    || pool.find(a => a.id === 'make_invest' || /ลงทุน|หุ้น/i.test(a.name))
+    || pool.find(a => a.id === 'make_tax')
+    || pool[0]
+    || null;
+}
+
 function isFoodExpense(t) {
   if (!t || t.type !== 'expense') return false;
   if (t.category_id === 'exp_food') return true;
@@ -2552,10 +2579,13 @@ function renderTodayView() {
     pct = s.todayAllowedDisplay > 0 ? Math.min(100, ((s.todaySpent + s.earlySavedToday) / s.todayAllowedDisplay) * 100) : 100;
   }
 
+  const cfgNow = loadDailyBudgetConfig();
+  const targetAcc = getBudgetTargetAccount(cfgNow);
+  const targetName = targetAcc ? displayAccountName(targetAcc) : 'กระเป๋าออม';
   const saveAmt = s.saveableSurplus > 0 ? s.saveableSurplus : s.canSaveToday;
   const saveLabel = s.saveableSurplus > 0
-    ? `โยนเงินเหลือจากวันก่อนเข้าออม ${formatBaht(saveAmt)}`
-    : `จบวันแล้ว · โยนเหลือเข้าออม ${formatBaht(saveAmt)}`;
+    ? `โยนเหลือ ${formatBaht(saveAmt)} เข้า "${targetName}"`
+    : `จบวันแล้ว · โยน ${formatBaht(saveAmt)} เข้า "${targetName}"`;
   const saveIco = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5Z"/></svg>`;
 
   hero.innerHTML = `
@@ -2644,6 +2674,13 @@ function openDailyBudgetModal() {
   const chk = document.getElementById('budgetIncludeAllPersonal');
   if (chk) chk.checked = cfg.scope === 'personal';
 
+  const targetSel = document.getElementById('budgetTargetAccount');
+  const targetAcc = getBudgetTargetAccount(cfg);
+  if (targetSel && targetAcc) {
+    targetSel.value = targetAcc.id;
+    syncSelectPickerButton(targetSel);
+  }
+
   syncBudgetModalModeUI();
   openModal('budgetModal');
   if (inp) setTimeout(() => inp.focus(), 80);
@@ -2663,6 +2700,8 @@ function handleSaveDailyBudget(e) {
   const cfg = loadDailyBudgetConfig();
   const chk = document.getElementById('budgetIncludeAllPersonal');
   cfg.scope = (chk && chk.checked) ? 'personal' : 'food';
+  const targetSel = document.getElementById('budgetTargetAccount');
+  if (targetSel && targetSel.value) cfg.targetAccountId = targetSel.value;
   const existing = cfg.months[ym];
   const startDay = existing && existing.startDay ? existing.startDay : new Date().getDate();
   cfg.months[ym] = { daily, startDay };
@@ -2671,7 +2710,9 @@ function handleSaveDailyBudget(e) {
   closeModal('budgetModal');
   renderTodayView();
 
-  playSuccessBurst('ตั้งงบค่ากินแล้วค่ะ', `วันละ ${formatBaht(daily)} · ทั้งเดือน ${formatBaht(Math.round(daily * days))}`);
+  const targetAcc = getBudgetTargetAccount(cfg);
+  const targetLabel = targetAcc ? ` · เหลือโยนเข้า "${displayAccountName(targetAcc)}"` : '';
+  playSuccessBurst('ตั้งงบค่ากินแล้วค่ะ', `วันละ ${formatBaht(daily)}${targetLabel}`);
 }
 
 function handleDisableDailyBudget() {
@@ -2687,9 +2728,13 @@ function handleDisableDailyBudget() {
 
 function handleTransferBudgetSurplus(amount) {
   if (!amount || amount <= 0) return;
+  const cfg = loadDailyBudgetConfig();
   const personalBookId = getPersonalBookId();
-  const savingsBook = state.books.find(b => b.id === 'tax_reserve')
+  const targetAcc = getBudgetTargetAccount(cfg);
+  const targetName = targetAcc ? displayAccountName(targetAcc) : 'กระเป๋าออม';
+  const matchedBook = (targetAcc && state.books.find(b => b.default_account_id === targetAcc.id))
     || state.books.find(b => b.id === 'invest')
+    || state.books.find(b => b.id === 'tax_reserve')
     || state.books.find(b => b.id !== personalBookId)
     || state.books[0];
 
@@ -2702,16 +2747,14 @@ function handleTransferBudgetSurplus(amount) {
   updateFormByType();
 
   document.getElementById('txAmount').value = Number(amount.toFixed(2));
-  if (savingsBook) {
-    document.getElementById('txToBook').value = savingsBook.id;
-    if (savingsBook.default_account_id && state.accounts.some(a => a.id === savingsBook.default_account_id)) {
-      document.getElementById('txToAccount').value = savingsBook.default_account_id;
-    }
+  if (matchedBook) document.getElementById('txToBook').value = matchedBook.id;
+  if (targetAcc && state.accounts.some(a => a.id === targetAcc.id)) {
+    document.getElementById('txToAccount').value = targetAcc.id;
   }
-  document.getElementById('txNote').value = 'โยนเงินเหลือจากงบรายวันเข้าออม';
+  document.getElementById('txNote').value = `โยนเงินเหลือจากงบรายวัน → ${targetName}`;
   syncAllSelectPickers();
   updateTxDetailsSummary();
-  showToast(`เตรียมโอนเงินเหลือ ${formatBaht(amount)} เข้ากระเป๋าออมแล้วค่ะ แนบสลิปแล้วกดบันทึกได้เลยค่ะ`);
+  showToast(`เตรียมโอน ${formatBaht(amount)} เข้า "${targetName}" แล้วค่ะ แนบสลิปแล้วกดบันทึกได้เลยค่ะ`);
 }
 
 // ==================== Auto Slip Inbox (กล่องสลิปรอตรวจจาก Android MacroDroid / อัปโหลดเหมาวัน) ====================
