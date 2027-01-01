@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=69" />
+  <link rel="stylesheet" href="./styles.css?v=71" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -108,86 +108,18 @@
 
       <main class="main-content">
 
-        <!-- ==================== หน้า 1: หน้าหลัก ==================== -->
+        <!-- ==================== หน้า 1: หน้าหลัก (แยก วันนี้ | ภาพรวม) ==================== -->
         <section id="tab-home" class="tab-panel active">
           <select id="dashBookFilter" class="hidden" aria-hidden="true" tabindex="-1">
             <option value="all" selected>ทุกสมุด</option>
           </select>
 
-          <div class="balance-hero">
-            <div class="hero-main-col">
-              <div class="hero-month-strip">
-                <button type="button" id="btnHomeMonthPrev" class="hero-month-step" title="เดือนก่อนหน้า" aria-label="เดือนก่อนหน้า">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
-                <input id="dashMonth" type="month" aria-label="เลือกเดือน" />
-                <button type="button" id="btnHomeMonthNext" class="hero-month-step" title="เดือนถัดไป" aria-label="เดือนถัดไป">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                </button>
-              </div>
-
-              <div class="hero-top-row">
-                <span class="hero-title-group">
-                  <span class="hero-stat-ico net" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/></svg>
-                  </span>
-                  <span class="hero-balance-label">คงเหลือสุทธิเดือนนี้</span>
-                </span>
-              </div>
-              <strong id="kpiNet" class="hero-balance-val">฿0</strong>
-
-              <!-- Signature Move: เส้นคลื่นทองแชมเปญขัดเงา (Brushed Gold Cashflow Wave จากข้อมูลจริงของเดือน) -->
-              <div class="hero-silk-wave-wrap" aria-hidden="true">
-                <svg id="heroSilkWaveSvg" class="hero-silk-wave-svg" viewBox="0 0 320 52" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="silkWaveStroke" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stop-color="#b9923e"/>
-                      <stop offset="55%" stop-color="#f0d99b"/>
-                      <stop offset="100%" stop-color="#dbb868"/>
-                    </linearGradient>
-                    <linearGradient id="silkWaveFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#dbb868" stop-opacity="0.26"/>
-                      <stop offset="100%" stop-color="#dbb868" stop-opacity="0"/>
-                    </linearGradient>
-                  </defs>
-                  <path id="heroSilkWaveArea" fill="url(#silkWaveFill)" d="M0,44 L320,44 L320,52 L0,52 Z"/>
-                  <path id="heroSilkWaveLine" fill="none" stroke="url(#silkWaveStroke)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" d="M0,44 L320,44"/>
-                  <circle id="heroSilkWaveGlow" cx="320" cy="44" r="7" fill="#dbb868" opacity="0"/>
-                  <circle id="heroSilkWaveDot" cx="320" cy="44" r="3.2" fill="#f2dc9b" opacity="0"/>
-                </svg>
-                <div class="hero-ratio-track">
-                  <div id="heroRatioInc" class="hero-ratio-inc" style="width:0%"></div>
-                  <div id="heroRatioExp" class="hero-ratio-exp" style="width:0%"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="hero-split-row">
-              <div class="hero-stat-well">
-                <span class="hero-stat-ico income" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
-                </span>
-                <div class="hero-split-item">
-                  <span class="hero-split-label">รายรับเดือนนี้</span>
-                  <strong id="kpiIncome" class="hero-split-val income">฿0</strong>
-                </div>
-              </div>
-              <div class="hero-stat-well">
-                <span class="hero-stat-ico expense" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M5 19h14"/></svg>
-                </span>
-                <div class="hero-split-item">
-                  <span class="hero-split-label">รายจ่ายเดือนนี้</span>
-                  <strong id="kpiExpense" class="hero-split-val expense">฿0</strong>
-                </div>
-              </div>
-            </div>
+          <div id="homeViewSwitch" class="home-mode-switch" role="tablist" aria-label="มุมมองหน้าหลัก">
+            <button type="button" role="tab" aria-selected="true" class="home-mode-btn active" data-home-view="today">วันนี้</button>
+            <button type="button" role="tab" aria-selected="false" class="home-mode-btn" data-home-view="overview">ภาพรวม</button>
           </div>
 
-          <!-- การ์ดงบใช้ส่วนตัวรายวัน (คำนวณงบทั้งเดือน · หักยอดเกินวันถัดไป · สะสมเงินเหลือไว้โยนออม) -->
-          <div id="dailyBudgetCard" class="card ef-panel daily-budget-card"></div>
-
-          <!-- แถบยอดที่แฟนค้างโอนคืน (โผล่เฉพาะตอนมียอดค้าง) -->
+          <!-- แถบยอดรอโอนคืน (โผล่เฉพาะตอนมียอดค้าง) -->
           <div id="partnerOweBanner" class="partner-owe-bar hidden">
             <div>
               <div class="partner-owe-label">ยอดจ่ายแทน (รอโอนคืน)</div>
@@ -196,7 +128,7 @@
             <button type="button" id="btnSettlePartner" class="btn-ef-primary-sm">รับโอนคืนแล้ว</button>
           </div>
 
-          <!-- กล่องสลิปรอตรวจอัตโนมัติ (Slip Inbox จาก Android MacroDroid หรืออัปโหลดเหมาวัน) -->
+          <!-- กล่องสลิปรอตรวจอัตโนมัติ (โผล่เฉพาะตอนมีสลิปรอตรวจ) -->
           <div id="slipInboxCard" class="card ef-panel slip-inbox-card hidden">
             <div class="card-header slip-inbox-head">
               <div class="section-tag">
@@ -214,25 +146,119 @@
             <div id="slipInboxList" class="slip-inbox-list"></div>
           </div>
 
-          <div class="desk-grid-2">
-            <div class="card ef-panel home-books-card">
-              <div class="card-header">
-                <div class="section-tag">สรุปแยกตามสมุด (เดือนนี้)</div>
-                <button type="button" id="btnManageBooksShortcut" class="btn-link">แก้ไขสมุด</button>
-              </div>
-              <div id="bookSummaryList" class="summary-list"></div>
+          <!-- ==================== มุมมอง 1: วันนี้ (เปิดแอปเจอทันที — กินได้วันนี้ / กินไปแล้ว / งบวันนี้) ==================== -->
+          <div id="homeTodayView" class="home-today-view">
+            <div class="today-hero-col">
+              <div id="todayBudgetHero" class="today-budget-hero"></div>
+              <div id="todayCycleMeta" class="today-cycle-meta hidden"></div>
             </div>
 
-            <div class="card ef-panel pockets-panel">
+            <div class="card ef-panel today-tx-card">
               <div class="card-header">
-                <div class="section-tag">กระเป๋าเงิน</div>
-                <button type="button" id="btnManageAccShortcut" class="btn-link">จัดการกระเป๋า</button>
+                <div class="section-tag">รายการวันนี้</div>
+                <div style="display:inline-flex;align-items:center;gap:6px;">
+                  <label class="btn-link slip-upload-label" title="อัปโหลดสลิปหลายรูปเพื่อสแกนเข้า Inbox">
+                    <span>สแกนสลิป</span>
+                    <input id="batchSlipTodayInput" type="file" accept="image/*" multiple class="hidden" />
+                  </label>
+                  <button type="button" id="btnSeeAllTxToday" class="btn-link">ดูทั้งหมด</button>
+                </div>
               </div>
-              <div id="accountBalanceList" class="pocket-carousel"></div>
+              <div id="todayTxList" class="tx-list"></div>
             </div>
           </div>
 
-          <div class="card ef-panel home-recent-card">
+          <!-- ==================== มุมมอง 2: ภาพรวม (รายเดือน + คลื่นทอง + สมุด + กระเป๋า) ==================== -->
+          <div id="homeOverviewView" class="home-overview-view hidden">
+            <div class="balance-hero">
+              <div class="hero-main-col">
+                <div class="hero-month-strip">
+                  <button type="button" id="btnHomeMonthPrev" class="hero-month-step" title="เดือนก่อนหน้า" aria-label="เดือนก่อนหน้า">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                  </button>
+                  <input id="dashMonth" type="month" aria-label="เลือกเดือน" />
+                  <button type="button" id="btnHomeMonthNext" class="hero-month-step" title="เดือนถัดไป" aria-label="เดือนถัดไป">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
+                </div>
+
+                <div class="hero-top-row">
+                  <span class="hero-title-group">
+                    <span class="hero-stat-ico net" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/></svg>
+                    </span>
+                    <span class="hero-balance-label">คงเหลือสุทธิเดือนนี้</span>
+                  </span>
+                </div>
+                <strong id="kpiNet" class="hero-balance-val">฿0</strong>
+
+                <!-- Signature Move: เส้นคลื่นทองแชมเปญขัดเงา (Brushed Gold Cashflow Wave จากข้อมูลจริงของเดือน) -->
+                <div class="hero-silk-wave-wrap" aria-hidden="true">
+                  <svg id="heroSilkWaveSvg" class="hero-silk-wave-svg" viewBox="0 0 320 52" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="silkWaveStroke" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#b9923e"/>
+                        <stop offset="55%" stop-color="#f0d99b"/>
+                        <stop offset="100%" stop-color="#dbb868"/>
+                      </linearGradient>
+                      <linearGradient id="silkWaveFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#dbb868" stop-opacity="0.26"/>
+                        <stop offset="100%" stop-color="#dbb868" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <path id="heroSilkWaveArea" fill="url(#silkWaveFill)" d="M0,44 L320,44 L320,52 L0,52 Z"/>
+                    <path id="heroSilkWaveLine" fill="none" stroke="url(#silkWaveStroke)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" d="M0,44 L320,44"/>
+                    <circle id="heroSilkWaveGlow" cx="320" cy="44" r="7" fill="#dbb868" opacity="0"/>
+                    <circle id="heroSilkWaveDot" cx="320" cy="44" r="3.2" fill="#f2dc9b" opacity="0"/>
+                  </svg>
+                  <div class="hero-ratio-track">
+                    <div id="heroRatioInc" class="hero-ratio-inc" style="width:0%"></div>
+                    <div id="heroRatioExp" class="hero-ratio-exp" style="width:0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hero-split-row">
+                <div class="hero-stat-well">
+                  <span class="hero-stat-ico income" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
+                  </span>
+                  <div class="hero-split-item">
+                    <span class="hero-split-label">รายรับเดือนนี้</span>
+                    <strong id="kpiIncome" class="hero-split-val income">฿0</strong>
+                  </div>
+                </div>
+                <div class="hero-stat-well">
+                  <span class="hero-stat-ico expense" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M5 19h14"/></svg>
+                  </span>
+                  <div class="hero-split-item">
+                    <span class="hero-split-label">รายจ่ายเดือนนี้</span>
+                    <strong id="kpiExpense" class="hero-split-val expense">฿0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="desk-grid-2">
+              <div class="card ef-panel home-books-card">
+                <div class="card-header">
+                  <div class="section-tag">สรุปแยกตามสมุด (เดือนนี้)</div>
+                  <button type="button" id="btnManageBooksShortcut" class="btn-link">แก้ไขสมุด</button>
+                </div>
+                <div id="bookSummaryList" class="summary-list"></div>
+              </div>
+
+              <div class="card ef-panel pockets-panel">
+                <div class="card-header">
+                  <div class="section-tag">กระเป๋าเงิน</div>
+                  <button type="button" id="btnManageAccShortcut" class="btn-link">จัดการกระเป๋า</button>
+                </div>
+                <div id="accountBalanceList" class="pocket-carousel"></div>
+              </div>
+            </div>
+
+            <div class="card ef-panel home-recent-card">
               <div class="card-header">
                 <div class="section-tag">รายการล่าสุด</div>
                 <div style="display:inline-flex;align-items:center;gap:6px;">
@@ -243,7 +269,8 @@
                   <button type="button" id="btnSeeAllTx" class="btn-link">ดูทั้งหมด</button>
                 </div>
               </div>
-            <div id="homeRecentList" class="tx-list"></div>
+              <div id="homeRecentList" class="tx-list"></div>
+            </div>
           </div>
         </section>
 
@@ -855,47 +882,37 @@
     </div>
   </div>
 
-  <!-- Popup Modal: ตั้งงบใช้ส่วนตัวรายวัน + คำนวณค่ากินทั้งเดือนอัตโนมัติ -->
+  <!-- Popup Modal: ตั้งงบค่ากินรายวัน (กระชับ 1 ช่องกรอก · ล็อกเริ่มทุกวันที่ 1 ของเดือน) -->
   <div id="budgetModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
     <div class="lightbox-card modal-form-card">
       <div class="lightbox-head">
-        <strong id="budgetModalTitle">ตั้งงบใช้ส่วนตัวรายวัน</strong>
+        <strong id="budgetModalTitle">ตั้งงบค่ากินรายวัน</strong>
         <button type="button" class="icon-btn" data-close-modal="budgetModal" aria-label="ปิด">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <form id="budgetConfigForm" class="modal-form-body">
-        <div id="budgetModalMonthBadge" class="budget-month-badge">มกราคม 2570 · 31 วัน</div>
-
         <div class="field">
-          <label for="budgetDailyInput">งบใช้ต่อวัน (บาท/วัน)</label>
-          <input id="budgetDailyInput" type="number" inputmode="decimal" step="1" min="0" placeholder="เช่น 250" />
-          <div class="budget-presets" role="group" aria-label="เลือกงบรายวันด่วน">
-            <button type="button" class="budget-preset-btn" data-daily-preset="150">฿150</button>
-            <button type="button" class="budget-preset-btn" data-daily-preset="200">฿200</button>
-            <button type="button" class="budget-preset-btn" data-daily-preset="250">฿250</button>
-            <button type="button" class="budget-preset-btn" data-daily-preset="300">฿300</button>
-            <button type="button" class="budget-preset-btn" data-daily-preset="400">฿400</button>
-            <button type="button" class="budget-preset-btn" data-daily-preset="500">฿500</button>
+          <div class="budget-input-head">
+            <label id="budgetInputLabel" for="budgetAmountInput">งบค่ากินต่อวัน (บาท)</label>
+            <button type="button" id="btnFlipBudgetInputMode" class="budget-flip-btn">ใส่เป็นยอดทั้งเดือนแทน</button>
           </div>
+          <input id="budgetAmountInput" class="budget-big-input mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เช่น 120" required />
+          <div id="budgetLiveCalcLine" class="budget-live-calc mono">มกราคม 2570 (31 วัน) = ฿0</div>
         </div>
 
-        <div class="field">
-          <label for="budgetMonthlyInput">งบทั้งเดือนนี้ (คำนวณให้อัตโนมัติ หรือพิมพ์แก้ได้เลย)</label>
-          <input id="budgetMonthlyInput" type="number" inputmode="decimal" step="10" min="0" placeholder="เช่น 7750" />
-        </div>
+        <label class="budget-scope-check" for="budgetIncludeAllPersonal">
+          <input id="budgetIncludeAllPersonal" type="checkbox" />
+          <span>นับรวมรายจ่ายส่วนตัวอื่นด้วย (ไม่ใช่แค่ค่ากิน)</span>
+        </label>
 
-        <div class="budget-rules-note">
-          <div class="budget-rule-item"><span class="budget-rule-dot ok"></span>นับรายจ่ายส่วนตัวทั้งหมดของวันนั้น (หักส่วนจ่ายแทนให้อัตโนมัติ)</div>
-          <div class="budget-rule-item"><span class="budget-rule-dot gold"></span>วันไหนใช้เหลือ ระบบเก็บสะสมไว้เตือนให้โยนเข้าออม</div>
-          <div class="budget-rule-item"><span class="budget-rule-dot warn"></span>วันไหนใช้เกิน จะหักลบจากงบวันถัดไปทันทีเพื่อบังคับวินัย</div>
-        </div>
+        <div class="budget-short-hint">กินเหลือเก็บไว้โยนออม · กินเกินหักงบพรุ่งนี้</div>
 
         <div class="btn-row" style="margin-top:14px;">
-          <button type="submit" class="btn-primary">บันทึกงบเดือนนี้</button>
+          <button type="submit" class="btn-primary">บันทึก</button>
         </div>
-        <div style="text-align:center;margin-top:8px;">
-          <button type="button" id="btnDisableBudget" class="btn-link">ปิดการตั้งงบเดือนนี้</button>
+        <div style="text-align:center;margin-top:6px;">
+          <button type="button" id="btnDisableBudget" class="btn-link">ปิดการใช้งบ</button>
         </div>
       </form>
     </div>
@@ -1056,6 +1073,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=69"></script>
+  <script src="./app.js?v=71"></script>
 </body>
 </html>

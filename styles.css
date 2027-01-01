@@ -1785,7 +1785,19 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   .main-content {
     padding: clamp(12px, 1.4vw, 20px) clamp(16px, 2vw, 26px) clamp(18px, 2vw, 28px);
   }
-  #tab-home.active {
+  .home-mode-switch {
+    max-width: 280px;
+    margin-bottom: 14px;
+  }
+  .home-today-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(14px, 1.5vw, 20px);
+    align-items: start;
+  }
+  .home-today-view .today-tx-card { margin-bottom: 0; }
+
+  #tab-home #homeOverviewView:not(.hidden) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(12px, 1.1vw, 16px);
@@ -1793,7 +1805,7 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     width: 100%;
     max-width: 100%;
   }
-  #tab-home.active > * { min-width: 0; max-width: 100%; }
+  #tab-home #homeOverviewView > * { min-width: 0; max-width: 100%; }
   #tab-home .hero-main-col,
   #tab-home .hero-stat-well,
   #tab-home .home-books-card,
@@ -1880,21 +1892,9 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   #tab-home .hero-split-label { font-size: 12.5px; margin-bottom: 2px; }
   #tab-home .hero-split-val { font-size: clamp(22px, 2vw, 28px); }
 
-  #tab-home .daily-budget-card,
   #tab-home .partner-owe-bar,
   #tab-home .slip-inbox-card {
-    grid-column: 1 / -1;
-    margin-bottom: 0;
-  }
-  #tab-home .daily-budget-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: clamp(14px, 1.8vw, 24px);
-  }
-  #tab-home .daily-budget-actions {
-    flex-direction: row;
-    justify-content: flex-end;
+    margin-bottom: 14px;
   }
   #tab-home .desk-grid-2 {
     display: contents;
@@ -2390,159 +2390,184 @@ html[data-theme="light"] .success-check { stroke: #f2dc9b; }
   font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
 }
 
-/* ==================== DAILY PERSONAL BUDGET HUD (งบใช้ส่วนตัวรายวัน + วินัยทบหัก + โยนออม) ==================== */
-.daily-budget-card {
-  border-color: rgba(201, 164, 82, 0.24) !important;
-  padding: clamp(14px, 1.5vw, 18px) clamp(15px, 1.8vw, 20px) !important;
+/* ==================== HOME VIEW SWITCH (วันนี้ | ภาพรวม) & DAILY FOOD HERO (v71) ==================== */
+.home-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 15px;
+  background: var(--glass-gradient), var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-rim);
+  margin-bottom: 14px;
 }
-.daily-budget-card.is-over {
-  border-color: rgba(255, 91, 125, 0.44) !important;
+.home-mode-btn {
+  min-height: 38px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
-.daily-budget-empty {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-}
-.daily-budget-empty-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
-.budget-ico-badge {
-  width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: rgba(25, 135, 91, 0.18);
-  border: 1px solid rgba(201, 164, 82, 0.34);
-  color: var(--gold);
-}
-.budget-ico-badge svg { width: 18px; height: 18px; }
-.daily-budget-card.is-over .budget-ico-badge {
-  background: rgba(255, 91, 125, 0.16);
-  border-color: rgba(255, 91, 125, 0.42);
-  color: var(--expense);
-}
-.daily-budget-grid {
-  display: flex; flex-direction: column; gap: 11px;
-}
-.daily-budget-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-}
-.daily-budget-title-wrap { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
-.daily-budget-title { font-size: 14.5px; font-weight: 600; color: var(--text); }
-.daily-budget-pill {
-  font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
-  background: rgba(201, 164, 82, 0.14); border: 1px solid rgba(201, 164, 82, 0.34);
-  color: var(--accent-text); white-space: nowrap;
-}
-.daily-budget-edit-btn {
-  width: 32px; height: 32px; border-radius: 9px;
-  border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
-  display: inline-flex; align-items: center; justify-content: center;
-  cursor: pointer; flex-shrink: 0;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-.daily-budget-edit-btn:hover { color: var(--text); border-color: var(--border-light); }
-.daily-budget-edit-btn svg { width: 15px; height: 15px; }
-
-.daily-budget-metrics {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  margin-top: 6px;
-}
-.daily-budget-main-val {
-  font-family: 'Inter', 'Kanit', sans-serif; font-variant-numeric: tabular-nums;
-  font-size: clamp(22px, 5vw, 27px); font-weight: 700; line-height: 1.15;
-}
-.daily-budget-main-val.ok { color: var(--income); }
-.daily-budget-main-val.caution { color: var(--accent-text); }
-.daily-budget-main-val.over { color: var(--expense); }
-.daily-budget-sub-val {
-  font-size: 13px; color: var(--muted); font-weight: 500;
-  font-family: 'Inter', 'Kanit', sans-serif; font-variant-numeric: tabular-nums;
+.home-mode-btn:hover { color: var(--text); }
+.home-mode-btn.active {
+  background: var(--select-bg);
+  color: var(--select-ink);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(219, 184, 104, 0.42);
 }
 
-.daily-budget-track {
-  height: 7px; border-radius: 999px; overflow: hidden;
-  background: var(--surface-2); margin-top: 8px;
+.today-hero-col { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+@media (min-width: 1080px) { .today-hero-col { margin-bottom: 0; } }
+
+.today-budget-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 20px 22px;
+  background:
+    radial-gradient(circle at 86% 14%, rgba(34, 197, 132, 0.18), transparent 52%),
+    radial-gradient(circle at 12% 88%, rgba(201, 164, 82, 0.14), transparent 48%),
+    linear-gradient(150deg, #132820 0%, #0b1511 54%, #131b15 100%);
+  border: 1px solid rgba(201, 164, 82, 0.32);
+  color: #f2f7f5;
+  box-shadow: 0 24px 46px -16px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(219, 184, 104, 0.24);
 }
-.daily-budget-fill {
+html[data-theme="light"] .today-budget-hero {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(42, 196, 134, 0.18), transparent 52%),
+    radial-gradient(circle at 12% 88%, rgba(219, 184, 104, 0.15), transparent 48%),
+    linear-gradient(150deg, #162e25 0%, #0c1713 60%, #151e18 100%);
+  border-color: rgba(201, 164, 82, 0.44);
+  color: #f5faf8;
+  box-shadow: 0 20px 38px -14px rgba(12, 23, 19, 0.34), inset 0 1px 0 rgba(240, 217, 155, 0.26);
+}
+.today-budget-hero.is-over { border-color: rgba(255, 91, 125, 0.48); }
+
+.today-hero-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 16px;
+}
+.today-date-label { font-size: 13px; font-weight: 500; color: rgba(194, 214, 206, 0.80); }
+.today-rate-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 4px 11px; border-radius: 999px;
+  border: 1px solid rgba(219, 184, 104, 0.38);
+  background: rgba(219, 184, 104, 0.14);
+  color: #f2dc9b;
+  font-family: 'Inter', 'Kanit', sans-serif; font-variant-numeric: tabular-nums;
+  font-size: 12.5px; font-weight: 600;
+  cursor: pointer; touch-action: manipulation; white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.today-rate-btn:hover { background: rgba(219, 184, 104, 0.24); border-color: rgba(242, 220, 155, 0.60); }
+.today-rate-btn svg { width: 13px; height: 13px; }
+
+.today-hero-kicker { font-size: 13px; color: rgba(194, 214, 206, 0.78); margin-bottom: 4px; }
+.today-hero-big {
+  font-family: 'Inter', 'Kanit', sans-serif; font-variant-numeric: tabular-nums;
+  font-size: clamp(38px, 10vw, 48px); font-weight: 700; line-height: 1.06;
+  margin-bottom: 16px;
+}
+.today-hero-big.ok { color: #32e896; }
+.today-hero-big.caution { color: #f2dc9b; }
+.today-hero-big.over { color: #ff6384; }
+
+.today-progress-track {
+  height: 6px; border-radius: 999px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.09); margin-bottom: 16px;
+}
+.today-progress-fill {
   height: 100%; border-radius: 999px;
   background: linear-gradient(90deg, #169866 0%, #32e896 100%);
-  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.daily-budget-fill.caution {
-  background: linear-gradient(90deg, #b9923e 0%, #f2dc9b 100%);
-}
-.daily-budget-fill.over {
-  background: linear-gradient(90deg, #dc2f58 0%, #ff6b8a 100%);
-}
+.today-progress-fill.caution { background: linear-gradient(90deg, #b9923e 0%, #f2dc9b 100%); }
+.today-progress-fill.over { background: linear-gradient(90deg, #dc2f58 0%, #ff6b8a 100%); }
 
-.daily-budget-meta-col {
-  display: flex; flex-direction: column; gap: 5px; min-width: 0;
+.today-wells {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
 }
-.daily-budget-month-line {
-  font-size: 12.5px; color: var(--muted); line-height: 1.45;
+.today-well {
+  padding: 11px 14px; border-radius: 15px;
+  background: rgba(5, 10, 8, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.07);
 }
-.daily-budget-month-line strong {
+html[data-theme="light"] .today-well {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.11);
+}
+.today-well-lbl { font-size: 12px; color: rgba(194, 214, 206, 0.74); margin-bottom: 2px; }
+.today-well-val {
+  font-family: 'Inter', 'Kanit', sans-serif; font-variant-numeric: tabular-nums;
+  font-size: 19px; font-weight: 700; color: #f5faf8; line-height: 1.2;
+}
+.today-well-val.gold { color: #f2dc9b; }
+
+.today-note-warn {
+  margin-top: 12px; font-size: 12.5px; font-weight: 500; color: #ff6b8a;
+}
+.today-save-btn {
+  margin-top: 14px; width: 100%; min-height: 42px; padding: 9px 14px;
+  border-radius: 13px; border: 1px solid rgba(219, 184, 104, 0.48);
+  background: linear-gradient(135deg, #164432 0%, #0d2b1f 100%);
+  color: #f2dc9b;
+  font-family: inherit; font-size: 13.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  cursor: pointer; touch-action: manipulation;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.today-save-btn:hover { background: linear-gradient(135deg, #1d5740 0%, #113828 100%); border-color: rgba(242, 220, 155, 0.72); }
+.today-save-btn svg { width: 15px; height: 15px; }
+
+.today-setup-title { font-size: 20px; font-weight: 700; color: #f5faf8; margin-bottom: 4px; }
+.today-setup-sub { font-size: 13px; color: rgba(194, 214, 206, 0.78); margin-bottom: 16px; }
+
+.today-cycle-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 2px 6px;
+  font-size: 12.5px; color: var(--muted);
+}
+.today-cycle-meta strong {
   color: var(--text); font-family: 'Inter', 'Kanit', sans-serif; font-variant-numeric: tabular-nums;
 }
-.daily-budget-alert {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12.5px; font-weight: 500; line-height: 1.4;
-  padding: 5px 10px; border-radius: 10px;
-}
-.daily-budget-alert.penalty {
-  background: rgba(255, 91, 125, 0.13); border: 1px solid rgba(255, 91, 125, 0.32);
-  color: var(--expense);
-}
-.daily-budget-alert.saved {
-  background: rgba(50, 232, 150, 0.12); border: 1px solid rgba(50, 232, 150, 0.28);
-  color: var(--income);
-}
 
-.daily-budget-actions {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+/* Clean Budget Setup Modal (1 Input + 1 Live Calc + 1 Optional Toggle) */
+.budget-input-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 6px;
 }
-.btn-save-surplus {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  min-height: 40px; padding: 8px 14px; border-radius: 12px;
-  border: 1px solid var(--gold-border);
-  background: var(--primary-bg); color: var(--primary-ink);
-  font-family: inherit; font-size: 13.5px; font-weight: 600;
-  cursor: pointer; touch-action: manipulation; white-space: nowrap;
-  box-shadow: 0 8px 20px -10px rgba(10, 52, 35, 0.60), inset 0 1px 0 rgba(242, 220, 155, 0.18);
-  transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+.budget-input-head label { margin-bottom: 0 !important; }
+.budget-flip-btn {
+  background: none; border: none; padding: 0;
+  color: var(--accent-text); font-family: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer;
 }
-.btn-save-surplus:hover { background: var(--primary-hover); border-color: rgba(242, 220, 155, 0.78); }
-.btn-save-surplus:active { transform: scale(0.97); }
-.btn-save-surplus svg { width: 15px; height: 15px; }
-
-/* Budget Config Modal Helpers */
-.budget-month-badge {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
-  background: rgba(201, 164, 82, 0.14); border: 1px solid rgba(201, 164, 82, 0.34);
-  color: var(--accent-text); font-size: 12.5px; font-weight: 600;
+.budget-flip-btn:hover { text-decoration: underline; }
+.budget-big-input {
+  font-size: 26px !important; font-weight: 700 !important;
+  padding: 12px 14px !important;
 }
-.budget-presets {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px;
-  margin-top: 8px;
+.budget-live-calc {
+  margin-top: 7px; font-size: 12.5px; color: var(--muted);
 }
-.budget-preset-btn {
-  min-height: 36px; padding: 6px 8px; border-radius: 10px;
-  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-  font-family: 'Inter', 'Kanit', sans-serif; font-variant-numeric: tabular-nums;
-  font-size: 13.5px; font-weight: 600; cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-}
-.budget-preset-btn:hover { border-color: var(--border-light); }
-.budget-preset-btn.active {
-  background: var(--select-bg); border-color: var(--gold-border); color: var(--select-ink);
-}
-.budget-rules-note {
-  display: flex; flex-direction: column; gap: 6px;
+.budget-scope-check {
+  display: flex; align-items: center; gap: 10px;
   padding: 11px 13px; border-radius: 12px;
   background: var(--input-bg); border: 1px solid var(--border);
-  font-size: 12.5px; color: var(--muted); line-height: 1.45;
+  font-size: 13.5px; color: var(--text); cursor: pointer; user-select: none;
 }
-.budget-rule-item { display: flex; align-items: center; gap: 8px; }
-.budget-rule-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-.budget-rule-dot.ok { background: var(--income); }
-.budget-rule-dot.gold { background: var(--gold); }
-.budget-rule-dot.warn { background: var(--expense); }
+.budget-scope-check input[type="checkbox"] {
+  width: 18px; height: 18px; accent-color: #167f55; cursor: pointer; flex-shrink: 0;
+}
+.budget-short-hint {
+  margin-top: 10px; text-align: center; font-size: 12px; color: var(--muted);
+}
 
 .hidden { display: none !important; }
 .muted-text { font-size: 13px; color: var(--muted); }
