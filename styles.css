@@ -1082,7 +1082,7 @@ html[data-theme="light"] .sheet-opt-item { background: #ffffff; color: var(--tex
   }
 
   #dateSheet .date-sheet-panel { width: min(92vw, 420px); }
-  #monthSheet .month-sheet-panel { width: min(92vw, 500px); }
+  #monthSheet .wheel-sheet-panel { width: min(92vw, 400px); }
   #monthSheet .cal-month-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 9px;
@@ -1216,96 +1216,79 @@ html[data-theme="light"] .cal-month-pill { background: #ffffff; color: var(--tex
 .hero-month-strip .picker-cat-ico,
 .hero-month-strip .picker-chevron { display: none !important; }
 
-/* Luxury Month Picker Popup / Bottom Sheet */
-.month-sheet-panel { max-width: 480px; }
+/* iOS Glass Drum Wheel Month Picker */
+.wheel-sheet-panel { max-width: 400px; }
 .month-sheet-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 2px 2px 14px;
+  padding: 2px 2px 12px;
   border-bottom: 1px solid var(--divider);
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
-.month-sheet-current { font-size: 21px; font-weight: 600; color: var(--text); }
+.month-sheet-current { font-size: 19px; font-weight: 600; color: var(--text); }
 .month-sheet-head-actions { display: inline-flex; align-items: center; gap: 8px; }
 .month-today-pill {
-  min-height: 34px; padding: 5px 12px; border-radius: 999px;
-  border: 1px solid rgba(255, 194, 26, 0.45);
-  background: rgba(255, 194, 26, 0.14);
+  min-height: 34px; padding: 5px 12px; border-radius: 10px;
+  border: 1px solid rgba(255, 194, 26, 0.42);
+  background: rgba(255, 194, 26, 0.12);
   color: var(--accent-text);
   font-family: inherit; font-size: 13px; font-weight: 600;
   cursor: pointer; touch-action: manipulation;
-  transition: background 0.15s ease, transform 0.12s ease;
+  transition: background 0.14s ease;
 }
-.month-today-pill:hover { background: rgba(255, 194, 26, 0.24); }
-.month-today-pill:active { transform: scale(0.96); }
+.month-today-pill:hover { background: rgba(255, 194, 26, 0.22); }
 
-.month-year-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  margin-bottom: 14px;
+.wheel-labels {
+  display: grid; grid-template-columns: 1.35fr 1fr; text-align: center;
+  font-size: 12.5px; font-weight: 500; color: var(--muted);
+  margin-bottom: 4px;
 }
-.month-year-tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1;
-  background: var(--input-bg); border: 1px solid var(--border);
-  padding: 4px; border-radius: 12px;
-}
-.month-year-tab {
-  min-height: 34px; border: none; border-radius: 9px;
-  background: transparent; color: var(--muted);
-  font-family: 'Inter', 'Kanit', sans-serif; font-size: 14px; font-weight: 600;
-  cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
-}
-.month-year-tab:hover { color: var(--text); }
-.month-year-tab.active {
-  background: var(--select-bg); color: var(--select-ink);
-}
-
-.month-tile-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px;
-}
-@media (min-width: 768px) {
-  .month-tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-}
-.month-tile {
+.wheel-stage {
   position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-height: 60px; padding: 10px 8px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--input-bg);
-  color: var(--text);
-  font-family: inherit; cursor: pointer; touch-action: manipulation;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+  display: grid; grid-template-columns: 1.35fr 1fr;
+  height: 220px;
+  margin-bottom: 16px;
+  user-select: none;
 }
-html[data-theme="light"] .month-tile { background: #ffffff; }
-.month-tile:hover { border-color: var(--border-light); background: var(--surface-2); }
-.month-tile:active { transform: scale(0.97); }
-.month-tile-num {
-  font-family: 'Inter', sans-serif; font-size: 10.5px; font-weight: 600;
-  color: var(--muted); opacity: 0.72; letter-spacing: 0.04em;
+.wheel-focus-band {
+  position: absolute; left: 2px; right: 2px; top: 50%;
+  height: 44px; transform: translateY(-50%);
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-light);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  z-index: 0;
 }
-.month-tile-name { font-size: 15px; font-weight: 600; line-height: 1.25; }
-.month-tile-dot {
-  position: absolute; top: 8px; right: 8px;
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--select-bg);
+.wheel-col {
+  position: relative; z-index: 1;
+  height: 220px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 22%, #000 40%, #000 60%, rgba(0,0,0,0.45) 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 22%, #000 40%, #000 60%, rgba(0,0,0,0.45) 78%, transparent 100%);
 }
-.month-tile.is-now { border-color: rgba(255, 194, 26, 0.45); }
-.month-tile.active {
-  background: var(--select-bg); border-color: var(--select-bg);
-  color: var(--select-ink);
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45);
+.wheel-col::-webkit-scrollbar { display: none; }
+.wheel-spacer { height: 88px; flex-shrink: 0; }
+.wheel-item {
+  height: 44px; width: 100%;
+  border: none; background: transparent;
+  color: var(--muted);
+  font-family: inherit; font-size: 16px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  scroll-snap-align: center;
+  cursor: pointer; touch-action: pan-y;
+  transition: color 0.15s ease, transform 0.15s ease;
 }
-.month-tile.active .month-tile-num { color: var(--select-ink); opacity: 0.72; }
-.month-tile.active .month-tile-dot { background: var(--select-ink); box-shadow: none; }
-
-.month-sheet-legend {
-  display: flex; align-items: center; justify-content: center; gap: 7px;
-  margin-top: 14px; padding-top: 10px;
-  border-top: 1px solid var(--divider);
-  font-size: 12px; color: var(--muted);
+.wheel-item.is-year { font-family: 'Inter', 'Kanit', sans-serif; font-variant-numeric: tabular-nums; }
+.wheel-item.is-selected {
+  color: var(--text); font-size: 19px; font-weight: 700;
 }
-.month-legend-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--select-bg);
+.wheel-confirm-btn {
+  min-height: 46px; border-radius: 12px; font-size: 15.5px;
 }
 
 /* ==================== SETTINGS COMPACT GLASS GRIDS & SWATCHES ==================== */

@@ -1117,8 +1117,12 @@ function initThaiDatePickers() {
     closeModal('dateSheet');
   });
 
-  // Month Sheet (Luxury Quick Month Picker + Stepper ซ้าย/ขวาบนคอม)
-  let monthViewYear = new Date().getFullYear();
+  // Month Sheet (iOS Glass Drum Wheel + Stepper ซ้าย/ขวา)
+  const WHEEL_ITEM_H = 44;
+  const nowYearBase = new Date().getFullYear();
+  const WHEEL_YEARS = Array.from({ length: 9 }, (_, i) => nowYearBase - 5 + i);
+  let wheelSelectedMonth = new Date().getMonth(); // 0-11
+  let wheelSelectedYear = nowYearBase;
   let activeMonthInput = null;
 
   const shiftDashMonth = (delta) => {
@@ -1133,76 +1137,101 @@ function initThaiDatePickers() {
   on('btnHomeMonthPrev', 'click', () => shiftDashMonth(-1));
   on('btnHomeMonthNext', 'click', () => shiftDashMonth(1));
 
-  const renderMonthSheet = () => {
-    const curYm = activeMonthInput ? activeMonthInput.value : '';
-    const now = new Date();
-    const nowYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const updateWheelTitle = () => {
     const titleEl = document.getElementById('monthSheetTitle');
     if (titleEl) {
-      const cm = /^(\d{4})-(\d{2})$/.exec(String(curYm || ''));
-      titleEl.textContent = cm ? `${THAI_MONTHS_FULL[Number(cm[2]) - 1]} ${Number(cm[1]) + 543}` : `ปี ${monthViewYear + 543}`;
+      titleEl.textContent = `${THAI_MONTHS_FULL[wheelSelectedMonth]} ${wheelSelectedYear + 543}`;
     }
+  };
 
-    // แท็บเลือกปี 3 ปีเรียงกัน (ปีก่อน · ปีนี้ · ปีหน้า)
-    const yearTabs = document.getElementById('monthYearTabs');
-    if (yearTabs) {
-      const years = [monthViewYear - 1, monthViewYear, monthViewYear + 1];
-      yearTabs.innerHTML = years.map(y =>
-        `<button type="button" class="month-year-tab ${y === monthViewYear ? 'active' : ''}" data-pick-yr="${y}">${y + 543}</button>`
-      ).join('');
-      yearTabs.querySelectorAll('[data-pick-yr]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          monthViewYear = Number(btn.dataset.pickYr);
-          renderMonthSheet();
-        });
-      });
-    }
+  const syncWheelHighlight = (colEl, idx) => {
+    if (!colEl) return;
+    colEl.querySelectorAll('.wheel-item').forEach((btn, i) => {
+      const active = i === idx;
+      btn.classList.toggle('is-selected', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+  };
 
-    // ตรวจว่าเดือนไหนมีรายการจดไว้แล้วเพื่อติดจุดสีทอง
-    const activeMonths = new Set(
-      (state.transactions || []).map(t => String(t.date || '').slice(0, 7))
-    );
+  const buildWheelCols = () => {
+    const mCol = document.getElementById('wheelMonthCol');
+    const yCol = document.getElementById('wheelYearCol');
+    if (!mCol || !yCol || mCol.dataset.built) return;
+    mCol.dataset.built = '1';
 
-    const grid = document.getElementById('monthSheetGrid');
-    grid.innerHTML = THAI_MONTHS_SHORT.map((lbl, idx) => {
-      const mm = String(idx + 1).padStart(2, '0');
-      const ym = `${monthViewYear}-${mm}`;
-      const isAct = ym === curYm;
-      const isNow = ym === nowYm;
-      const hasData = activeMonths.has(ym);
-      return `
-        <button type="button" class="month-tile ${isAct ? 'active' : ''} ${isNow ? 'is-now' : ''}" data-ym="${ym}">
-          ${hasData ? '<span class="month-tile-dot" aria-hidden="true"></span>' : ''}
-          <span class="month-tile-num">${mm}</span>
-          <span class="month-tile-name">${lbl}</span>
-        </button>
-      `;
-    }).join('');
-    grid.querySelectorAll('[data-ym]').forEach(b => {
-      b.addEventListener('click', () => {
-        if (activeMonthInput) {
-          activeMonthInput.value = b.dataset.ym;
-          activeMonthInput.dispatchEvent(new Event('change', { bubbles: true }));
-          syncDatePickerButtons();
-        }
-        closeModal('monthSheet');
+    mCol.innerHTML = `<div class="wheel-spacer"></div>` +
+      THAI_MONTHS_FULL.map((lbl, idx) =>
+        `<button type="button" class="wheel-item" role="option" data-m-idx="${idx}">${lbl}</button>`
+      ).join('') + `<div class="wheel-spacer"></div>`;
+
+    yCol.innerHTML = `<div class="wheel-spacer"></div>` +
+      WHEEL_YEARS.map((yr, idx) =>
+        `<button type="button" class="wheel-item is-year" role="option" data-y-idx="${idx}">${yr + 543}</button>`
+      ).join('') + `<div class="wheel-spacer"></div>`;
+
+    mCol.querySelectorAll('.wheel-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.mIdx);
+        mCol.scrollTo({ top: idx * WHEEL_ITEM_H, behavior: 'smooth' });
       });
     });
+    yCol.querySelectorAll('.wheel-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.yIdx);
+        yCol.scrollTo({ top: idx * WHEEL_ITEM_H, behavior: 'smooth' });
+      });
+    });
+
+    mCol.addEventListener('scroll', () => {
+      const idx = Math.max(0, Math.min(11, Math.round(mCol.scrollTop / WHEEL_ITEM_H)));
+      if (idx !== wheelSelectedMonth) {
+        wheelSelectedMonth = idx;
+        syncWheelHighlight(mCol, idx);
+        updateWheelTitle();
+      }
+    }, { passive: true });
+
+    yCol.addEventListener('scroll', () => {
+      const idx = Math.max(0, Math.min(WHEEL_YEARS.length - 1, Math.round(yCol.scrollTop / WHEEL_ITEM_H)));
+      const yr = WHEEL_YEARS[idx];
+      if (yr !== wheelSelectedYear) {
+        wheelSelectedYear = yr;
+        syncWheelHighlight(yCol, idx);
+        updateWheelTitle();
+      }
+    }, { passive: true });
+  };
+
+  const scrollWheelsTo = (monthIdx, yearVal, smooth) => {
+    const mCol = document.getElementById('wheelMonthCol');
+    const yCol = document.getElementById('wheelYearCol');
+    wheelSelectedMonth = Math.max(0, Math.min(11, monthIdx));
+    let yIdx = WHEEL_YEARS.indexOf(yearVal);
+    if (yIdx < 0) yIdx = WHEEL_YEARS.indexOf(nowYearBase);
+    wheelSelectedYear = WHEEL_YEARS[yIdx];
+    const behavior = smooth ? 'smooth' : 'instant';
+    if (mCol) { mCol.scrollTo({ top: wheelSelectedMonth * WHEEL_ITEM_H, behavior }); syncWheelHighlight(mCol, wheelSelectedMonth); }
+    if (yCol) { yCol.scrollTo({ top: yIdx * WHEEL_ITEM_H, behavior }); syncWheelHighlight(yCol, yIdx); }
+    updateWheelTitle();
   };
 
   function openMonthSheet(inputEl) {
     activeMonthInput = inputEl;
+    buildWheelCols();
     const m = /^(\d{4})-(\d{2})$/.exec(String(inputEl.value || ''));
-    monthViewYear = m ? Number(m[1]) : new Date().getFullYear();
-    renderMonthSheet();
+    const yr = m ? Number(m[1]) : nowYearBase;
+    const mo = m ? Number(m[2]) - 1 : new Date().getMonth();
     openModal('monthSheet');
+    requestAnimationFrame(() => scrollWheelsTo(mo, yr, false));
   }
 
-  on('btnMonthYearPrev', 'click', () => { monthViewYear--; renderMonthSheet(); });
-  on('btnMonthYearNext', 'click', () => { monthViewYear++; renderMonthSheet(); });
   on('btnMonthJumpToday', 'click', () => {
     const now = new Date();
-    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    scrollWheelsTo(now.getMonth(), now.getFullYear(), true);
+  });
+
+  on('btnMonthConfirm', 'click', () => {
+    const ym = `${wheelSelectedYear}-${String(wheelSelectedMonth + 1).padStart(2, '0')}`;
     if (activeMonthInput) {
       activeMonthInput.value = ym;
       activeMonthInput.dispatchEvent(new Event('change', { bubbles: true }));
