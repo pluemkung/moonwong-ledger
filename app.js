@@ -854,6 +854,64 @@ function ensureRefundCategory() {
   }
 }
 
+// Signature Move: เส้นคลื่นไหมสีทอง (Gold Silk Cashflow Wave จากยอดรับ-จ่ายจริงของเดือน ไม่มีข้อมูลปลอม)
+function renderHeroSilkWave(monthTxs) {
+  const lineEl = document.getElementById('heroSilkWaveLine');
+  const areaEl = document.getElementById('heroSilkWaveArea');
+  if (!lineEl || !areaEl) return;
+
+  const W = 320, H = 52, PAD_T = 8, PAD_B = 44;
+  const active = (monthTxs || []).filter(t => (t.type === 'income' && !isRefund(t)) || t.type === 'expense');
+  if (active.length === 0) {
+    lineEl.setAttribute('d', `M0,${PAD_B} L${W},${PAD_B}`);
+    lineEl.setAttribute('opacity', '0.32');
+    areaEl.setAttribute('d', `M0,${PAD_B} L${W},${PAD_B} L${W},${H} L0,${H} Z`);
+    return;
+  }
+
+  // รวมกระแสเงินสดสะสมรายวันตามวันที่จริงในเดือน
+  const dayNet = new Map();
+  active.forEach(t => {
+    const day = parseInt(String(t.date || '').slice(8, 10), 10) || 1;
+    const delta = t.type === 'income' ? (Number(t.amount) || 0) : -ownAmount(t);
+    dayNet.set(day, (dayNet.get(day) || 0) + delta);
+  });
+  const sortedDays = Array.from(dayNet.keys()).sort((a, b) => a - b);
+  const series = [0];
+  let running = 0;
+  sortedDays.forEach(d => {
+    running += dayNet.get(d);
+    series.push(running);
+  });
+  if (series.length < 3) series.push(running);
+
+  const minV = Math.min(...series);
+  const maxV = Math.max(...series);
+  const span = Math.max(1, maxV - minV);
+  const pts = series.map((v, i) => ({
+    x: (i / (series.length - 1)) * W,
+    y: PAD_B - ((v - minV) / span) * (PAD_B - PAD_T),
+  }));
+
+  // แปลงจุดเป็นเส้นโค้ง Cubic Bezier ลื่นเหมือนผืนผ้าไหม
+  let d = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = Math.max(PAD_T - 2, Math.min(PAD_B + 2, p1.y + (p2.y - p0.y) / 6));
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = Math.max(PAD_T - 2, Math.min(PAD_B + 2, p2.y - (p3.y - p1.y) / 6));
+    d += ` C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+  }
+
+  lineEl.setAttribute('d', d);
+  lineEl.setAttribute('opacity', '0.92');
+  areaEl.setAttribute('d', `${d} L${W},${H} L0,${H} Z`);
+}
+
 function renderAll() {
   ensureRefundCategory();
   if (!state.books.some(b => b.id === selectedBookId)) {
@@ -2170,6 +2228,7 @@ function renderHome() {
       rExp.style.width = ((exp / total) * 100).toFixed(1) + '%';
     }
   }
+  renderHeroSilkWave(monthTxs);
 
   const bookList = document.getElementById('bookSummaryList');
   bookList.innerHTML = '';

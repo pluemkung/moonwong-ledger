@@ -1,105 +1,99 @@
 /* ================================================================
-   LUNAR LEDGER v45 — "Pure Crystal Frosted Glass + Single 24K Gold"
-   - Pure Pitch Obsidian (#060608) · Crystal Frosted Glass (white rim)
-   - Single Vivid Signature Accent: 24K Gold (#FFC21A)
-   - Clean Alabaster Studio Light Mode (#F4F4F6 · #FFFFFF · #111114)
-   - Kanit + Inter tabular-nums · WCAG AA+ contrast · 44px+ touch targets
+   LUNAR LEDGER v67 — "Silk & Smoke · Calm Fine-Art Edition"
+   - Soft Sculptural Satin Glass over low-contrast Silk Chiaroscuro
+   - Zero harsh wireframe lines · Soft 24px Apple Squircle curves
+   - Single Brushed Satin Gold Accent (#F0BE42) + Live Gold Silk Wave
+   - Kanit + Inter tabular-nums · WCAG AAA contrast · 44px+ targets
    ================================================================ */
 
 :root {
   color-scheme: dark;
-  --bg: #060608;
-  --aurora-1: rgba(255, 194, 26, 0.22);
-  --aurora-2: rgba(255, 255, 255, 0.06);
-  --aurora-3: rgba(255, 194, 26, 0.10);
-  --surface: rgba(255, 255, 255, 0.055);
-  --surface-strong: rgba(16, 16, 20, 0.94);
-  --surface-2: rgba(255, 255, 255, 0.08);
-  --input-bg: rgba(0, 0, 0, 0.44);
-  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.01) 100%);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
-  --card-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.85);
+  --bg: #0c0c0f;
+  --surface: rgba(18, 18, 22, 0.72);
+  --surface-strong: rgba(20, 20, 25, 0.94);
+  --surface-2: rgba(255, 255, 255, 0.065);
+  --input-bg: rgba(10, 10, 13, 0.56);
+  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.008) 100%);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  --card-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.78);
 
-  --nav-bg: rgba(12, 12, 16, 0.86);
-  --topbar-bg: rgba(8, 8, 11, 0.82);
-  --notch-fill: #0e0e12;
-  --notch-stroke: rgba(255, 255, 255, 0.16);
+  --nav-bg: rgba(14, 14, 18, 0.82);
+  --topbar-bg: rgba(12, 12, 16, 0.80);
+  --notch-fill: #121216;
+  --notch-stroke: rgba(255, 255, 255, 0.12);
 
-  --border: rgba(255, 255, 255, 0.11);
-  --border-light: rgba(255, 255, 255, 0.24);
-  --divider: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.18);
+  --divider: rgba(255, 255, 255, 0.065);
 
-  --text: #f6f6f9;
-  --muted: #a6a6b2;
-  --nav-inactive: #a6a6b2;
-  --nav-active: #f6f6f9;
+  --text: #f7f5f0;
+  --muted: #a2a0a8;
+  --nav-inactive: #9c9aa4;
+  --nav-active: #f7f5f0;
 
-  --primary: #ffc21a;
-  --primary-bg: #ffc21a;
-  --primary-hover: #ffd24d;
-  --primary-ink: #08080a;
-  --accent-text: #ffc21a;
+  --primary: #f0be42;
+  --primary-bg: #f0be42;
+  --primary-hover: #f6cd63;
+  --primary-ink: #101013;
+  --accent-text: #f0be42;
 
-  --select-bg: #ffc21a;
-  --select-ink: #08080a;
-  --select-text: #ffc21a;
+  --select-bg: #f0be42;
+  --select-ink: #101013;
+  --select-text: #f0be42;
 
-  --income: #22e584;
-  --expense: #ff4d79;
-  --transfer: #38bdf8;
+  --income: #36d98a;
+  --expense: #f46688;
+  --transfer: #60c5f1;
 
-  --seg-expense-bg: #e11d48;
-  --seg-income-bg: #16a34a;
-  --seg-transfer-bg: #0284c7;
+  --seg-expense-bg: #d43259;
+  --seg-income-bg: #1e8e54;
+  --seg-transfer-bg: #1e6fa3;
 
-  --radius: 13px;
-  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-lg: 24px;
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f4f6;
-  --aurora-1: rgba(255, 194, 26, 0.22);
-  --aurora-2: rgba(255, 255, 255, 0.85);
-  --aurora-3: rgba(255, 194, 26, 0.12);
-  --surface: rgba(255, 255, 255, 0.78);
-  --surface-strong: rgba(255, 255, 255, 0.96);
-  --surface-2: rgba(15, 15, 20, 0.055);
-  --input-bg: rgba(244, 245, 247, 0.92);
-  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.60) 100%);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 15, 20, 0.05);
-  --card-shadow: 0 12px 30px -12px rgba(15, 15, 20, 0.10), 0 1px 3px rgba(15, 15, 20, 0.05);
+  --bg: #eeede8;
+  --surface: rgba(255, 255, 253, 0.76);
+  --surface-strong: rgba(255, 255, 253, 0.96);
+  --surface-2: rgba(20, 20, 24, 0.048);
+  --input-bg: rgba(244, 243, 238, 0.84);
+  --glass-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.45) 100%);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(20, 20, 24, 0.04);
+  --card-shadow: 0 16px 36px -14px rgba(20, 20, 24, 0.10), 0 1px 3px rgba(20, 20, 24, 0.04);
 
-  --nav-bg: rgba(255, 255, 255, 0.84);
-  --topbar-bg: rgba(243, 244, 246, 0.84);
-  --notch-fill: #ffffff;
-  --notch-stroke: rgba(15, 15, 20, 0.11);
+  --nav-bg: rgba(255, 255, 253, 0.82);
+  --topbar-bg: rgba(238, 237, 232, 0.82);
+  --notch-fill: #fdfcfa;
+  --notch-stroke: rgba(20, 20, 24, 0.09);
 
-  --border: rgba(15, 15, 20, 0.09);
-  --border-light: rgba(15, 15, 20, 0.20);
-  --divider: rgba(15, 15, 20, 0.075);
+  --border: rgba(20, 20, 24, 0.075);
+  --border-light: rgba(20, 20, 24, 0.16);
+  --divider: rgba(20, 20, 24, 0.06);
 
-  --text: #111114;
-  --muted: #60626c;
-  --nav-inactive: #686a75;
-  --nav-active: #111114;
+  --text: #16161a;
+  --muted: #64636b;
+  --nav-inactive: #6c6b74;
+  --nav-active: #16161a;
 
-  --primary: #111114;
-  --primary-bg: #111114;
-  --primary-hover: #27272c;
+  --primary: #18181d;
+  --primary-bg: #18181d;
+  --primary-hover: #2d2d34;
   --primary-ink: #ffffff;
-  --accent-text: #b88200;
+  --accent-text: #a87b10;
 
-  --select-bg: #e0a400;
-  --select-ink: #111114;
-  --select-text: #b88200;
+  --select-bg: #d49d1a;
+  --select-ink: #16161a;
+  --select-text: #a87b10;
 
-  --income: #167a44;
-  --expense: #c22e55;
+  --income: #1a7c49;
+  --expense: #c23056;
   --transfer: #1d6491;
 
-  --seg-expense-bg: #c22e55;
-  --seg-income-bg: #167a44;
+  --seg-expense-bg: #c23056;
+  --seg-income-bg: #1a7c49;
   --seg-transfer-bg: #1d6491;
 }
 
@@ -128,7 +122,7 @@ body {
 ::selection { background: rgba(255, 194, 26, 0.28); color: #ffffff; }
 html[data-theme="light"] ::selection { background: rgba(224, 164, 0, 0.24); color: #111114; }
 
-/* Minimalist 2D Flat Monochrome Room Backdrop (เรียบคลีน 2 มิติ โทนขาว-เทา ไม่มีดีเทลรก สลับกลางวัน/กลางคืน) */
+/* Silk & Smoke · Calm Fine-Art Chiaroscuro Backdrop (ผ้าไหมรมควันนุ่มนิ่ง ไม่จ้าหลอกตา สลับกลางวัน/กลางคืน) */
 body::before,
 body::after {
   content: '';
@@ -138,19 +132,19 @@ body::after {
   pointer-events: none;
 }
 body::before {
-  background: url('./assets/bg/room-2d-dark.svg') center center / cover no-repeat;
-  opacity: 0.86;
+  background: url('./assets/bg/silk-dark.jpg') center center / cover no-repeat;
+  opacity: 0.78;
   transition: opacity 0.35s ease;
 }
 body::after {
-  background: linear-gradient(180deg, rgba(8, 8, 11, 0.26) 0%, rgba(8, 8, 11, 0.44) 100%);
+  background: linear-gradient(180deg, rgba(10, 10, 13, 0.28) 0%, rgba(10, 10, 13, 0.46) 100%);
 }
 html[data-theme="light"] body::before {
-  background: url('./assets/bg/room-2d-light.svg') center center / cover no-repeat;
-  opacity: 0.92;
+  background: url('./assets/bg/silk-light.jpg') center center / cover no-repeat;
+  opacity: 0.86;
 }
 html[data-theme="light"] body::after {
-  background: linear-gradient(180deg, rgba(243, 244, 246, 0.18) 0%, rgba(243, 244, 246, 0.36) 100%);
+  background: linear-gradient(180deg, rgba(242, 241, 236, 0.24) 0%, rgba(242, 241, 236, 0.42) 100%);
 }
 
 /* Pull-to-Refresh Indicator บนมือถือ (ใหญ่ ชัด ไม่กลืนพื้นหลัง + เปลี่ยนสีเมื่อพร้อมปล่อย) */
@@ -468,11 +462,22 @@ html[data-theme="light"] .hero-chip {
 }
 .hero-balance-val.expense { color: var(--text); }
 
+.hero-silk-wave-wrap {
+  position: relative;
+  margin: 2px 0 14px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.hero-silk-wave-svg {
+  width: 100%; height: 42px; display: block; overflow: visible;
+}
+@media (min-width: 1080px) {
+  #tab-home .hero-silk-wave-wrap { margin: 2px 0 0; }
+  #tab-home .hero-silk-wave-svg { height: 34px; }
+}
 .hero-ratio-track {
   display: flex; gap: 3px;
-  height: 4px; border-radius: 999px; overflow: hidden;
+  height: 3.5px; border-radius: 999px; overflow: hidden;
   background: var(--surface-2);
-  margin-bottom: 14px;
 }
 .hero-ratio-inc { background: var(--income); border-radius: 999px; transition: width 0.35s ease; }
 .hero-ratio-exp { background: var(--expense); border-radius: 999px; transition: width 0.35s ease; }

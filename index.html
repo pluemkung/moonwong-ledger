@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=66" />
+  <link rel="stylesheet" href="./styles.css?v=67" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -126,9 +126,22 @@
               </div>
               <strong id="kpiNet" class="hero-balance-val">฿0</strong>
 
-              <div class="hero-ratio-track" aria-hidden="true">
-                <div id="heroRatioInc" class="hero-ratio-inc" style="width:0%"></div>
-                <div id="heroRatioExp" class="hero-ratio-exp" style="width:0%"></div>
+              <!-- Signature Move: เส้นคลื่นไหมสีทอง (Gold Silk Cashflow Wave จากข้อมูลจริงของเดือน) -->
+              <div class="hero-silk-wave-wrap" aria-hidden="true">
+                <svg id="heroSilkWaveSvg" class="hero-silk-wave-svg" viewBox="0 0 320 52" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="silkWaveFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.22"/>
+                      <stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path id="heroSilkWaveArea" fill="url(#silkWaveFill)" d="M0,44 L320,44 L320,52 L0,52 Z"/>
+                  <path id="heroSilkWaveLine" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" d="M0,44 L320,44"/>
+                </svg>
+                <div class="hero-ratio-track">
+                  <div id="heroRatioInc" class="hero-ratio-inc" style="width:0%"></div>
+                  <div id="heroRatioExp" class="hero-ratio-exp" style="width:0%"></div>
+                </div>
               </div>
             </div>
 
@@ -977,6 +990,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=66"></script>
+  <script src="./app.js?v=67"></script>
 </body>
 </html>
