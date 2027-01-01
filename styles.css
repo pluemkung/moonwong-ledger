@@ -1728,12 +1728,15 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   .receipt-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
 }
 
-/* ==================== WIDE DESKTOP 3×2 FLUID SYMMETRICAL BENTO (>= 1080px) ==================== */
+/* ==================== WIDE DESKTOP 3×2 COMPACT FLUID BENTO (>= 1080px) ==================== */
 @media (min-width: 1080px) {
+  .main-content {
+    padding: clamp(12px, 1.4vw, 20px) clamp(16px, 2vw, 26px) clamp(18px, 2vw, 28px);
+  }
   #tab-home.active {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(14px, 1.5vw, 20px);
+    gap: clamp(12px, 1.1vw, 16px);
     align-items: stretch;
     width: 100%;
     max-width: 100%;
@@ -1744,16 +1747,12 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   #tab-home .home-books-card,
   #tab-home .pockets-panel,
   #tab-home .home-recent-card { min-width: 0; max-width: 100%; overflow: hidden; }
-  #tab-home .home-pill-bar {
-    grid-column: 1 / -1;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    margin-bottom: 0;
-  }
-  #tab-home .home-bar-lead {
-    display: flex; align-items: baseline; gap: 10px;
-  }
 
-  /* Row 1: แตก .balance-hero เป็น 3 การ์ด KPI สมมาตรตรงกับ 3 คอลัมน์ Bento ด้านล่างเป๊ะ */
+  #tab-home .card.ef-panel { padding: clamp(13px, 1.3vw, 17px); }
+  #tab-home .card-header { margin-bottom: 8px; }
+  #tab-home .summary-row { padding: 8px 0; }
+
+  /* Row 1: แตก .balance-hero เป็น 3 การ์ด KPI กระชับพอดีจอคอม (ไม่ยืดใหญ่กินที่) */
   #tab-home .balance-hero,
   #tab-home .hero-split-row {
     display: contents;
@@ -1765,11 +1764,23 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     -webkit-backdrop-filter: blur(28px) saturate(160%);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: clamp(16px, 1.8vw, 24px);
+    padding: clamp(12px, 1.3vw, 16px) clamp(14px, 1.5vw, 18px);
     box-shadow: var(--card-shadow), var(--glass-rim);
     display: flex; flex-direction: column; justify-content: space-between;
   }
-  #tab-home .hero-balance-val { font-size: clamp(28px, 2.7vw, 42px); margin-bottom: 12px; }
+  #tab-home .hero-month-strip {
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    gap: 6px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  #tab-home .hero-month-step { width: 30px; height: 30px; border-radius: 8px; }
+  #tab-home .hero-month-step svg { width: 15px; height: 15px; }
+  #tab-home .hero-month-strip .sheet-picker-btn {
+    min-height: 30px; padding: 3px 8px; font-size: 14.5px;
+  }
+  #tab-home .hero-top-row { margin-bottom: 4px; }
+  #tab-home .hero-balance-val { font-size: clamp(24px, 2.2vw, 32px); margin-bottom: 8px; }
   #tab-home .hero-ratio-track { margin-bottom: 0; }
 
   #tab-home .hero-stat-well {
@@ -1778,18 +1789,18 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     -webkit-backdrop-filter: blur(28px) saturate(160%);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: clamp(16px, 1.8vw, 24px);
+    padding: clamp(12px, 1.3vw, 16px) clamp(14px, 1.5vw, 18px);
     box-shadow: var(--card-shadow), var(--glass-rim);
-    flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px;
+    flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
     transition: border-color 0.16s ease;
   }
   #tab-home .hero-stat-well:hover { border-color: var(--border-light); }
   #tab-home .hero-stat-well:first-child { grid-column: 2 / 3; }
   #tab-home .hero-stat-well:last-child  { grid-column: 3 / 4; }
-  #tab-home .hero-stat-ico { width: clamp(34px, 2.6vw, 40px); height: clamp(34px, 2.6vw, 40px); border-radius: 12px; }
-  #tab-home .hero-stat-ico svg { width: 19px; height: 19px; }
-  #tab-home .hero-split-label { font-size: 13px; margin-bottom: 2px; }
-  #tab-home .hero-split-val { font-size: clamp(24px, 2.3vw, 34px); }
+  #tab-home .hero-stat-ico { width: 32px; height: 32px; border-radius: 10px; }
+  #tab-home .hero-stat-ico svg { width: 16px; height: 16px; }
+  #tab-home .hero-split-label { font-size: 12.5px; margin-bottom: 2px; }
+  #tab-home .hero-split-val { font-size: clamp(22px, 2vw, 28px); }
 
   #tab-home .partner-owe-bar,
   #tab-home .slip-inbox-card {
@@ -1815,9 +1826,12 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     display: flex; flex-direction: column;
   }
   #tab-home .pocket-carousel {
-    grid-template-columns: repeat(auto-fit, minmax(clamp(124px, 10.5vw, 165px), 1fr));
-    gap: clamp(8px, 0.9vw, 12px);
+    grid-template-columns: repeat(auto-fit, minmax(clamp(120px, 10vw, 155px), 1fr));
+    gap: 8px;
   }
+  #tab-home .pocket-tile { padding: 10px 11px; gap: 5px; border-radius: 13px; }
+  #tab-home .pocket-tile-name { font-size: 12.5px; }
+  #tab-home .pocket-tile-bal { font-size: 14.5px; }
 }
 
 /* ==================== MOBILE COMPACT REFINEMENTS (< 640px) ==================== */
