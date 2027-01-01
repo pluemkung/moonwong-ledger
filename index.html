@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=65" />
+  <link rel="stylesheet" href="./styles.css?v=66" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -157,7 +157,7 @@
           <!-- แถบยอดที่แฟนค้างโอนคืน (โผล่เฉพาะตอนมียอดค้าง) -->
           <div id="partnerOweBanner" class="partner-owe-bar hidden">
             <div>
-              <div class="partner-owe-label">ยอดจ่ายแทนแฟน (รอโอนคืน)</div>
+              <div class="partner-owe-label">ยอดจ่ายแทน (รอโอนคืน)</div>
               <strong id="partnerOweTotal" class="partner-owe-val">฿0</strong>
             </div>
             <button type="button" id="btnSettlePartner" class="btn-ef-primary-sm">รับโอนคืนแล้ว</button>
@@ -269,11 +269,11 @@
               <div id="partnerSplitWrap" class="partner-split-box">
                 <label class="partner-toggle" for="txHasPartner">
                   <input id="txHasPartner" type="checkbox" />
-                  <span>มีส่วนที่จ่ายแทนแฟน</span>
+                  <span>มีส่วนที่จ่ายแทน</span>
                 </label>
                 <div id="partnerSplitFields" class="partner-split-fields hidden">
                   <div class="partner-split-row">
-                    <input id="txPartnerAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="ยอดส่วนของแฟน (บาท)" aria-label="ยอดส่วนของแฟน" />
+                    <input id="txPartnerAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="ยอดที่จ่ายแทน (บาท)" aria-label="ยอดที่จ่ายแทน" />
                     <button type="button" id="btnPartnerHalf" class="btn-outline btn-half">หารครึ่ง</button>
                   </div>
                   <div id="partnerSplitPreview" class="partner-split-preview hidden"></div>
@@ -901,7 +901,7 @@
     <div class="bottom-sheet-panel wheel-sheet-panel">
       <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="month-sheet-head">
-        <strong id="monthSheetTitle" class="month-sheet-current">ธันวาคม 2569</strong>
+        <strong id="monthSheetTitle" class="month-sheet-current">มกราคม 2570</strong>
         <div class="month-sheet-head-actions">
           <button type="button" id="btnMonthJumpToday" class="month-today-pill">เดือนนี้</button>
           <button type="button" class="icon-btn" data-close-modal="monthSheet" aria-label="ปิด">
@@ -977,6 +977,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=65"></script>
+  <script src="./app.js?v=66"></script>
 </body>
 </html>

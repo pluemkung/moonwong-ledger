@@ -341,9 +341,10 @@ function initDates() {
   document.getElementById('cfgApiUrl').value = config.apiUrl || '';
   document.getElementById('cfgApiToken').value = config.apiToken || '';
 
+  const minStartYear = Math.max(2027, yyyy);
   const yearSel = document.getElementById('taxYearSelect');
-  yearSel.innerHTML = [yyyy, yyyy - 1, yyyy + 1]
-    .map(y => `<option value="${y}" ${y === yyyy ? 'selected' : ''}>ปีภาษี ${y + 543} (${y})</option>`)
+  yearSel.innerHTML = [minStartYear, minStartYear + 1, minStartYear + 2]
+    .map(y => `<option value="${y}" ${y === minStartYear ? 'selected' : ''}>ปีภาษี ${y + 543} (${y})</option>`)
     .join('');
 
   // โหลดค่าลดหย่อนที่บันทึกไว้
@@ -849,7 +850,7 @@ function ownAmount(t) {
 
 function ensureRefundCategory() {
   if (!state.categories.some(c => c.id === REFUND_CAT)) {
-    state.categories.push({ id: REFUND_CAT, name: 'แฟนโอนคืน (ไม่นับเป็นรายได้)', type: 'income', book_id: 'all', color: '#ec4899', tax_deductible: false });
+    state.categories.push({ id: REFUND_CAT, name: 'รับเงินโอนคืน (ไม่นับเป็นรายได้)', type: 'income', book_id: 'all', color: '#ec4899', tax_deductible: false });
   }
 }
 
@@ -1119,8 +1120,8 @@ function initThaiDatePickers() {
 
   // Month Sheet (iOS Glass Drum Wheel + Stepper ซ้าย/ขวา)
   const WHEEL_ITEM_H = 44;
-  const nowYearBase = new Date().getFullYear();
-  const WHEEL_YEARS = Array.from({ length: 9 }, (_, i) => nowYearBase - 5 + i);
+  const nowYearBase = Math.max(2027, new Date().getFullYear());
+  const WHEEL_YEARS = Array.from({ length: 7 }, (_, i) => 2027 + i); // เริ่มต้นปี 2570 (2027) – 2576
   let wheelSelectedMonth = new Date().getMonth(); // 0-11
   let wheelSelectedYear = nowYearBase;
   let activeMonthInput = null;
@@ -1521,7 +1522,7 @@ function updatePartnerPreview() {
   const own = full - partner;
   preview.classList.remove('hidden');
   if (own < 0) {
-    preview.innerHTML = `<div class="split-err">ยอดของแฟนเกินยอดเต็มค่ะ</div>`;
+    preview.innerHTML = `<div class="split-err">ยอดที่จ่ายแทนเกินยอดเต็มค่ะ</div>`;
   } else {
     preview.innerHTML = `
       <div class="split-summary-grid">
@@ -1530,7 +1531,7 @@ function updatePartnerPreview() {
           <strong>${formatBaht(own)}</strong>
         </div>
         <div class="split-chip partner">
-          <span>แฟนคืน</span>
+          <span>รอโอนคืน</span>
           <strong>${formatBaht(partner)}</strong>
         </div>
       </div>
@@ -1568,7 +1569,7 @@ function handleSettlePartner() {
   renderBookPills();
   updateFormByType();
   document.getElementById('txAmount').value = owe;
-  document.getElementById('txNote').value = 'แฟนโอนคืน';
+  document.getElementById('txNote').value = 'รับเงินโอนคืน';
   showToast(`แนบสลิปเงินเข้า ${formatBaht(owe)} แล้วกดบันทึกได้เลยค่ะ`);
 }
 
@@ -1976,7 +1977,7 @@ async function handleAddTransaction(e) {
   const hasPartnerChecked = currentType === 'expense' && document.getElementById('txHasPartner').checked;
   const partnerAmt = hasPartnerChecked ? (parseFloat(document.getElementById('txPartnerAmt').value) || 0) : 0;
   if (partnerAmt < 0 || partnerAmt > fullAmount) {
-    showToast('ยอดจ่ายแทนแฟนต้องไม่เกินยอดเต็มค่ะ');
+    showToast('ยอดที่จ่ายแทนต้องไม่เกินยอดเต็มค่ะ');
     return;
   }
   // เก็บยอดเต็มตามสลิป (ตรงสเตทเมนต์) ส่วนรายจ่ายจริงของมาสเตอร์ = ยอดเต็ม - ส่วนแฟน
@@ -2012,8 +2013,8 @@ async function handleAddTransaction(e) {
   const dateVal = document.getElementById('txDate').value;
   const timeVal = document.getElementById('txTime').value || getNowTimeStr();
   let note = document.getElementById('txNote').value.trim();
-  if (partnerAmt > 0 && !note.includes('จ่ายแทนแฟน')) {
-    note = `${note ? note + ' ' : ''}(จ่ายแทนแฟน ${formatBaht(partnerAmt)} ของฉัน ${formatBaht(fullAmount - partnerAmt)})`;
+  if (partnerAmt > 0 && !note.includes('จ่ายแทน')) {
+    note = `${note ? note + ' ' : ''}(จ่ายแทน ${formatBaht(partnerAmt)} ของฉัน ${formatBaht(fullAmount - partnerAmt)})`;
   }
   if (isCash && !note.startsWith('[เงินสด:')) {
     note = `[เงินสด: ${document.getElementById('cashEvidenceType').value}] ${note}`;
@@ -2075,8 +2076,8 @@ async function handleAddTransaction(e) {
     state.transactions.unshift(tx);
     queue.push({ action: 'add_transaction', transaction: tx });
     const partnerSub = partnerAmt > 0
-      ? `คุณ ${formatBaht(fullAmount - partnerAmt)} · แฟนคืน ${formatBaht(partnerAmt)}`
-      : (catId === REFUND_CAT ? `${formatBaht(amount)} · เงินแฟนโอนคืน` : subLabel);
+      ? `คุณ ${formatBaht(fullAmount - partnerAmt)} · รอโอนคืน ${formatBaht(partnerAmt)}`
+      : (catId === REFUND_CAT ? `${formatBaht(amount)} · รับเงินโอนคืน` : subLabel);
     playSuccessBurst('บันทึกรายการสำเร็จ', partnerSub);
   }
 
