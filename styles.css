@@ -1790,12 +1790,8 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     margin-bottom: 14px;
   }
   .home-today-view {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: clamp(14px, 1.5vw, 20px);
-    align-items: start;
+    max-width: 560px;
   }
-  .home-today-view .today-tx-card { margin-bottom: 0; }
 
   #tab-home #homeOverviewView:not(.hidden) {
     display: grid;

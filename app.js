@@ -3128,18 +3128,7 @@ function computeTodayBudgetSummary() {
 function renderTodayView() {
   const hero = document.getElementById('todayBudgetHero');
   const meta = document.getElementById('todayCycleMeta');
-  const listEl = document.getElementById('todayTxList');
   const s = computeTodayBudgetSummary();
-
-  // รายการวันนี้
-  if (listEl) {
-    const todayTxs = state.transactions.filter(t => String(t.date || '').slice(0, 10) === s.todayIso);
-    if (!todayTxs.length) {
-      listEl.innerHTML = `<div class="empty-state">วันนี้ยังไม่มีรายการค่ะ กดปุ่ม "จดเงิน" เพื่อเริ่มบันทึกได้เลยค่ะ</div>`;
-    } else {
-      renderTxListInto(listEl, todayTxs);
-    }
-  }
 
   if (!hero) return;
   hero.classList.remove('is-over');
