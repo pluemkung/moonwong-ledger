@@ -1577,6 +1577,7 @@ function renderCategoryChips() {
         selectedCatId = btn.dataset.pickCat;
         sel.value = selectedCatId;
         renderCategoryChips();
+        suggestWalletForCategory(selectedCatId);
         closeModal('categorySheet');
       });
     });
@@ -1629,6 +1630,8 @@ function updateFormByType() {
   document.getElementById('categoryField').classList.toggle('hidden', isTransfer);
   document.getElementById('partnerSplitWrap').classList.toggle('hidden', currentType !== 'expense');
   document.getElementById('lblBook').textContent = isTransfer ? 'โอนจากสมุด' : 'สมุดบัญชี';
+  const lblAcc = document.getElementById('lblAccount');
+  if (lblAcc) lblAcc.textContent = isTransfer ? 'โอนออกจากกระเป๋า' : 'กระเป๋าเงิน';
   if (!isTransfer) {
     renderCategoryChips();
   }
@@ -1636,6 +1639,33 @@ function updateFormByType() {
   updatePartnerPreview();
   updateCounterpartyField();
   syncBookDefaults();
+}
+
+function suggestWalletForCategory(catId) {
+  if (currentType !== 'expense' || !catId) return;
+  const cat = state.categories.find(c => c.id === catId);
+  const name = `${(cat && cat.name) || ''}`;
+  let match = null;
+  if (catId === 'exp_food' || /อาหาร|กิน|ข้าว|เครื่องดื่ม/.test(name)) {
+    match = state.accounts.find(a => /กิน|อาหาร/.test(a.name || ''));
+  } else if (catId === 'exp_bills' || /น้ำ|ไฟ|ห้อง|เน็ต/.test(name)) {
+    match = state.accounts.find(a => /ห้อง|บิล/.test(a.name || ''));
+  } else if (/หนี้|tiktok/i.test(name)) {
+    match = state.accounts.find(a => /หนี้|tiktok/i.test(a.name || ''));
+  } else if (/กยศ/.test(name)) {
+    match = state.accounts.find(a => /กยศ/.test(a.name || ''));
+  } else if (catId === 'exp_buy_stock' || /หุ้น|กองทุน/.test(name)) {
+    match = state.accounts.find(a => a.type === 'investment' || /หุ้น|dime/i.test(a.name || ''));
+  } else if (selectedBookId === getPersonalBookId() && ['exp_travel', 'exp_shop', 'exp_other'].includes(catId)) {
+    match = state.accounts.find(a => /ทั่วไป|ใช้จ่าย/.test(a.name || ''));
+  }
+  const accSel = document.getElementById('txAccount');
+  if (match && accSel) {
+    accSel.value = match.id;
+    toggleCashEvidence();
+    updateTxDetailsSummary();
+    syncSelectPickerButton(accSel);
+  }
 }
 
 function updateCounterpartyField() {
@@ -2010,10 +2040,8 @@ function updateTxDetailsSummary() {
   const timeVal = document.getElementById('txTime').value;
   const today = new Date().toISOString().slice(0, 10);
   const dateLabel = dateVal === today ? 'วันนี้' : (dateVal || 'วันนี้');
-  const accId = document.getElementById('txAccount').value;
-  const acc = state.accounts.find(a => a.id === accId);
-  const accName = acc ? displayAccountName(acc) : 'กระเป๋าอัตโนมัติ';
-  preview.textContent = `${dateLabel}${timeVal ? ' ' + timeVal : ''} · ${accName}`;
+  const merchant = getCounterpartyValue();
+  preview.textContent = `${dateLabel}${timeVal ? ' ' + timeVal : ''}${merchant ? ' · ' + merchant : ''}`;
 }
 
 async function loadReceiptFile(file, label) {
@@ -2621,7 +2649,21 @@ function renderHome() {
 
   animateBaht('kpiIncome', inc);
   animateBaht('kpiExpense', exp);
-  animateBaht('kpiNet', inc - exp);
+
+  const monthNet = Number((inc - exp).toFixed(2));
+  const cfPill = document.getElementById('kpiMonthCashflow');
+  if (cfPill) {
+    cfPill.classList.remove('is-pos', 'is-neg');
+    if (monthNet > 0) {
+      cfPill.textContent = `เดือนนี้ +${formatBaht(monthNet)}`;
+      cfPill.classList.add('is-pos');
+    } else if (monthNet < 0) {
+      cfPill.textContent = `เดือนนี้ -${formatBaht(Math.abs(monthNet))}`;
+      cfPill.classList.add('is-neg');
+    } else {
+      cfPill.textContent = 'เดือนนี้ ฿0';
+    }
+  }
 
   // อัปเดตแถบสัดส่วนรายรับ-รายจ่ายในการ์ดยอดสุทธิ
   const rInc = document.getElementById('heroRatioInc');
@@ -2667,6 +2709,7 @@ function renderHome() {
   // ยอดคงเหลือสะสมแยกตามกระเป๋า MAKE / บัญชี (เทียบกับแอป MAKE ได้ตรงๆ)
   const accList = document.getElementById('accountBalanceList');
   accList.innerHTML = '';
+  let totalWalletBal = 0;
   state.accounts.forEach(a => {
     let bal = Number(a.initial_balance) || 0;
     state.transactions.forEach(t => {
@@ -2678,6 +2721,7 @@ function renderHome() {
         if (t.to_account_id === a.id) bal += amt;
       }
     });
+    totalWalletBal += bal;
     const tile = document.createElement('div');
     tile.className = 'pocket-tile';
     tile.innerHTML = `
@@ -2692,6 +2736,7 @@ function renderHome() {
     `;
     accList.appendChild(tile);
   });
+  animateBaht('kpiNet', Number(totalWalletBal.toFixed(2)));
 
   renderTxListInto(document.getElementById('homeRecentList'), state.transactions.slice(0, 5));
   renderTodayView();
