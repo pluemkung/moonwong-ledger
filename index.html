@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=74" />
+  <link rel="stylesheet" href="./styles.css?v=75" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -348,6 +348,89 @@
                     <button type="button" id="btnPartnerHalf" class="btn-outline btn-half">หารครึ่ง</button>
                   </div>
                   <div id="partnerSplitPreview" class="partner-split-preview hidden"></div>
+                </div>
+              </div>
+
+              <!-- กล่องคำนวณบิลค่าห้อง & มิเตอร์น้ำ-ไฟ (โผล่เฉพาะหมวดค่าน้ำ/ไฟ/บิล · ไม่รกหน้าจดประจำวัน) -->
+              <div id="roomBillWrap" class="room-bill-box hidden">
+                <label class="partner-toggle" for="txHasRoomBill">
+                  <input id="txHasRoomBill" type="checkbox" />
+                  <span>บันทึกบิลค่าห้อง &amp; มิเตอร์น้ำ-ไฟ</span>
+                </label>
+                <div id="roomBillFields" class="room-bill-fields hidden">
+                  <div id="roomBillPrevHint" class="room-bill-prev-hint hidden"></div>
+
+                  <div class="row-2">
+                    <div class="field">
+                      <label for="rbRent">ค่าเช่าห้อง (บาท)</label>
+                      <input id="rbRent" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="เช่น 3500" />
+                    </div>
+                    <div class="field">
+                      <label for="rbExtra">ค่าอื่นๆ (ถ้ามี)</label>
+                      <input id="rbExtra" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" />
+                    </div>
+                  </div>
+
+                  <div class="room-meter-group">
+                    <div class="room-meter-head">
+                      <span>ค่าน้ำ</span>
+                      <span id="rbWaterUnits" class="room-meter-badge">0 หน่วย</span>
+                    </div>
+                    <div class="room-meter-grid">
+                      <div class="field">
+                        <label for="rbWaterPrev">มิเตอร์เก่า</label>
+                        <input id="rbWaterPrev" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เดือนก่อน" />
+                      </div>
+                      <div class="field">
+                        <label for="rbWaterCurr">มิเตอร์ใหม่</label>
+                        <input id="rbWaterCurr" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เดือนนี้" />
+                      </div>
+                      <div class="field">
+                        <label for="rbWaterAmt">ยอดค่าน้ำ (฿)</label>
+                        <input id="rbWaterAmt" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="เช่น 150" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="room-meter-group">
+                    <div class="room-meter-head">
+                      <span>ค่าไฟ</span>
+                      <span id="rbElecUnits" class="room-meter-badge">0 หน่วย · ฿0</span>
+                    </div>
+                    <div class="room-meter-grid">
+                      <div class="field">
+                        <label for="rbElecPrev">มิเตอร์เก่า</label>
+                        <input id="rbElecPrev" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เดือนก่อน" />
+                      </div>
+                      <div class="field">
+                        <label for="rbElecCurr">มิเตอร์ใหม่</label>
+                        <input id="rbElecCurr" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เดือนนี้" />
+                      </div>
+                      <div class="field">
+                        <label for="rbElecRate">บาท/หน่วย</label>
+                        <input id="rbElecRate" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="7" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label>รูปแบบการหาร</label>
+                    <div id="rbSplitMode" class="room-mode-seg" role="radiogroup" aria-label="รูปแบบการหารค่าห้อง">
+                      <button type="button" class="room-mode-btn active" data-split="all">หารทั้งหมด ÷2</button>
+                      <button type="button" class="room-mode-btn" data-split="rent_only">หารเฉพาะค่าเช่า</button>
+                      <button type="button" class="room-mode-btn" data-split="none">ไม่หาร</button>
+                    </div>
+                  </div>
+
+                  <div id="rbPayModeWrap" class="field">
+                    <label>วิธีโอนจ่าย</label>
+                    <div id="rbPayMode" class="room-mode-seg room-mode-2" role="radiogroup" aria-label="วิธีโอนจ่ายค่าห้อง">
+                      <button type="button" class="room-mode-btn active" data-pay="full">โอนยอดเต็มให้หอ</button>
+                      <button type="button" class="room-mode-btn" data-pay="own_only">โอนเฉพาะส่วนตัวเอง</button>
+                    </div>
+                  </div>
+
+                  <div id="roomBillSummary" class="room-bill-summary hidden"></div>
                 </div>
               </div>
             </div>
@@ -1138,6 +1221,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=74"></script>
+  <script src="./app.js?v=75"></script>
 </body>
 </html>

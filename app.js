@@ -694,6 +694,35 @@ function bindEvents() {
   });
   on('txAmount', 'input', updatePartnerPreview);
   on('txPartnerAmt', 'input', updatePartnerPreview);
+  on('txHasRoomBill', 'change', (e) => {
+    const onState = !!e.target.checked;
+    const fields = document.getElementById('roomBillFields');
+    if (fields) fields.classList.toggle('hidden', !onState);
+    if (onState) {
+      prefillRoomBillFromLast();
+      syncRoomBillToForm();
+    } else {
+      const sumEl = document.getElementById('roomBillSummary');
+      if (sumEl) sumEl.classList.add('hidden');
+    }
+  });
+  ['rbRent', 'rbExtra', 'rbWaterPrev', 'rbWaterCurr', 'rbWaterAmt', 'rbElecPrev', 'rbElecCurr', 'rbElecRate'].forEach(id => {
+    on(id, 'input', syncRoomBillToForm);
+  });
+  document.querySelectorAll('#rbSplitMode .room-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      rbSplitMode = btn.dataset.split || 'all';
+      document.querySelectorAll('#rbSplitMode .room-mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+      syncRoomBillToForm();
+    });
+  });
+  document.querySelectorAll('#rbPayMode .room-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      rbPayMode = btn.dataset.pay || 'full';
+      document.querySelectorAll('#rbPayMode .room-mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+      syncRoomBillToForm();
+    });
+  });
   on('btnSettlePartner', 'click', handleSettlePartner);
   on('txMerchantSelect', 'change', updateCounterpartyField);
   on('txBook', 'change', (e) => {
@@ -706,6 +735,7 @@ function bindEvents() {
   on('txCategory', 'change', (e) => {
     selectedCatId = e.target.value;
     updateSelectColors();
+    updateRoomBillVisibility();
   });
 
   // Tax calculator live inputs (พร้อมเซฟลงเครื่อง)
@@ -1541,6 +1571,7 @@ function renderCategoryChips() {
       });
     });
   }
+  updateRoomBillVisibility();
 }
 
 function renderDropdowns() {
@@ -1591,6 +1622,7 @@ function updateFormByType() {
   if (!isTransfer) {
     renderCategoryChips();
   }
+  updateRoomBillVisibility();
   updatePartnerPreview();
   updateCounterpartyField();
   syncBookDefaults();
@@ -1669,6 +1701,252 @@ function updatePartnerPreview() {
       </div>
     `;
   }
+}
+
+// ==================== Room Bill & Utility Meter Calculator (บิลค่าห้อง + มิเตอร์น้ำ-ไฟ + โหมดหาร) ====================
+let rbSplitMode = 'all'; // 'all' | 'rent_only' | 'none'
+let rbPayMode = 'full';  // 'full' (โอนเต็มให้หอ) | 'own_only' (โอนเฉพาะส่วนตัวเอง)
+
+function isBillCategory(catId) {
+  if (!catId) return false;
+  if (catId === 'exp_bills') return true;
+  const cat = state.categories.find(c => c.id === catId);
+  return !!(cat && /น้ำ|ไฟ|ห้อง|เช่า|บิล/.test(cat.name || ''));
+}
+
+function parseRoomBillFromNote(note) {
+  const s = String(note || '');
+  if (!/เช่า\s*[\d,.]+|ไฟ\s*[\d.]+→[\d.]+|น้ำ\s*[\d.]+→[\d.]+/.test(s)) return null;
+  const num = (v) => (v ? parseFloat(String(v).replace(/,/g, '')) || 0 : 0);
+  const rentM = s.match(/เช่า\s*([\d,.]+)/);
+  const waterM = s.match(/น้ำ\s*([\d.]+)→([\d.]+)\s*\([^)]*?฿([\d,.]+)\)/);
+  const elecM = s.match(/ไฟ\s*([\d.]+)→([\d.]+)\s*\(([\d.]+)น\.×([\d.]+)=฿([\d,.]+)\)/);
+  const extraM = s.match(/อื่นๆ\s*฿([\d,.]+)/);
+  return {
+    rent: rentM ? num(rentM[1]) : 0,
+    waterPrev: waterM ? num(waterM[1]) : 0,
+    waterCurr: waterM ? num(waterM[2]) : 0,
+    waterAmt: waterM ? num(waterM[3]) : 0,
+    elecPrev: elecM ? num(elecM[1]) : 0,
+    elecCurr: elecM ? num(elecM[2]) : 0,
+    elecUnits: elecM ? num(elecM[3]) : 0,
+    elecRate: elecM ? num(elecM[4]) : 0,
+    elecAmt: elecM ? num(elecM[5]) : 0,
+    extra: extraM ? num(extraM[1]) : 0,
+  };
+}
+
+function getLastRoomBillMeta() {
+  const sorted = [...state.transactions]
+    .filter(t => t.type === 'expense' && t.note)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  for (const t of sorted) {
+    const parsed = parseRoomBillFromNote(t.note);
+    if (parsed) return { ...parsed, date: t.date };
+  }
+  return null;
+}
+
+function computeRoomBill({ rent = 0, extra = 0, waterPrev = 0, waterCurr = 0, waterAmt = 0, elecPrev = 0, elecCurr = 0, elecRate = 0, splitMode = 'all', payMode = 'full' }) {
+  const r = Math.max(0, Number(rent) || 0);
+  const ex = Math.max(0, Number(extra) || 0);
+  const wPrev = Math.max(0, Number(waterPrev) || 0);
+  const wCurr = Math.max(0, Number(waterCurr) || 0);
+  const wUnits = wCurr > wPrev ? Number((wCurr - wPrev).toFixed(2)) : 0;
+  const wAmt = Math.max(0, Number(waterAmt) || 0);
+
+  const ePrev = Math.max(0, Number(elecPrev) || 0);
+  const eCurr = Math.max(0, Number(elecCurr) || 0);
+  const eUnits = eCurr > ePrev ? Number((eCurr - ePrev).toFixed(2)) : 0;
+  const eRate = Math.max(0, Number(elecRate) || 0);
+  const eAmt = Number((eUnits * eRate).toFixed(2));
+
+  const total = Number((r + wAmt + eAmt + ex).toFixed(2));
+  let partnerShare = 0;
+  if (splitMode === 'all') {
+    partnerShare = Number((total / 2).toFixed(2));
+  } else if (splitMode === 'rent_only') {
+    partnerShare = Number((r / 2).toFixed(2));
+  }
+  const myShare = Math.max(0, Number((total - partnerShare).toFixed(2)));
+  const txAmount = (splitMode !== 'none' && payMode === 'own_only') ? myShare : total;
+  const txPartnerAmt = (splitMode !== 'none' && payMode === 'full') ? partnerShare : 0;
+
+  return {
+    rent: r, extra: ex,
+    waterPrev: wPrev, waterCurr: wCurr, waterUnits: wUnits, waterAmt: wAmt,
+    elecPrev: ePrev, elecCurr: eCurr, elecUnits: eUnits, elecRate: eRate, elecAmt: eAmt,
+    total, partnerShare, myShare, txAmount, txPartnerAmt,
+    splitMode, payMode,
+  };
+}
+
+function buildRoomBillNote(c) {
+  const parts = [];
+  if (c.rent > 0) parts.push(`เช่า ${c.rent}`);
+  if (c.waterAmt > 0 || c.waterCurr > 0) {
+    parts.push(c.waterCurr > 0
+      ? `น้ำ ${c.waterPrev}→${c.waterCurr} (${c.waterUnits}น. ฿${c.waterAmt})`
+      : `น้ำ ฿${c.waterAmt}`);
+  }
+  if (c.elecAmt > 0 || c.elecCurr > 0) {
+    parts.push(c.elecCurr > 0
+      ? `ไฟ ${c.elecPrev}→${c.elecCurr} (${c.elecUnits}น.×${c.elecRate}=฿${c.elecAmt})`
+      : `ไฟ ฿${c.elecAmt}`);
+  }
+  if (c.extra > 0) parts.push(`อื่นๆ ฿${c.extra}`);
+  if (!parts.length) return '';
+  let splitTag = '';
+  if (c.splitMode === 'all') splitTag = ` [หารทั้งหมด: เรา ฿${c.myShare} / แฟน ฿${c.partnerShare}]`;
+  else if (c.splitMode === 'rent_only') splitTag = ` [หารเฉพาะค่าเช่า: เรา ฿${c.myShare} / แฟน ฿${c.partnerShare}]`;
+  return `ค่าห้อง · ${parts.join(' | ')} | รวม ฿${c.total}${splitTag}`;
+}
+
+function updateRoomBillVisibility() {
+  const wrap = document.getElementById('roomBillWrap');
+  if (!wrap) return;
+  const show = currentType === 'expense' && isBillCategory(selectedCatId);
+  wrap.classList.toggle('hidden', !show);
+  if (!show) {
+    const chk = document.getElementById('txHasRoomBill');
+    if (chk && chk.checked) resetRoomBillForm();
+  }
+}
+
+function prefillRoomBillFromLast() {
+  const last = getLastRoomBillMeta();
+  const hint = document.getElementById('roomBillPrevHint');
+  if (!last) {
+    if (hint) hint.classList.add('hidden');
+    return;
+  }
+  const setIfEmpty = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && !el.value && val > 0) el.value = val;
+  };
+  setIfEmpty('rbRent', last.rent);
+  setIfEmpty('rbWaterPrev', last.waterCurr);
+  setIfEmpty('rbElecPrev', last.elecCurr);
+  setIfEmpty('rbElecRate', last.elecRate);
+  if (hint) {
+    const parts = [];
+    if (last.elecUnits > 0) parts.push(`ไฟ ${last.elecUnits} หน่วย (${formatBaht(last.elecAmt)})`);
+    if (last.waterCurr > 0) parts.push(`มิเตอร์น้ำล่าสุด ${last.waterCurr}`);
+    if (parts.length) {
+      hint.textContent = `ดึงค่าตั้งต้นจากบิลก่อนแล้วค่ะ · เดือนก่อน: ${parts.join(' · ')}`;
+      hint.classList.remove('hidden');
+    } else {
+      hint.classList.add('hidden');
+    }
+  }
+}
+
+function syncRoomBillToForm() {
+  const chk = document.getElementById('txHasRoomBill');
+  if (!chk || !chk.checked) return;
+  const getVal = (id) => parseFloat((document.getElementById(id) || {}).value) || 0;
+  const calc = computeRoomBill({
+    rent: getVal('rbRent'),
+    extra: getVal('rbExtra'),
+    waterPrev: getVal('rbWaterPrev'),
+    waterCurr: getVal('rbWaterCurr'),
+    waterAmt: getVal('rbWaterAmt'),
+    elecPrev: getVal('rbElecPrev'),
+    elecCurr: getVal('rbElecCurr'),
+    elecRate: getVal('rbElecRate'),
+    splitMode: rbSplitMode,
+    payMode: rbPayMode,
+  });
+
+  const wBadge = document.getElementById('rbWaterUnits');
+  if (wBadge) wBadge.textContent = `${calc.waterUnits} หน่วย`;
+  const eBadge = document.getElementById('rbElecUnits');
+  if (eBadge) eBadge.textContent = `${calc.elecUnits} หน่วย · ${formatBaht(calc.elecAmt)}`;
+
+  const payWrap = document.getElementById('rbPayModeWrap');
+  if (payWrap) payWrap.classList.toggle('hidden', calc.splitMode === 'none');
+
+  const last = getLastRoomBillMeta();
+  const hint = document.getElementById('roomBillPrevHint');
+  if (hint && last && last.elecUnits > 0) {
+    const diff = Number((calc.elecUnits - last.elecUnits).toFixed(1));
+    const diffTxt = calc.elecUnits > 0
+      ? ` · เดือนนี้ ${diff > 0 ? '+' : ''}${diff} หน่วย`
+      : '';
+    hint.textContent = `เดือนก่อน: ไฟ ${last.elecUnits} หน่วย (${formatBaht(last.elecAmt)})${diffTxt}`;
+    hint.classList.remove('hidden');
+  }
+
+  const sumEl = document.getElementById('roomBillSummary');
+  if (calc.total <= 0) {
+    if (sumEl) sumEl.classList.add('hidden');
+    return;
+  }
+
+  // ซิงก์ยอดเงิน + ช่องจ่ายแทนแฟน + หมายเหตุอัตโนมัติ
+  document.getElementById('txAmount').value = calc.txAmount;
+  const hasPartnerEl = document.getElementById('txHasPartner');
+  const partnerFields = document.getElementById('partnerSplitFields');
+  const partnerAmtEl = document.getElementById('txPartnerAmt');
+  const usePartner = calc.txPartnerAmt > 0;
+  if (hasPartnerEl) hasPartnerEl.checked = usePartner;
+  if (partnerFields) partnerFields.classList.toggle('hidden', !usePartner);
+  if (partnerAmtEl) partnerAmtEl.value = usePartner ? calc.txPartnerAmt : '';
+  updatePartnerPreview();
+
+  const noteStr = buildRoomBillNote(calc);
+  if (noteStr) document.getElementById('txNote').value = noteStr;
+
+  if (sumEl) {
+    const tipHtml = usePartner
+      ? `<div class="room-bill-tip">แอปกรอกยอดเต็ม <strong>${formatBaht(calc.total)}</strong> + จ่ายแทน <strong>${formatBaht(calc.partnerShare)}</strong> ให้แล้ว — สลิปที่แฟนโอนเข้ามาก่อนให้จดเป็น "รายรับ → รับเงินโอนคืน" เพื่อหักล้างเป็น ฿0 ค่ะ</div>`
+      : (calc.splitMode !== 'none'
+        ? `<div class="room-bill-tip">โหมดโอนเฉพาะส่วนตัวเอง: แอปกรอกยอด <strong>${formatBaht(calc.myShare)}</strong> ให้แล้วค่ะ</div>`
+        : '');
+    sumEl.innerHTML = `
+      <div class="room-summary-row">
+        <div class="split-chip">
+          <span>รวมทั้งห้อง</span>
+          <strong>${formatBaht(calc.total)}</strong>
+        </div>
+        <div class="split-chip">
+          <span>ส่วนของคุณ</span>
+          <strong>${formatBaht(calc.myShare)}</strong>
+        </div>
+        <div class="split-chip partner">
+          <span>ส่วนของแฟน</span>
+          <strong>${formatBaht(calc.partnerShare)}</strong>
+        </div>
+      </div>
+      ${tipHtml}
+    `;
+    sumEl.classList.remove('hidden');
+  }
+}
+
+function resetRoomBillForm() {
+  rbSplitMode = 'all';
+  rbPayMode = 'full';
+  const chk = document.getElementById('txHasRoomBill');
+  if (chk) chk.checked = false;
+  const fields = document.getElementById('roomBillFields');
+  if (fields) fields.classList.add('hidden');
+  const sumEl = document.getElementById('roomBillSummary');
+  if (sumEl) sumEl.classList.add('hidden');
+  const hint = document.getElementById('roomBillPrevHint');
+  if (hint) hint.classList.add('hidden');
+  ['rbRent', 'rbExtra', 'rbWaterPrev', 'rbWaterCurr', 'rbWaterAmt', 'rbElecPrev', 'rbElecCurr', 'rbElecRate'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const wBadge = document.getElementById('rbWaterUnits');
+  if (wBadge) wBadge.textContent = '0 หน่วย';
+  const eBadge = document.getElementById('rbElecUnits');
+  if (eBadge) eBadge.textContent = '0 หน่วย · ฿0';
+  document.querySelectorAll('#rbSplitMode .room-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.split === 'all'));
+  document.querySelectorAll('#rbPayMode .room-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.pay === 'full'));
+  const payWrap = document.getElementById('rbPayModeWrap');
+  if (payWrap) payWrap.classList.remove('hidden');
 }
 
 // ยอดที่แฟนค้าง = ส่วนที่จ่ายแทนทั้งหมด - เงินที่แฟนโอนคืนแล้ว (คำนวณจากรายการจริง ซิงก์ได้ทุกเครื่อง)
@@ -2132,6 +2410,7 @@ function resetTxForm() {
   document.getElementById('partnerSplitFields').classList.add('hidden');
   document.getElementById('txPartnerAmt').value = '';
   document.getElementById('partnerSplitPreview').classList.add('hidden');
+  resetRoomBillForm();
   document.getElementById('txTime').value = getNowTimeStr();
   setCounterpartyValue('');
   document.getElementById('txNote').value = '';
@@ -2190,7 +2469,7 @@ async function handleAddTransaction(e) {
   const dateVal = document.getElementById('txDate').value;
   const timeVal = document.getElementById('txTime').value || getNowTimeStr();
   let note = document.getElementById('txNote').value.trim();
-  if (partnerAmt > 0 && !note.includes('จ่ายแทน')) {
+  if (partnerAmt > 0 && !note.includes('จ่ายแทน') && !note.includes('แฟน ฿')) {
     note = `${note ? note + ' ' : ''}(จ่ายแทน ${formatBaht(partnerAmt)} ของฉัน ${formatBaht(fullAmount - partnerAmt)})`;
   }
   if (isCash && !note.startsWith('[เงินสด:')) {
@@ -3693,7 +3972,9 @@ async function flushQueue(silent) {
           }
         }
       } else {
-        remaining.push(item);
+        const errMsg = String(json.error || '');
+        const isStaleMissing = /not found/i.test(errMsg) && /^(update_|delete_|resolve_)/.test(item.action || '');
+        if (!isStaleMissing) remaining.push(item);
       }
     } catch {
       remaining.push(item);
