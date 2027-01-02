@@ -1947,24 +1947,11 @@ function computeRoomBill({
 }
 
 function buildRoomBillNote(c) {
-  const parts = [];
-  if (c.rent > 0) parts.push(`เช่า ${c.rent}`);
-  if (c.waterAmt > 0 || c.waterCurr > 0) {
-    parts.push(c.waterCurr > 0
-      ? `น้ำ ${c.waterPrev}→${c.waterCurr} (${c.waterUnits}น. ฿${c.waterAmt})`
-      : `น้ำ ฿${c.waterAmt}`);
-  }
-  if (c.elecAmt > 0 || c.elecCurr > 0) {
-    parts.push(c.elecCurr > 0
-      ? `ไฟ ${c.elecPrev}→${c.elecCurr} (${c.elecUnits}น.×${c.elecRate}=฿${c.elecAmt})`
-      : `ไฟ ฿${c.elecAmt}`);
-  }
-  if (c.extra > 0) parts.push(`อื่นๆ ฿${c.extra}`);
-  if (!parts.length) return '';
-  let splitTag = '';
-  if (c.splitMode === 'all') splitTag = ` [หารทั้งหมด: เรา ฿${c.myShare} / แฟน ฿${c.partnerShare}]`;
-  else if (c.splitMode === 'rent_only') splitTag = ` [หารเฉพาะค่าเช่า: เรา ฿${c.myShare} / แฟน ฿${c.partnerShare}]`;
-  return `ค่าห้อง · ${parts.join(' | ')} | รวม ฿${c.total}${splitTag}`;
+  const details = [];
+  if (c.elecUnits > 0) details.push(`ไฟ ${c.elecUnits}น.`);
+  if (c.waterUnits > 0) details.push(`น้ำ ${c.waterUnits}น.`);
+  if (c.splitMode === 'rent_only') details.push('หารเฉพาะเช่า');
+  return details.length ? `ค่าห้อง (${details.join(' · ')})` : 'ค่าห้อง';
 }
 
 function updateRoomBillVisibility() {
@@ -2083,11 +2070,6 @@ function syncRoomBillToForm() {
   if (noteStr) document.getElementById('txNote').value = noteStr;
 
   if (sumEl) {
-    const tipHtml = usePartner
-      ? `<div class="room-bill-tip">แอปกรอกยอดเต็ม <strong>${formatBaht(calc.total)}</strong> + จ่ายแทน <strong>${formatBaht(calc.partnerShare)}</strong> ให้แล้ว — สลิปที่แฟนโอนเข้ามาก่อนให้จดเป็น "รายรับ → รับเงินโอนคืน" เพื่อหักล้างเป็น ฿0 ค่ะ</div>`
-      : (calc.splitMode !== 'none'
-        ? `<div class="room-bill-tip">โหมดโอนเฉพาะส่วนตัวเอง: แอปกรอกยอด <strong>${formatBaht(calc.myShare)}</strong> ให้แล้วค่ะ</div>`
-        : '');
     sumEl.innerHTML = `
       <div class="room-summary-row">
         <div class="split-chip">
@@ -2103,7 +2085,6 @@ function syncRoomBillToForm() {
           <strong>${formatBaht(calc.partnerShare)}</strong>
         </div>
       </div>
-      ${tipHtml}
     `;
     sumEl.classList.remove('hidden');
   }
@@ -2696,7 +2677,8 @@ async function handleAddTransaction(e) {
   const dateVal = document.getElementById('txDate').value;
   const timeVal = document.getElementById('txTime').value || getNowTimeStr();
   let note = document.getElementById('txNote').value.trim();
-  if (partnerAmt > 0 && !note.includes('จ่ายแทน') && !note.includes('แฟน ฿')) {
+  const isRoomBillTx = Boolean(document.getElementById('txHasRoomBill') && document.getElementById('txHasRoomBill').checked);
+  if (partnerAmt > 0 && !isRoomBillTx && !note.includes('จ่ายแทน') && !note.includes('แฟน ฿')) {
     note = `${note ? note + ' ' : ''}(จ่ายแทน ${formatBaht(partnerAmt)} ของฉัน ${formatBaht(fullAmount - partnerAmt)})`;
   }
   if (isCash && !note.startsWith('[เงินสด:')) {
