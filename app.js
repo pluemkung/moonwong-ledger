@@ -86,7 +86,6 @@ const STORAGE_KEYS = {
   PARTNER_OWE: 'moonwong_partner_owe_v1',
   DAILY_BUDGET: 'lunar_daily_budget_v1',
   GOALS: 'lunar_goals_v1',
-  ALBUM_WATCH: 'lunar_album_watch_v1',
 };
 
 const ACCOUNT_TYPE_LABELS = {
@@ -287,7 +286,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await flushQueue(true);
     await pullFromSheet(true);
   }
-  initNativeSlipWatcher();
 });
 
 function initTheme() {
@@ -843,14 +841,6 @@ function bindEvents() {
   on('btnOpenAddGoal', 'click', () => { resetGoalEditor(); openModal('goalModal'); });
   on('goalEditorForm', 'submit', handleSaveGoal);
   on('btnDeleteGoal', 'click', handleDeleteGoal);
-  on('btnSaveAlbumWatch', 'click', handleSaveAlbumWatch);
-  on('btnStopAlbumWatch', 'click', handleStopAlbumWatch);
-  document.querySelectorAll('#albumLookbackGroup .room-mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      albumDraftLookbackDays = Number(btn.dataset.days);
-      document.querySelectorAll('#albumLookbackGroup .room-mode-btn').forEach(b => b.classList.toggle('active', b === btn));
-    });
-  });
 
   // สลับแท็บ รายจ่าย / รายรับ ในหน้าจัดการหมวดหมู่
   document.querySelectorAll('#catSettingsFilter .sub-seg-btn').forEach(btn => {
@@ -868,13 +858,13 @@ function bindEvents() {
   document.querySelectorAll('[data-close-modal]').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
   });
-  ['bookModal', 'catModal', 'accModal', 'budgetModal', 'goalModal', 'albumWatchModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(id => {
+  ['bookModal', 'catModal', 'accModal', 'budgetModal', 'goalModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      ['bookModal', 'catModal', 'accModal', 'budgetModal', 'goalModal', 'albumWatchModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(closeModal);
+      ['bookModal', 'catModal', 'accModal', 'budgetModal', 'goalModal', 'categorySheet', 'selectSheet', 'dateSheet', 'monthSheet'].forEach(closeModal);
       closeLightbox();
     }
   });
@@ -2788,7 +2778,6 @@ function renderHome() {
   renderTodayView();
   renderGoalsCard();
   renderPartnerOweBanner();
-  renderNativeWatchBar();
   renderSlipInbox();
   renderTaxCalculator();
 }
@@ -3651,358 +3640,6 @@ async function approveAllInboxSlips() {
     showToast('กรุณากรอกยอดเงินในสลิปก่อนบันทึกค่ะ');
   }
 }
-
-// ==================== Native Android Slip Album Watcher (Lunar.apk) ====================
-let nativeScanBusy = false;
-let nativeScanSilent = true;
-let nativeLastAutoScanAt = 0;
-let albumDraftSelected = new Map(); // id -> name
-let albumDraftLookbackDays = 3;
-let albumCachedList = [];
-
-function hasLunarNative() {
-  return Boolean(window.LunarNative && typeof window.LunarNative.listAlbums === 'function');
-}
-
-function loadAlbumWatchConfig() {
-  const def = { enabled: false, albums: [], lookbackDays: 3, sinceEpochSec: 0, seenIds: [], lastScanTime: '' };
-  const raw = loadJson(STORAGE_KEYS.ALBUM_WATCH, null);
-  if (!raw || typeof raw !== 'object') return def;
-  return {
-    enabled: Boolean(raw.enabled),
-    albums: Array.isArray(raw.albums) ? raw.albums : [],
-    lookbackDays: Number.isFinite(Number(raw.lookbackDays)) ? Number(raw.lookbackDays) : 3,
-    sinceEpochSec: Number(raw.sinceEpochSec) || 0,
-    seenIds: Array.isArray(raw.seenIds) ? raw.seenIds.slice(-500) : [],
-    lastScanTime: String(raw.lastScanTime || ''),
-  };
-}
-
-function saveAlbumWatchConfig(cfg) {
-  const clean = { ...cfg, seenIds: Array.isArray(cfg.seenIds) ? cfg.seenIds.slice(-500) : [] };
-  localStorage.setItem(STORAGE_KEYS.ALBUM_WATCH, JSON.stringify(clean));
-}
-
-function initNativeSlipWatcher() {
-  renderNativeWatchBar();
-  if (!hasLunarNative()) return;
-  const cfg = loadAlbumWatchConfig();
-  if (cfg.enabled && cfg.albums.length) {
-    nativeLastAutoScanAt = Date.now();
-    setTimeout(() => runNativeSlipScan(true), 1200);
-  }
-}
-
-function renderNativeWatchBar() {
-  const bar = document.getElementById('nativeSlipWatchBar');
-  if (!bar) return;
-  if (!hasLunarNative()) {
-    bar.classList.add('hidden');
-    return;
-  }
-  bar.classList.remove('hidden');
-  const cfg = loadAlbumWatchConfig();
-
-  if (!cfg.enabled || !cfg.albums.length) {
-    bar.innerHTML = `
-      <div class="native-watch-info">
-        <div class="native-watch-title">ติดตามสลิปอัตโนมัติ</div>
-        <div class="native-watch-sub">เลือกอัลบั้มสลิป (เช่น MAKE) เพื่อดึงสลิปใหม่เข้าคิวอัตโนมัติ</div>
-      </div>
-      <div class="native-watch-actions">
-        <button type="button" id="btnOpenAlbumWatch" class="native-watch-btn">เลือกอัลบั้ม</button>
-      </div>
-    `;
-    const btn = bar.querySelector('#btnOpenAlbumWatch');
-    if (btn) btn.addEventListener('click', openAlbumWatchModal);
-    return;
-  }
-
-  const albumNames = cfg.albums.map(a => a.name).join(', ');
-  const scanStatus = nativeScanBusy
-    ? 'กำลังสแกนหาสลิปใหม่...'
-    : (cfg.lastScanTime ? `สแกนล่าสุด ${cfg.lastScanTime}` : 'พร้อมสแกนอัตโนมัติ');
-
-  bar.innerHTML = `
-    <div class="native-watch-info">
-      <div class="native-watch-title"><span class="native-watch-dot" aria-hidden="true"></span><span>ติดตาม: ${escapeHtml(albumNames)}</span></div>
-      <div class="native-watch-sub">${escapeHtml(scanStatus)}</div>
-    </div>
-    <div class="native-watch-actions">
-      <button type="button" id="btnNativeScanNow" class="native-watch-btn" ${nativeScanBusy ? 'disabled' : ''}>${nativeScanBusy ? 'กำลังสแกน' : 'สแกนตอนนี้'}</button>
-      <button type="button" id="btnOpenAlbumWatch" class="native-watch-btn ghost">อัลบั้ม</button>
-    </div>
-  `;
-  const scanBtn = bar.querySelector('#btnNativeScanNow');
-  if (scanBtn) scanBtn.addEventListener('click', () => runNativeSlipScan(false));
-  const cfgBtn = bar.querySelector('#btnOpenAlbumWatch');
-  if (cfgBtn) cfgBtn.addEventListener('click', openAlbumWatchModal);
-}
-
-function openAlbumWatchModal() {
-  if (!hasLunarNative()) return;
-  const cfg = loadAlbumWatchConfig();
-  albumDraftSelected = new Map(cfg.albums.map(a => [String(a.id), String(a.name)]));
-  albumDraftLookbackDays = [0, 3, 7].includes(cfg.lookbackDays) ? cfg.lookbackDays : 3;
-
-  document.querySelectorAll('#albumLookbackGroup .room-mode-btn').forEach(btn => {
-    btn.classList.toggle('active', Number(btn.dataset.days) === albumDraftLookbackDays);
-  });
-  const stopWrap = document.getElementById('albumStopWrap');
-  if (stopWrap) stopWrap.classList.toggle('hidden', !cfg.enabled);
-
-  openModal('albumWatchModal');
-
-  const perm = String(window.LunarNative.getPermissionStatus ? window.LunarNative.getPermissionStatus() : 'denied');
-  renderAlbumPermBanner(perm);
-  const listEl = document.getElementById('albumWatchList');
-  if (perm === 'denied') {
-    if (listEl) listEl.innerHTML = `<div class="muted-text">กรุณากดอนุญาตเข้าถึงรูปภาพด้านบนก่อน เพื่อแสดงรายชื่ออัลบั้มในเครื่องค่ะ</div>`;
-  } else {
-    if (listEl) listEl.innerHTML = `<div class="muted-text">กำลังโหลดรายชื่ออัลบั้มในเครื่อง...</div>`;
-    window.LunarNative.listAlbums();
-  }
-}
-
-function renderAlbumPermBanner(status) {
-  const banner = document.getElementById('albumPermBanner');
-  if (!banner) return;
-  if (status === 'granted') {
-    banner.classList.add('hidden');
-    banner.innerHTML = '';
-    return;
-  }
-  banner.classList.remove('hidden');
-  if (status === 'limited') {
-    banner.innerHTML = `
-      <div>ตอนนี้เลือกสิทธิ์แบบ "เฉพาะบางรูป" — แนะนำเปิด <strong>อนุญาตทั้งหมด</strong> เพื่อให้เห็นสลิปใหม่ในวันถัดไปอัตโนมัติค่ะ</div>
-      <button type="button" id="btnAlbumOpenSettings" class="btn-outline">เปิดตั้งค่าสิทธิ์แอป</button>
-    `;
-    const btn = banner.querySelector('#btnAlbumOpenSettings');
-    if (btn) btn.addEventListener('click', () => window.LunarNative.openAppSettings());
-  } else {
-    banner.innerHTML = `
-      <div>Lunar ต้องขอสิทธิ์เข้าถึงอัลบั้มรูปภาพ (เลือก <strong>อนุญาตทั้งหมด</strong> เพื่อดึงสลิปใหม่อัตโนมัติค่ะ)</div>
-      <button type="button" id="btnAlbumReqPerm" class="btn-primary">อนุญาตเข้าถึงรูปภาพ</button>
-    `;
-    const btn = banner.querySelector('#btnAlbumReqPerm');
-    if (btn) btn.addEventListener('click', () => window.LunarNative.requestMediaPermission());
-  }
-}
-
-function renderAlbumListIntoModal(albums) {
-  albumCachedList = Array.isArray(albums) ? albums : [];
-  const listEl = document.getElementById('albumWatchList');
-  if (!listEl) return;
-  if (!albumCachedList.length) {
-    listEl.innerHTML = `<div class="muted-text">ยังไม่พบอัลบั้มรูปภาพในเครื่องค่ะ</div>`;
-    return;
-  }
-  listEl.innerHTML = '';
-  albumCachedList.forEach(alb => {
-    const id = String(alb.id);
-    const name = String(alb.name || 'อัลบั้ม');
-    const isSel = albumDraftSelected.has(id);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `album-watch-tile${isSel ? ' active' : ''}`;
-    btn.innerHTML = `
-      <span class="album-watch-name">${escapeHtml(name)}</span>
-      <span class="album-watch-count">${Number(alb.count) || 0} รูป</span>
-    `;
-    btn.addEventListener('click', () => {
-      if (albumDraftSelected.has(id)) albumDraftSelected.delete(id);
-      else albumDraftSelected.set(id, name);
-      btn.classList.toggle('active', albumDraftSelected.has(id));
-    });
-    listEl.appendChild(btn);
-  });
-}
-
-function handleSaveAlbumWatch() {
-  if (!hasLunarNative()) return;
-  const selected = Array.from(albumDraftSelected.entries()).map(([id, name]) => ({ id, name }));
-  if (!selected.length) {
-    showToast('กรุณาเลือกอย่างน้อย 1 อัลบั้มสลิปค่ะ');
-    return;
-  }
-  const prev = loadAlbumWatchConfig();
-  const nowSec = Math.floor(Date.now() / 1000);
-  const sinceEpochSec = albumDraftLookbackDays > 0 ? (nowSec - albumDraftLookbackDays * 86400) : nowSec;
-  const nextCfg = {
-    ...prev,
-    enabled: true,
-    albums: selected,
-    lookbackDays: albumDraftLookbackDays,
-    sinceEpochSec,
-  };
-  saveAlbumWatchConfig(nextCfg);
-  closeModal('albumWatchModal');
-  renderNativeWatchBar();
-
-  if (albumDraftLookbackDays === 0) {
-    showToast(`เริ่มติดตาม ${selected.map(a => a.name).join(', ')} ตั้งแต่ตอนนี้เป็นต้นไปค่ะ`);
-  } else {
-    runNativeSlipScan(false);
-  }
-}
-
-function handleStopAlbumWatch() {
-  const prev = loadAlbumWatchConfig();
-  saveAlbumWatchConfig({ ...prev, enabled: false });
-  closeModal('albumWatchModal');
-  renderNativeWatchBar();
-  showToast('หยุดติดตามอัลบั้มสลิปแล้วค่ะ');
-}
-
-function runNativeSlipScan(silent) {
-  if (!hasLunarNative() || nativeScanBusy) return;
-  const cfg = loadAlbumWatchConfig();
-  if (!cfg.enabled || !cfg.albums.length) return;
-  const perm = String(window.LunarNative.getPermissionStatus ? window.LunarNative.getPermissionStatus() : 'denied');
-  if (perm === 'denied') {
-    if (!silent) openAlbumWatchModal();
-    return;
-  }
-  nativeScanBusy = true;
-  nativeScanSilent = Boolean(silent);
-  renderNativeWatchBar();
-  if (!silent) showToast('กำลังสแกนสลิปใหม่จากอัลบั้ม...', 'info');
-
-  const albumIds = cfg.albums.map(a => String(a.id));
-  const sinceSec = cfg.sinceEpochSec || (Math.floor(Date.now() / 1000) - 3 * 86400);
-  window.LunarNative.scanSlips(
-    JSON.stringify(albumIds),
-    sinceSec,
-    JSON.stringify(cfg.seenIds || []),
-    15
-  );
-}
-
-async function ingestNativeScannedItems(items, silent) {
-  const cfg = loadAlbumWatchConfig();
-  const seenSet = new Set(cfg.seenIds || []);
-  if (!Array.isArray(state.slip_inbox)) state.slip_inbox = [];
-  let added = 0;
-
-  for (const item of items) {
-    const mediaId = String(item.mediaId || '');
-    if (!mediaId || seenSet.has(mediaId)) continue;
-    seenSet.add(mediaId);
-    cfg.seenIds = Array.from(seenSet).slice(-500);
-    saveAlbumWatchConfig(cfg);
-
-    const dataUrl = String(item.base64DataUrl || '');
-    if (!dataUrl) continue;
-
-    let pushed = false;
-    if (config.apiUrl && config.apiToken) {
-      try {
-        const res = await fetch(config.apiUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          credentials: 'omit',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'ingest_slip',
-            token: config.apiToken,
-            filename: item.displayName || ('slip_' + mediaId + '.jpg'),
-            image_base64: dataUrl,
-            image_mime: 'image/jpeg',
-          }),
-        });
-        const json = await res.json();
-        if (json.ok && json.slip) {
-          state.slip_inbox.unshift({
-            ...json.slip,
-            date: json.slip.date || item.dateIso || new Date().toISOString().slice(0, 10),
-            time: json.slip.time || item.timeStr || getNowTimeStr(),
-            account_hint: json.slip.account_hint || item.albumName || '',
-            local_data_url: dataUrl,
-          });
-          pushed = true;
-          added++;
-        }
-      } catch {}
-    }
-
-    if (!pushed) {
-      state.slip_inbox.unshift({
-        id: 'slip_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        date: item.dateIso || new Date().toISOString().slice(0, 10),
-        time: item.timeStr || getNowTimeStr(),
-        amount: 0,
-        type: 'expense',
-        counterparty: '',
-        account_hint: item.albumName || '',
-        note: item.albumName ? `สลิปจาก ${item.albumName}` : '',
-        local_data_url: dataUrl,
-        receipt_url: '',
-        status: 'pending',
-      });
-      added++;
-    }
-  }
-
-  cfg.lastScanTime = getNowTimeStr();
-  saveAlbumWatchConfig(cfg);
-  saveState();
-  renderSlipInbox();
-  renderNativeWatchBar();
-
-  if (added > 0) {
-    showToast(`พบสลิปใหม่ ${added} ใบ เข้ากล่องรอตรวจแล้วค่ะ`);
-  } else if (!silent) {
-    showToast('ยังไม่มีสลิปใหม่ในอัลบั้มที่เลือกค่ะ', 'info');
-  }
-}
-
-window.__onLunarPermissionResult = (status) => {
-  renderAlbumPermBanner(status);
-  if (status !== 'denied' && hasLunarNative()) {
-    window.LunarNative.listAlbums();
-  }
-};
-
-window.__onLunarAlbumsResult = (res) => {
-  if (!res || !res.ok) {
-    const listEl = document.getElementById('albumWatchList');
-    if (listEl) listEl.innerHTML = `<div class="muted-text">อ่านรายชื่ออัลบั้มไม่ได้: ${escapeHtml((res && res.error) || 'กรุณาตรวจสอบสิทธิ์รูปภาพ')}</div>`;
-    return;
-  }
-  if (res.permission) renderAlbumPermBanner(res.permission);
-  renderAlbumListIntoModal(res.albums || []);
-};
-
-window.__onLunarScanResult = async (res) => {
-  try {
-    if (!res || !res.ok) {
-      if (!nativeScanSilent) showToast('สแกนสลิปไม่สำเร็จ: ' + ((res && res.error) || 'ตรวจสอบสิทธิ์รูปภาพ'));
-      return;
-    }
-    const items = Array.isArray(res.items) ? res.items : [];
-    if (items.length > 0) {
-      await ingestNativeScannedItems(items, nativeScanSilent);
-    } else {
-      const cfg = loadAlbumWatchConfig();
-      cfg.lastScanTime = getNowTimeStr();
-      saveAlbumWatchConfig(cfg);
-      if (!nativeScanSilent) showToast('ยังไม่มีสลิปใหม่ในอัลบั้มที่เลือกค่ะ', 'info');
-    }
-  } finally {
-    nativeScanBusy = false;
-    renderNativeWatchBar();
-  }
-};
-
-window.__onLunarAppResume = () => {
-  if (!hasLunarNative()) return;
-  const cfg = loadAlbumWatchConfig();
-  if (!cfg.enabled || !cfg.albums.length) return;
-  if (Date.now() - nativeLastAutoScanAt < 20000) return;
-  nativeLastAutoScanAt = Date.now();
-  runNativeSlipScan(true);
-};
 
 // ==================== หน้าคำนวณภาษี (อัตโนมัติ + ขั้นบันไดไทย) ====================
 function renderTaxCalculator() {
