@@ -816,7 +816,7 @@ function bindEvents() {
     currentLightboxId = null;
     document.getElementById('lbTitle').textContent = document.getElementById('receiptName').textContent || 'รูปสลิปที่แนบ';
     document.getElementById('lbImage').src = src;
-    document.getElementById('lbMeta').textContent = 'แตะปุ่ม × หรือพื้นหลังเพื่อกลับไปกรอกต่อค่ะ';
+    document.getElementById('lbMeta').textContent = '';
     const dl = document.getElementById('lbDownload');
     dl.href = src;
     dl.download = `slip_preview_${Date.now()}.jpg`;
