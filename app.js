@@ -809,6 +809,23 @@ function bindEvents() {
     await loadReceiptFile(file, file.name);
   });
   on('btnClearReceipt', 'click', clearReceipt);
+  const openPendingReceiptPreview = () => {
+    const preview = document.getElementById('receiptPreview');
+    const src = pendingReceiptBase64 || (preview && preview.getAttribute('src')) || '';
+    if (!src) return;
+    currentLightboxId = null;
+    document.getElementById('lbTitle').textContent = document.getElementById('receiptName').textContent || 'รูปสลิปที่แนบ';
+    document.getElementById('lbImage').src = src;
+    document.getElementById('lbMeta').textContent = 'แตะปุ่ม × หรือพื้นหลังเพื่อกลับไปกรอกต่อค่ะ';
+    const dl = document.getElementById('lbDownload');
+    dl.href = src;
+    dl.download = `slip_preview_${Date.now()}.jpg`;
+    document.getElementById('lbDriveLink').classList.add('hidden');
+    document.getElementById('lbDelete').classList.add('hidden');
+    document.getElementById('lightbox').classList.remove('hidden');
+  };
+  on('receiptPreview', 'click', openPendingReceiptPreview);
+  on('btnViewReceipt', 'click', openPendingReceiptPreview);
 
   // Standalone receipt upload in Vault
   on('standaloneReceiptInput', 'change', async (e) => {
@@ -2124,6 +2141,8 @@ async function loadReceiptFile(file, label) {
     const preview = document.getElementById('receiptPreview');
     preview.src = compressed;
     preview.classList.remove('hidden');
+    const viewBtn = document.getElementById('btnViewReceipt');
+    if (viewBtn) viewBtn.classList.remove('hidden');
     document.getElementById('btnClearReceipt').classList.remove('hidden');
   } catch {
     showToast('อ่านรูปไม่สำเร็จค่ะ');
@@ -2521,7 +2540,9 @@ async function startEditTx(id) {
       const preview = document.getElementById('receiptPreview');
       preview.src = rec.dataUrl;
       preview.classList.remove('hidden');
-      document.getElementById('receiptName').textContent = 'ใช้รูปสลิปเดิม (หรือเลือกรูปใหม่เพื่อเปลี่ยน)';
+      const viewBtn = document.getElementById('btnViewReceipt');
+      if (viewBtn) viewBtn.classList.remove('hidden');
+      document.getElementById('receiptName').textContent = 'ใช้รูปสลิปเดิม (แตะรูปเพื่อดูใหญ่ หรือเลือกรูปใหม่)';
     }
   }
 }
@@ -2681,6 +2702,8 @@ function clearReceipt() {
   document.getElementById('txReceipt').value = '';
   document.getElementById('receiptName').textContent = 'ยังไม่ได้เลือกรูป';
   document.getElementById('receiptPreview').classList.add('hidden');
+  const viewBtn = document.getElementById('btnViewReceipt');
+  if (viewBtn) viewBtn.classList.add('hidden');
   document.getElementById('btnClearReceipt').classList.add('hidden');
 }
 
@@ -4014,6 +4037,7 @@ function openLightbox(rec) {
   } else {
     driveBtn.classList.add('hidden');
   }
+  document.getElementById('lbDelete').classList.toggle('hidden', !rec.id);
   document.getElementById('lightbox').classList.remove('hidden');
 }
 
