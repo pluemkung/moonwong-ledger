@@ -2099,119 +2099,8 @@ async function loadReceiptFile(file, label) {
     preview.src = compressed;
     preview.classList.remove('hidden');
     document.getElementById('btnClearReceipt').classList.remove('hidden');
-    autoParseAttachedSlip(compressed, false);
   } catch {
     showToast('อ่านรูปไม่สำเร็จค่ะ');
-  }
-}
-
-function formatSlipDestination(parsed) {
-  const cp = String((parsed && parsed.counterparty) || '').trim();
-  const dest = String((parsed && parsed.destination_account) || '').trim();
-  if (cp && dest && !cp.includes(dest)) return `${cp} (${dest})`;
-  return cp || dest || '';
-}
-
-async function autoParseAttachedSlip(dataUrl, forceOverwrite) {
-  const statusEl = document.getElementById('slipParseStatus');
-  if (!statusEl || !dataUrl) return;
-  if (!config.apiUrl || !config.apiToken) {
-    statusEl.className = 'slip-parse-status is-muted';
-    statusEl.innerHTML = `<span>เชื่อมต่อ Google Sheet + ใส่ GEMINI_API_KEY ฟรีเพื่อให้อ่านยอดและเวลาจากสลิปอัตโนมัติค่ะ</span>`;
-    return;
-  }
-
-  statusEl.className = 'slip-parse-status';
-  statusEl.innerHTML = `<span>กำลังอ่านยอด เวลา หมายเหตุ และบัญชีปลายทางจากสลิป...</span>`;
-
-  try {
-    const res = await fetch(config.apiUrl, {
-      method: 'POST',
-      redirect: 'follow',
-      credentials: 'omit',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: 'parse_slip',
-        token: config.apiToken,
-        image_base64: dataUrl,
-        image_mime: 'image/jpeg',
-      }),
-    });
-    const json = await res.json();
-    if (!json.ok) {
-      statusEl.className = 'slip-parse-status is-muted';
-      statusEl.innerHTML = `<span>อัปเดตและ Deploy Code.gs ใหม่เพื่อเปิดระบบอ่านสลิปอัตโนมัติในหน้านี้ค่ะ</span>`;
-      return;
-    }
-    if (json.has_api_key === false) {
-      statusEl.className = 'slip-parse-status is-muted';
-      statusEl.innerHTML = `<span>ยังไม่ได้ใส่ GEMINI_API_KEY ใน Apps Script (กรอกข้อมูลเองได้ปกติ หรือใส่คีย์ฟรีเพื่อให้อ่านสลิปอัตโนมัติค่ะ)</span>`;
-      return;
-    }
-    if (!json.ai_parsed || !json.parsed) {
-      statusEl.className = 'slip-parse-status is-muted';
-      statusEl.innerHTML = `<span>อ่านรายละเอียดจากรูปนี้ไม่ได้ชัดเจน — ตรวจสอบหรือกรอกเองได้เลยค่ะ</span><button type="button" class="slip-rescan-btn" id="btnRescanSlip">ลองอ่านใหม่</button>`;
-      const rb = statusEl.querySelector('#btnRescanSlip');
-      if (rb) rb.addEventListener('click', () => autoParseAttachedSlip(pendingReceiptBase64, true));
-      return;
-    }
-
-    const p = json.parsed;
-    const summaryParts = [];
-    const amtEl = document.getElementById('txAmount');
-    if (Number(p.amount) > 0 && (forceOverwrite || !amtEl.value)) {
-      amtEl.value = Number(p.amount);
-      updatePartnerPreview();
-      summaryParts.push(formatBaht(p.amount));
-    } else if (Number(p.amount) > 0) {
-      summaryParts.push(formatBaht(p.amount));
-    }
-
-    if (/^\d{4}-\d{2}-\d{2}$/.test(String(p.date || ''))) {
-      document.getElementById('txDate').value = p.date;
-      syncDatePickerButtons();
-      summaryParts.push(formatThaiFullDateBtn(p.date));
-    }
-    if (/^\d{2}:\d{2}$/.test(String(p.time || ''))) {
-      document.getElementById('txTime').value = p.time;
-      summaryParts.push(p.time);
-    }
-
-    const destStr = formatSlipDestination(p);
-    if (destStr && (forceOverwrite || !getCounterpartyValue())) {
-      setCounterpartyValue(destStr);
-    }
-    if (destStr) summaryParts.push(`ปลายทาง ${destStr}`);
-
-    const slipMemo = String(p.memo || p.note || '').trim();
-    const noteEl = document.getElementById('txNote');
-    if (slipMemo && (forceOverwrite || !noteEl.value.trim())) {
-      noteEl.value = slipMemo;
-    }
-
-    const hintCat = String(p.category_hint || '').trim().toLowerCase();
-    if (hintCat && currentType !== 'transfer') {
-      const matchedCat = state.categories.find(c =>
-        c.type === currentType &&
-        (c.book_id === 'all' || c.book_id === selectedBookId) &&
-        c.name.toLowerCase().includes(hintCat)
-      );
-      if (matchedCat) {
-        selectedCatId = matchedCat.id;
-        renderCategoryChips();
-      }
-    }
-
-    updateTxDetailsSummary();
-    statusEl.className = 'slip-parse-status is-ok';
-    statusEl.innerHTML = `<span>อ่านสลิปแล้ว: ${escapeHtml(summaryParts.join(' · ') || 'เติมข้อมูลให้เรียบร้อย')}</span><button type="button" class="slip-rescan-btn" id="btnRescanSlip">อ่านใหม่</button>`;
-    const rb = statusEl.querySelector('#btnRescanSlip');
-    if (rb) rb.addEventListener('click', () => autoParseAttachedSlip(pendingReceiptBase64, true));
-  } catch {
-    statusEl.className = 'slip-parse-status is-muted';
-    statusEl.innerHTML = `<span>เชื่อมต่ออ่านสลิปไม่สำเร็จ — กรอกเองได้ปกติค่ะ</span><button type="button" class="slip-rescan-btn" id="btnRescanSlip">ลองใหม่</button>`;
-    const rb = statusEl.querySelector('#btnRescanSlip');
-    if (rb) rb.addEventListener('click', () => autoParseAttachedSlip(pendingReceiptBase64, true));
   }
 }
 
@@ -2750,8 +2639,6 @@ function clearReceipt() {
   document.getElementById('receiptName').textContent = 'ยังไม่ได้เลือกรูป';
   document.getElementById('receiptPreview').classList.add('hidden');
   document.getElementById('btnClearReceipt').classList.add('hidden');
-  const parseEl = document.getElementById('slipParseStatus');
-  if (parseEl) { parseEl.className = 'slip-parse-status hidden'; parseEl.innerHTML = ''; }
 }
 
 async function deleteTx(id) {

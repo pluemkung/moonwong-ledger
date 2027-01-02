@@ -2827,29 +2827,6 @@ html[data-theme="light"] .native-watch-bar {
   border-color: rgba(255, 99, 132, 0.34);
   color: #ff6b8a;
 }
-.slip-parse-status {
-  margin-top: 8px; padding: 9px 12px; border-radius: 12px;
-  background: rgba(201, 164, 82, 0.11);
-  border: 1px solid rgba(201, 164, 82, 0.30);
-  color: var(--accent-text);
-  font-size: 12px; line-height: 1.5;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-}
-.slip-parse-status.is-ok {
-  background: rgba(50, 232, 150, 0.10);
-  border-color: rgba(50, 232, 150, 0.30);
-  color: var(--income);
-}
-.slip-parse-status.is-muted {
-  background: var(--surface-2);
-  border-color: var(--border);
-  color: var(--muted);
-}
-.slip-rescan-btn {
-  border: 1px solid currentColor; background: transparent; color: inherit;
-  border-radius: 8px; padding: 3px 8px; font-family: inherit; font-size: 11.5px; font-weight: 600;
-  cursor: pointer; white-space: nowrap; flex-shrink: 0;
-}
 
 .hidden { display: none !important; }
 .muted-text { font-size: 13px; color: var(--muted); }
