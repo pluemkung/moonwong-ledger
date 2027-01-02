@@ -765,10 +765,34 @@ function bindEvents() {
   });
 
   // Auto-select destination MAKE pocket when choosing To Book in transfer
+  on('txAccount', 'change', (e) => {
+    userPickedAccount = true;
+    const accId = e.target.value;
+    const resolvedBook = resolveBookForAccount(accId);
+    if (resolvedBook && resolvedBook !== selectedBookId) {
+      selectedBookId = resolvedBook;
+      const bSel = document.getElementById('txBook');
+      if (bSel) bSel.value = selectedBookId;
+      updateSelectColors();
+      renderCategoryChips();
+    }
+    toggleCashEvidence();
+    updateTxDetailsSummary();
+    syncAllSelectPickers();
+  });
+  on('txToAccount', 'change', (e) => {
+    const resolvedToBook = resolveBookForAccount(e.target.value);
+    const toBookSel = document.getElementById('txToBook');
+    if (resolvedToBook && toBookSel) {
+      toBookSel.value = resolvedToBook;
+      syncSelectPickerButton(toBookSel);
+    }
+  });
   on('txToBook', 'change', (e) => {
     const toBook = state.books.find(b => b.id === e.target.value);
     if (toBook && toBook.default_account_id) {
       document.getElementById('txToAccount').value = toBook.default_account_id;
+      syncSelectPickerButton(document.getElementById('txToAccount'));
     }
   });
 
@@ -1624,12 +1648,29 @@ function renderDropdowns() {
   syncBookDefaults();
 }
 
+let userPickedAccount = false;
+
+function resolveBookForAccount(accId) {
+  if (!accId) return getPersonalBookId();
+  const exact = state.books.find(b => b.default_account_id === accId);
+  if (exact) return exact.id;
+  const acc = state.accounts.find(a => a.id === accId);
+  if (acc && (acc.type === 'investment' || /หุ้น|dime/i.test(acc.name || ''))) {
+    const invBook = state.books.find(b => b.default_tax_type === 'INVEST' || b.id === 'invest');
+    if (invBook) return invBook.id;
+  }
+  return getPersonalBookId();
+}
+
 function updateFormByType() {
   const isTransfer = currentType === 'transfer';
   document.getElementById('transferFields').classList.toggle('hidden', !isTransfer);
   document.getElementById('categoryField').classList.toggle('hidden', isTransfer);
   document.getElementById('partnerSplitWrap').classList.toggle('hidden', currentType !== 'expense');
-  document.getElementById('lblBook').textContent = isTransfer ? 'โอนจากสมุด' : 'สมุดบัญชี';
+  const toBookWrap = document.getElementById('txToBookWrap');
+  if (toBookWrap) toBookWrap.classList.toggle('hidden', !isTransfer);
+  const lblBook = document.getElementById('lblBook');
+  if (lblBook) lblBook.textContent = isTransfer ? 'โอนจากสมุด (จัดให้อัตโนมัติ)' : 'สมุดบัญชี (จัดให้อัตโนมัติตามกระเป๋า)';
   const lblAcc = document.getElementById('lblAccount');
   if (lblAcc) lblAcc.textContent = isTransfer ? 'โอนออกจากกระเป๋า' : 'กระเป๋าเงิน';
   if (!isTransfer) {
@@ -1642,7 +1683,7 @@ function updateFormByType() {
 }
 
 function suggestWalletForCategory(catId) {
-  if (currentType !== 'expense' || !catId) return;
+  if (currentType !== 'expense' || !catId || userPickedAccount) return;
   const cat = state.categories.find(c => c.id === catId);
   const name = `${(cat && cat.name) || ''}`;
   let match = null;
@@ -2024,9 +2065,11 @@ function handleSettlePartner() {
 }
 
 function syncBookDefaults() {
-  const book = state.books.find(b => b.id === selectedBookId);
-  if (book && book.default_account_id && state.accounts.some(a => a.id === book.default_account_id)) {
-    document.getElementById('txAccount').value = book.default_account_id;
+  if (!userPickedAccount) {
+    const book = state.books.find(b => b.id === selectedBookId);
+    if (book && book.default_account_id && state.accounts.some(a => a.id === book.default_account_id)) {
+      document.getElementById('txAccount').value = book.default_account_id;
+    }
   }
   toggleCashEvidence();
   updateTxDetailsSummary();
@@ -2040,8 +2083,10 @@ function updateTxDetailsSummary() {
   const timeVal = document.getElementById('txTime').value;
   const today = new Date().toISOString().slice(0, 10);
   const dateLabel = dateVal === today ? 'วันนี้' : (dateVal || 'วันนี้');
+  const book = state.books.find(b => b.id === selectedBookId);
   const merchant = getCounterpartyValue();
-  preview.textContent = `${dateLabel}${timeVal ? ' ' + timeVal : ''}${merchant ? ' · ' + merchant : ''}`;
+  const tail = merchant || (book ? book.name : '');
+  preview.textContent = `${dateLabel}${timeVal ? ' ' + timeVal : ''}${tail ? ' · ' + tail : ''}`;
 }
 
 async function loadReceiptFile(file, label) {
@@ -2054,8 +2099,119 @@ async function loadReceiptFile(file, label) {
     preview.src = compressed;
     preview.classList.remove('hidden');
     document.getElementById('btnClearReceipt').classList.remove('hidden');
+    autoParseAttachedSlip(compressed, false);
   } catch {
     showToast('อ่านรูปไม่สำเร็จค่ะ');
+  }
+}
+
+function formatSlipDestination(parsed) {
+  const cp = String((parsed && parsed.counterparty) || '').trim();
+  const dest = String((parsed && parsed.destination_account) || '').trim();
+  if (cp && dest && !cp.includes(dest)) return `${cp} (${dest})`;
+  return cp || dest || '';
+}
+
+async function autoParseAttachedSlip(dataUrl, forceOverwrite) {
+  const statusEl = document.getElementById('slipParseStatus');
+  if (!statusEl || !dataUrl) return;
+  if (!config.apiUrl || !config.apiToken) {
+    statusEl.className = 'slip-parse-status is-muted';
+    statusEl.innerHTML = `<span>เชื่อมต่อ Google Sheet + ใส่ GEMINI_API_KEY ฟรีเพื่อให้อ่านยอดและเวลาจากสลิปอัตโนมัติค่ะ</span>`;
+    return;
+  }
+
+  statusEl.className = 'slip-parse-status';
+  statusEl.innerHTML = `<span>กำลังอ่านยอด เวลา หมายเหตุ และบัญชีปลายทางจากสลิป...</span>`;
+
+  try {
+    const res = await fetch(config.apiUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'parse_slip',
+        token: config.apiToken,
+        image_base64: dataUrl,
+        image_mime: 'image/jpeg',
+      }),
+    });
+    const json = await res.json();
+    if (!json.ok) {
+      statusEl.className = 'slip-parse-status is-muted';
+      statusEl.innerHTML = `<span>อัปเดตและ Deploy Code.gs ใหม่เพื่อเปิดระบบอ่านสลิปอัตโนมัติในหน้านี้ค่ะ</span>`;
+      return;
+    }
+    if (json.has_api_key === false) {
+      statusEl.className = 'slip-parse-status is-muted';
+      statusEl.innerHTML = `<span>ยังไม่ได้ใส่ GEMINI_API_KEY ใน Apps Script (กรอกข้อมูลเองได้ปกติ หรือใส่คีย์ฟรีเพื่อให้อ่านสลิปอัตโนมัติค่ะ)</span>`;
+      return;
+    }
+    if (!json.ai_parsed || !json.parsed) {
+      statusEl.className = 'slip-parse-status is-muted';
+      statusEl.innerHTML = `<span>อ่านรายละเอียดจากรูปนี้ไม่ได้ชัดเจน — ตรวจสอบหรือกรอกเองได้เลยค่ะ</span><button type="button" class="slip-rescan-btn" id="btnRescanSlip">ลองอ่านใหม่</button>`;
+      const rb = statusEl.querySelector('#btnRescanSlip');
+      if (rb) rb.addEventListener('click', () => autoParseAttachedSlip(pendingReceiptBase64, true));
+      return;
+    }
+
+    const p = json.parsed;
+    const summaryParts = [];
+    const amtEl = document.getElementById('txAmount');
+    if (Number(p.amount) > 0 && (forceOverwrite || !amtEl.value)) {
+      amtEl.value = Number(p.amount);
+      updatePartnerPreview();
+      summaryParts.push(formatBaht(p.amount));
+    } else if (Number(p.amount) > 0) {
+      summaryParts.push(formatBaht(p.amount));
+    }
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(p.date || ''))) {
+      document.getElementById('txDate').value = p.date;
+      syncDatePickerButtons();
+      summaryParts.push(formatThaiFullDateBtn(p.date));
+    }
+    if (/^\d{2}:\d{2}$/.test(String(p.time || ''))) {
+      document.getElementById('txTime').value = p.time;
+      summaryParts.push(p.time);
+    }
+
+    const destStr = formatSlipDestination(p);
+    if (destStr && (forceOverwrite || !getCounterpartyValue())) {
+      setCounterpartyValue(destStr);
+    }
+    if (destStr) summaryParts.push(`ปลายทาง ${destStr}`);
+
+    const slipMemo = String(p.memo || p.note || '').trim();
+    const noteEl = document.getElementById('txNote');
+    if (slipMemo && (forceOverwrite || !noteEl.value.trim())) {
+      noteEl.value = slipMemo;
+    }
+
+    const hintCat = String(p.category_hint || '').trim().toLowerCase();
+    if (hintCat && currentType !== 'transfer') {
+      const matchedCat = state.categories.find(c =>
+        c.type === currentType &&
+        (c.book_id === 'all' || c.book_id === selectedBookId) &&
+        c.name.toLowerCase().includes(hintCat)
+      );
+      if (matchedCat) {
+        selectedCatId = matchedCat.id;
+        renderCategoryChips();
+      }
+    }
+
+    updateTxDetailsSummary();
+    statusEl.className = 'slip-parse-status is-ok';
+    statusEl.innerHTML = `<span>อ่านสลิปแล้ว: ${escapeHtml(summaryParts.join(' · ') || 'เติมข้อมูลให้เรียบร้อย')}</span><button type="button" class="slip-rescan-btn" id="btnRescanSlip">อ่านใหม่</button>`;
+    const rb = statusEl.querySelector('#btnRescanSlip');
+    if (rb) rb.addEventListener('click', () => autoParseAttachedSlip(pendingReceiptBase64, true));
+  } catch {
+    statusEl.className = 'slip-parse-status is-muted';
+    statusEl.innerHTML = `<span>เชื่อมต่ออ่านสลิปไม่สำเร็จ — กรอกเองได้ปกติค่ะ</span><button type="button" class="slip-rescan-btn" id="btnRescanSlip">ลองใหม่</button>`;
+    const rb = statusEl.querySelector('#btnRescanSlip');
+    if (rb) rb.addEventListener('click', () => autoParseAttachedSlip(pendingReceiptBase64, true));
   }
 }
 
@@ -2449,6 +2605,7 @@ function resetTxForm() {
   document.getElementById('txPartnerAmt').value = '';
   document.getElementById('partnerSplitPreview').classList.add('hidden');
   resetRoomBillForm();
+  userPickedAccount = false;
   document.getElementById('txTime').value = getNowTimeStr();
   setCounterpartyValue('');
   document.getElementById('txNote').value = '';
@@ -2593,6 +2750,8 @@ function clearReceipt() {
   document.getElementById('receiptName').textContent = 'ยังไม่ได้เลือกรูป';
   document.getElementById('receiptPreview').classList.add('hidden');
   document.getElementById('btnClearReceipt').classList.add('hidden');
+  const parseEl = document.getElementById('slipParseStatus');
+  if (parseEl) { parseEl.className = 'slip-parse-status hidden'; parseEl.innerHTML = ''; }
 }
 
 async function deleteTx(id) {
