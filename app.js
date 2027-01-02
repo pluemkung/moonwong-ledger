@@ -61,7 +61,7 @@ function displayAccountName(acc) {
   if (!acc) return '';
   let name = String(acc.name || '');
   if (acc.type === 'make_pocket') name = name.replace(/^MAKE\s*Pocket\s*:\s*/i, '');
-  if (acc.id === 'stock_port' || acc.type === 'investment') name = name.replace(/\s*\(Dime\/InnovestX\)/i, '');
+  if (acc.id === 'stock_port' || acc.type === 'investment') name = name.replace(/\s*\(Dime\/InnovestX\)/i, ' (Dime!)');
   return name.trim();
 }
 
@@ -233,7 +233,7 @@ let config = loadJson(STORAGE_KEYS.CONFIG, { apiUrl: '', apiToken: '' });
 let state = loadStateWithMigration();
 let queue = loadJson(STORAGE_KEYS.QUEUE, []);
 let currentType = 'expense';
-let selectedBookId = localStorage.getItem(STORAGE_KEYS.LAST_BOOK) || 'personal';
+let selectedBookId = 'personal';
 let selectedCatId = '';
 let pendingReceiptBase64 = '';
 let pendingReceiptMime = '';
@@ -278,6 +278,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   playLaunchIntro();
   initDates();
   bindEvents();
+  selectedBookId = getPersonalBookId();
   renderAll();
   moveMobileNotch('home');
   await renderReceipts();
@@ -285,6 +286,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (config.apiUrl && config.apiToken) {
     await flushQueue(true);
     await pullFromSheet(true);
+    if (!userPickedAccount) {
+      selectedBookId = getPersonalBookId();
+      renderBookPills();
+      updateFormByType();
+    }
   }
 });
 
@@ -698,6 +704,8 @@ function bindEvents() {
     const onState = !!e.target.checked;
     const fields = document.getElementById('roomBillFields');
     if (fields) fields.classList.toggle('hidden', !onState);
+    const partnerWrap = document.getElementById('partnerSplitWrap');
+    if (partnerWrap) partnerWrap.classList.toggle('hidden', onState || currentType !== 'expense');
     if (onState) {
       prefillRoomBillFromLast();
       syncRoomBillToForm();
@@ -1654,9 +1662,10 @@ function resolveBookForAccount(accId) {
 
 function updateFormByType() {
   const isTransfer = currentType === 'transfer';
+  const roomBillOn = Boolean((document.getElementById('txHasRoomBill') || {}).checked);
   document.getElementById('transferFields').classList.toggle('hidden', !isTransfer);
   document.getElementById('categoryField').classList.toggle('hidden', isTransfer);
-  document.getElementById('partnerSplitWrap').classList.toggle('hidden', currentType !== 'expense');
+  document.getElementById('partnerSplitWrap').classList.toggle('hidden', currentType !== 'expense' || roomBillOn);
   const toBookWrap = document.getElementById('txToBookWrap');
   if (toBookWrap) toBookWrap.classList.toggle('hidden', !isTransfer);
   const lblBook = document.getElementById('lblBook');
@@ -1670,6 +1679,19 @@ function updateFormByType() {
   updatePartnerPreview();
   updateCounterpartyField();
   syncBookDefaults();
+  if (isTransfer) {
+    const fromSel = document.getElementById('txAccount');
+    const toSel = document.getElementById('txToAccount');
+    if (fromSel && toSel && toSel.value === fromSel.value && state.accounts.length > 1) {
+      const alt = state.accounts.find(a => a.id !== fromSel.value);
+      if (alt) {
+        toSel.value = alt.id;
+        const toBookSel = document.getElementById('txToBook');
+        if (toBookSel) toBookSel.value = resolveBookForAccount(alt.id);
+        syncAllSelectPickers();
+      }
+    }
+  }
 }
 
 function suggestWalletForCategory(catId) {
@@ -2000,6 +2022,8 @@ function resetRoomBillForm() {
   rbPayMode = 'full';
   const chk = document.getElementById('txHasRoomBill');
   if (chk) chk.checked = false;
+  const partnerWrap = document.getElementById('partnerSplitWrap');
+  if (partnerWrap) partnerWrap.classList.toggle('hidden', currentType !== 'expense');
   const fields = document.getElementById('roomBillFields');
   if (fields) fields.classList.add('hidden');
   const sumEl = document.getElementById('roomBillSummary');
@@ -2037,21 +2061,33 @@ function renderPartnerOweBanner() {
   document.getElementById('partnerOweTotal').textContent = formatBaht(owe);
 }
 
-// กด "รับโอนคืนแล้ว" = เปิดฟอร์มรายรับที่กรอกไว้ให้แล้ว แค่แนบสลิปเงินเข้าแล้วกดบันทึก
+// กด "รับโอนคืนแล้ว" = เปิดฟอร์มรายรับที่กรอกไว้ให้แล้ว พร้อมเลือกกระเป๋าเดียวกับรายการจ่ายแทนล่าสุด
 function handleSettlePartner() {
   const owe = getPartnerOwe();
   if (owe <= 0) return;
+  const lastPartnerTx = [...state.transactions]
+    .filter(t => t.type === 'expense' && Number(t.partner_amount) > 0)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.created_at || '').localeCompare(String(a.created_at || '')))[0];
+  const targetAccId = (lastPartnerTx && state.accounts.some(a => a.id === lastPartnerTx.account_id))
+    ? lastPartnerTx.account_id
+    : ((state.books.find(b => b.id === getPersonalBookId()) || {}).default_account_id || '');
+
   resetTxForm();
   switchTab('add');
   currentType = 'income';
   document.querySelectorAll('#txTypeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === 'income'));
-  if (state.books.some(b => b.id === 'personal')) selectedBookId = 'personal';
+  selectedBookId = targetAccId ? resolveBookForAccount(targetAccId) : getPersonalBookId();
   selectedCatId = REFUND_CAT;
+  userPickedAccount = Boolean(targetAccId);
   renderBookPills();
   updateFormByType();
+  if (targetAccId) document.getElementById('txAccount').value = targetAccId;
   document.getElementById('txAmount').value = owe;
   document.getElementById('txNote').value = 'รับเงินโอนคืน';
-  showToast(`แนบสลิปเงินเข้า ${formatBaht(owe)} แล้วกดบันทึกได้เลยค่ะ`);
+  syncAllSelectPickers();
+  updateTxDetailsSummary();
+  const accObj = state.accounts.find(a => a.id === targetAccId);
+  showToast(`แนบสลิปเงินเข้า ${formatBaht(owe)}${accObj ? ' เข้า ' + displayAccountName(accObj) : ''} แล้วกดบันทึกได้เลยค่ะ`);
 }
 
 function syncBookDefaults() {
@@ -2415,7 +2451,22 @@ async function deleteAccount(id) {
     showToast('ต้องเหลือกระเป๋าอย่างน้อย 1 อันค่ะ');
     return;
   }
-  if (!confirm('ยืนยันลบกระเป๋าเงินนี้ใช่ไหมคะ?')) return;
+  const acc = state.accounts.find(a => a.id === id);
+  let bal = Number(acc && acc.initial_balance) || 0;
+  state.transactions.forEach(t => {
+    const amt = Number(t.amount) || 0;
+    if (t.type === 'income' && t.account_id === id) bal += amt;
+    if (t.type === 'expense' && t.account_id === id) bal -= amt;
+    if (t.type === 'transfer') {
+      if (t.account_id === id) bal -= amt;
+      if (t.to_account_id === id) bal += amt;
+    }
+  });
+  const accLabel = acc ? displayAccountName(acc) : id;
+  const msg = Math.abs(bal) > 0.001
+    ? `กระเป๋า "${accLabel}" ยังมียอดคงเหลือ ${formatBaht(bal)} แนะนำโอนออกให้เหลือ ฿0 ก่อนลบ ยืนยันลบต่อใช่ไหมคะ?`
+    : `ยืนยันลบกระเป๋า "${accLabel}" ใช่ไหมคะ?`;
+  if (!confirm(msg)) return;
   state.accounts = state.accounts.filter(a => a.id !== id);
   queue.push({ action: 'delete_account', id });
   saveState();
@@ -2436,8 +2487,9 @@ async function startEditTx(id) {
 
   currentType = t.type || 'expense';
   document.querySelectorAll('#txTypeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === currentType));
-  selectedBookId = t.book_id || selectedBookId;
+  selectedBookId = t.book_id || resolveBookForAccount(t.account_id);
   selectedCatId = t.category_id || '';
+  userPickedAccount = true;
   renderBookPills();
   updateFormByType();
 
@@ -2451,12 +2503,13 @@ async function startEditTx(id) {
   document.getElementById('txTime').value = t.time || getNowTimeStr();
   document.getElementById('txAccount').value = t.account_id || '';
   if (currentType === 'transfer') {
-    document.getElementById('txToBook').value = t.to_book_id || '';
+    document.getElementById('txToBook').value = t.to_book_id || resolveBookForAccount(t.to_account_id);
     document.getElementById('txToAccount').value = t.to_account_id || '';
   }
   setCounterpartyValue(t.counterparty || '');
   document.getElementById('txNote').value = t.note || '';
   toggleCashEvidence();
+  syncAllSelectPickers();
   updateTxDetailsSummary();
   syncDatePickerButtons();
 
@@ -3213,15 +3266,12 @@ function renderTodayView() {
     ${s.debtCarry > 0 ? `<div class="today-note-warn">หักยอดเกินจากวันก่อน -${formatBaht(s.debtCarry)}</div>` : ''}
     ${s.nextDayPenalty > 0 ? `<div class="today-note-warn">พรุ่งนี้จะหักงบออก -${formatBaht(s.nextDayPenalty)} อัตโนมัติ</div>` : ''}
     ${saveAmt > 0 ? `<button type="button" class="today-save-btn" data-save-surplus="${saveAmt}">${saveIco}<span>${saveLabel}</span></button>` : ''}
-  `;
 
-  if (meta) {
-    const leftText = s.alreadySavedTotal > 0
-      ? `${formatThaiMonthBtn(s.ym)} · โยนออมแล้ว ${formatBaht(s.alreadySavedTotal)}`
-      : `${formatThaiMonthBtn(s.ym)} · เหลืออีก ${s.remainingDaysAfterToday} วัน`;
-    meta.innerHTML = `<span>${leftText}</span><strong>${formatBaht(s.monthSpentTotal)} / ${formatBaht(s.monthBudget)}</strong>`;
-    meta.classList.remove('hidden');
-  }
+    <div class="today-hero-foot">
+      <span>${s.alreadySavedTotal > 0 ? `${formatThaiMonthBtn(s.ym)} · โยนออมแล้ว ${formatBaht(s.alreadySavedTotal)}` : `${formatThaiMonthBtn(s.ym)} · เหลืออีก ${s.remainingDaysAfterToday} วัน`}</span>
+      <strong>${formatBaht(s.monthSpentTotal)} / ${formatBaht(s.monthBudget)}</strong>
+    </div>
+  `;
 
   const editBtn = hero.querySelector('#btnEditDailyBudget');
   if (editBtn) editBtn.addEventListener('click', openDailyBudgetModal);
@@ -3328,9 +3378,9 @@ function handleTransferBudgetSurplus(amount) {
   const targetAcc = getBudgetTargetAccount(cfg);
   const targetName = targetAcc ? displayAccountName(targetAcc) : 'กระเป๋าออม';
   const matchedBook = (targetAcc && state.books.find(b => b.default_account_id === targetAcc.id))
-    || state.books.find(b => b.id === 'invest')
-    || state.books.find(b => b.id === 'tax_reserve')
-    || state.books.find(b => b.id !== personalBookId)
+    || (targetAcc && targetAcc.type === 'investment' ? state.books.find(b => b.default_tax_type === 'INVEST' || b.id === 'invest') : null)
+    || state.books.find(b => b.id === 'tax_reserve' || /ออม|เป้าหมาย/.test(b.name || ''))
+    || state.books.find(b => b.id === personalBookId)
     || state.books[0];
 
   resetTxForm();
@@ -3341,6 +3391,11 @@ function handleTransferBudgetSurplus(amount) {
   renderBookPills();
   updateFormByType();
 
+  const personalAcc = (state.books.find(b => b.id === personalBookId) || {}).default_account_id;
+  if (personalAcc && state.accounts.some(a => a.id === personalAcc)) {
+    document.getElementById('txAccount').value = personalAcc;
+  }
+  userPickedAccount = true;
   document.getElementById('txAmount').value = Number(amount.toFixed(2));
   if (matchedBook) document.getElementById('txToBook').value = matchedBook.id;
   if (targetAcc && state.accounts.some(a => a.id === targetAcc.id)) {
@@ -3853,11 +3908,14 @@ function renderTxListInto(container, items) {
     const book = state.books.find(b => b.id === t.book_id);
     const cat = state.categories.find(c => c.id === t.category_id);
     const acc = state.accounts.find(a => a.id === t.account_id);
+    const toAcc = state.accounts.find(a => a.id === t.to_account_id);
+    const toBook = state.books.find(b => b.id === t.to_book_id);
     const itemColor = t.type === 'transfer' ? '#38bdf8' : getCatColor(cat);
     const title = t.type === 'transfer'
-      ? `โอนไป ${(state.books.find(b => b.id === t.to_book_id) || {}).name || t.to_book_id}`
+      ? `โอนไป ${toAcc ? displayAccountName(toAcc) : ((toBook && toBook.name) || t.to_book_id)}`
       : (cat ? cat.name : 'ไม่ระบุหมวด');
     const sign = t.type === 'income' ? '+' : (t.type === 'expense' ? '-' : '⇄');
+    const thaiDate = formatThaiTxDate(t.date);
 
     const el = document.createElement('div');
     el.className = 'tx-item';
@@ -3868,9 +3926,9 @@ function renderTxListInto(container, items) {
         <div style="min-width:0;">
           <div class="tx-title">${escapeHtml(title)}${t.counterparty ? ' · ' + escapeHtml(t.counterparty) : ''}</div>
           <div class="tx-meta">
-            <span>${t.date}${t.time ? ' ' + escapeHtml(t.time) + ' น.' : ''}</span>
+            <span>${escapeHtml(thaiDate)}${t.time ? ' ' + escapeHtml(t.time) + ' น.' : ''}</span>
             ${book ? `<span class="cat-tag" style="--tag-color:${book.color || '#ffd400'}">${escapeHtml(book.name)}</span>` : ''}
-            ${acc ? `<span>${escapeHtml(acc.name)}</span>` : ''}
+            ${acc ? `<span>${escapeHtml(displayAccountName(acc))}</span>` : ''}
             ${t._synced === false ? `<span>รอซิงก์</span>` : ''}
           </div>
           ${t.note ? `<div class="tx-meta">${escapeHtml(t.note)}</div>` : ''}
@@ -4223,8 +4281,19 @@ function compressImage(file, maxWidth, quality) {
   });
 }
 
+function formatThaiTxDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return String(iso || '');
+  const d = parseInt(m[3], 10);
+  const mo = THAI_MONTHS_SHORT[parseInt(m[2], 10) - 1] || m[2];
+  const yr = parseInt(m[1], 10) + 543;
+  return `${d} ${mo} ${yr}`;
+}
+
 function formatBaht(n) {
-  return '฿' + Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const num = Number(n || 0);
+  const absStr = Math.abs(num).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return (num < 0 ? '-฿' : '฿') + absStr;
 }
 
 async function copyTaxNum(val) {
