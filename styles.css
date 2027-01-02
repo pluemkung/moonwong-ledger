@@ -120,7 +120,7 @@ html {
 
 body {
   position: relative;
-  font-family: 'Kanit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Prompt', 'Kanit', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg);
   color: var(--text);
   caret-color: var(--primary);
@@ -129,6 +129,9 @@ body {
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
   line-height: 1.55;
+}
+h1, h2, h3, .brand-title, .section-tag, .today-setup-title, .sheet-title, .success-title {
+  font-family: 'Kanit', 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 ::selection { background: rgba(25, 135, 91, 0.34); color: #ffffff; }
 html[data-theme="light"] ::selection { background: rgba(201, 164, 82, 0.28); color: #101a16; }
@@ -1788,11 +1791,12 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
 /* ==================== WIDE DESKTOP 3×2 COMPACT FLUID BENTO (>= 1080px) ==================== */
 @media (min-width: 1080px) {
   .main-content {
-    padding: clamp(12px, 1.4vw, 20px) clamp(16px, 2vw, 26px) clamp(18px, 2vw, 28px);
+    padding: clamp(14px, 1.5vw, 22px) clamp(18px, 2.2vw, 30px) clamp(22px, 2.2vw, 32px);
   }
   .home-mode-switch {
     max-width: 280px;
-    margin-bottom: 14px;
+    margin-inline: auto;
+    margin-bottom: 16px;
   }
   .home-today-view {
     max-width: 560px;
@@ -1807,8 +1811,8 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   #tab-home #homeOverviewView:not(.hidden) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(12px, 1.1vw, 16px);
-    align-items: stretch;
+    gap: clamp(12px, 1.2vw, 16px);
+    align-items: start;
     width: 100%;
     max-width: 100%;
   }
@@ -1817,26 +1821,27 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
   #tab-home .hero-stat-well,
   #tab-home .home-books-card,
   #tab-home .pockets-panel,
-  #tab-home .home-recent-card { min-width: 0; max-width: 100%; overflow: hidden; }
+  #tab-home .home-recent-card,
+  #tab-home .home-goals-card { min-width: 0; max-width: 100%; overflow: hidden; }
 
-  #tab-home .card.ef-panel { padding: clamp(13px, 1.3vw, 17px); }
-  #tab-home .card-header { margin-bottom: 8px; }
+  #tab-home .card.ef-panel { padding: clamp(14px, 1.3vw, 18px); }
+  #tab-home .card-header { margin-bottom: 10px; }
   #tab-home .summary-row { padding: 8px 0; }
 
-  /* Row 1: แตก .balance-hero เป็น 3 การ์ด KPI กระชับพอดีจอคอม (ไม่ยืดใหญ่กินที่) */
-  #tab-home .balance-hero,
-  #tab-home .hero-split-row {
+  /* Row 1: Hero กว้าง 2/3 เด่นชัด + รายรับ/รายจ่ายซ้อนกระชับ 2 แถวในคอลัมน์ขวา (ไม่มีช่องดำว่าง) */
+  #tab-home .balance-hero {
     display: contents;
   }
   #tab-home .hero-main-col {
-    grid-column: 1 / 2;
+    grid-column: 1 / 3;
+    align-self: stretch;
     background:
       radial-gradient(circle at 86% 16%, rgba(34, 197, 132, 0.18), transparent 54%),
       radial-gradient(circle at 12% 88%, rgba(201, 164, 82, 0.14), transparent 48%),
       linear-gradient(150deg, #132820 0%, #0b1511 56%, #131b15 100%);
     border: 1px solid rgba(201, 164, 82, 0.34);
     border-radius: var(--radius-lg);
-    padding: clamp(12px, 1.3vw, 16px) clamp(14px, 1.5vw, 18px);
+    padding: clamp(16px, 1.5vw, 22px) clamp(18px, 1.8vw, 24px);
     box-shadow: 0 22px 42px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(219, 184, 104, 0.24);
     display: flex; flex-direction: column; justify-content: space-between;
   }
@@ -1848,30 +1853,38 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     border-color: rgba(201, 164, 82, 0.44);
     box-shadow: 0 18px 34px -14px rgba(12, 23, 19, 0.32), inset 0 1px 0 rgba(240, 217, 155, 0.26);
   }
+  #tab-home .hero-split-row {
+    grid-column: 3 / 4;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-self: stretch;
+  }
   #tab-home .hero-month-strip {
     grid-template-columns: 30px minmax(0, 1fr) 30px;
     gap: 6px;
     padding-bottom: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   #tab-home .hero-month-step { width: 30px; height: 30px; border-radius: 8px; }
   #tab-home .hero-month-step svg { width: 15px; height: 15px; }
   #tab-home .hero-month-strip .sheet-picker-btn {
     min-height: 30px; padding: 3px 8px; font-size: 14.5px;
   }
-  #tab-home .hero-top-row { margin-bottom: 4px; }
-  #tab-home .hero-balance-val { font-size: clamp(24px, 2.2vw, 32px); margin-bottom: 8px; }
+  #tab-home .hero-top-row { margin-bottom: 6px; }
+  #tab-home .hero-balance-val { font-size: clamp(30px, 2.8vw, 40px); margin-bottom: 10px; }
   #tab-home .hero-ratio-track { margin-bottom: 0; }
 
   #tab-home .hero-stat-well {
+    flex: 1;
     background: var(--glass-gradient), var(--surface);
     backdrop-filter: blur(28px) saturate(160%);
     -webkit-backdrop-filter: blur(28px) saturate(160%);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: clamp(12px, 1.3vw, 16px) clamp(14px, 1.5vw, 18px);
+    border-radius: 20px;
+    padding: 14px 16px;
     box-shadow: var(--card-shadow), var(--glass-rim);
-    flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
+    display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px;
     transition: border-color 0.16s ease;
   }
   html[data-theme="light"] #tab-home .hero-stat-well {
@@ -1892,46 +1905,50 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
     color: var(--expense);
   }
   #tab-home .hero-stat-well:hover { border-color: var(--border-light); }
-  #tab-home .hero-stat-well:first-child { grid-column: 2 / 3; }
-  #tab-home .hero-stat-well:last-child  { grid-column: 3 / 4; }
-  #tab-home .hero-stat-ico { width: 32px; height: 32px; border-radius: 10px; }
-  #tab-home .hero-stat-ico svg { width: 16px; height: 16px; }
+  #tab-home .hero-stat-ico { width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; }
+  #tab-home .hero-stat-ico svg { width: 18px; height: 18px; }
   #tab-home .hero-split-label { font-size: 12.5px; margin-bottom: 2px; }
-  #tab-home .hero-split-val { font-size: clamp(22px, 2vw, 28px); }
+  #tab-home .hero-split-val { font-size: clamp(20px, 1.8vw, 25px); }
 
   #tab-home .partner-owe-bar,
   #tab-home .slip-inbox-card {
-    margin-bottom: 14px;
+    grid-column: 1 / -1;
+    margin-bottom: 0;
   }
   #tab-home .desk-grid-2 {
     display: contents;
   }
-  #tab-home .home-books-card {
-    grid-column: 1 / 2;
-    margin-bottom: 0;
-    display: flex; flex-direction: column;
-  }
+  /* Row 2: กระเป๋าเงินกว้าง 2/3 (3 คอลัมน์อ่านชื่อเต็มชัด) + สรุปแยกตามสมุด 1/3 */
   #tab-home .pockets-panel {
-    grid-column: 2 / 3;
+    grid-column: 1 / 3;
     margin-bottom: 0;
     display: flex; flex-direction: column;
   }
-  #tab-home .home-recent-card {
+  #tab-home .home-books-card {
     grid-column: 3 / 4;
     margin-bottom: 0;
     display: flex; flex-direction: column;
   }
+  /* Row 3: รายการล่าสุด 2/3 + เป้าหมาย & ผ่อนครบ 1/3 */
+  #tab-home .home-recent-card {
+    grid-column: 1 / 3;
+    margin-bottom: 0;
+    display: flex; flex-direction: column;
+  }
   #tab-home .home-goals-card {
-    grid-column: 1 / -1;
+    grid-column: 3 / 4;
     margin-bottom: 0;
   }
   #tab-home .pocket-carousel {
-    grid-template-columns: repeat(auto-fit, minmax(clamp(120px, 10vw, 155px), 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
   }
-  #tab-home .pocket-tile { padding: 10px 11px; gap: 5px; border-radius: 13px; }
-  #tab-home .pocket-tile-name { font-size: 12.5px; }
-  #tab-home .pocket-tile-bal { font-size: 14.5px; }
+  #tab-home .pocket-tile { padding: 12px 13px; gap: 6px; border-radius: 14px; }
+  #tab-home .pocket-tile-name { font-size: 13px; }
+  #tab-home .pocket-tile-bal { font-size: 15.5px; }
+  #manageAccountsList {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
 }
 
 /* ==================== MOBILE COMPACT REFINEMENTS (< 640px) ==================== */
@@ -1963,7 +1980,7 @@ html[data-theme="light"] .bottom-nav .nav-item.active .nav-icon-wrap { color: #f
 /* ==================== SCROLLBAR, TO-TOP, TOAST, A11Y ==================== */
 * { scrollbar-width: thin; scrollbar-color: var(--border-light) transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, label[role="button"]:focus-visible {
-  outline: 2px solid var(--primary); outline-offset: 2px;
+  outline: 2px solid var(--gold); outline-offset: 2px;
 }
 .bottom-nav .nav-item:focus-visible { outline: none; }
 .bottom-nav .nav-item:focus-visible .nav-icon-wrap {
@@ -1972,17 +1989,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .to-top {
-  position: fixed; right: 14px; bottom: 96px; z-index: 25;
-  width: 38px; height: 38px; border-radius: 50%;
+  position: fixed; left: 14px; bottom: calc(102px + env(safe-area-inset-bottom, 0px)); z-index: 25;
+  width: 36px; height: 36px; border-radius: 50%;
   border: 1px solid var(--border-light);
   background: var(--glass-gradient), var(--surface-strong);
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   color: var(--text);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), var(--glass-rim);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), var(--glass-rim);
   display: flex; align-items: center; justify-content: center; cursor: pointer;
+  opacity: 0.9;
 }
-.to-top svg { width: 17px; height: 17px; }
-@media (min-width: 900px) { .to-top { bottom: 24px; right: 20px; } }
+.to-top svg { width: 16px; height: 16px; }
+@media (min-width: 900px) { .to-top { left: auto; bottom: 24px; right: 20px; width: 38px; height: 38px; opacity: 1; } }
 
 /* Liquid Glass Notification Pill */
 .toast {
@@ -2775,9 +2793,34 @@ html[data-theme="light"] .today-well {
   #manageCategoriesList {
     grid-template-columns: minmax(0, 1fr);
   }
+  #manageBooksList .compact-card {
+    flex-direction: row;
+    align-items: center;
+    padding: 11px 12px;
+    gap: 10px;
+  }
+  #manageBooksList .compact-card-actions {
+    padding-top: 0;
+    border-top: none;
+    flex-shrink: 0;
+  }
+  #dormCfgBox .row-2 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
 }
 
-/* ==================== DAILY TIMELINE & SOLID-FILLED ICON BADGES (v85) ==================== */
+.cat-manage-chip.cat-color-bar .cat-chip-del {
+  background: rgba(0, 0, 0, 0.24);
+  color: #ffffff;
+  border-radius: 8px;
+}
+.cat-manage-chip.cat-color-bar .cat-chip-del:hover {
+  background: rgba(0, 0, 0, 0.42);
+  color: #ffffff;
+}
+
+/* ==================== DAILY TIMELINE & SOLID-FILLED ICON BADGES (v85–v87) ==================== */
 .hist-day-bar {
   display: flex; align-items: center; gap: 7px;
   overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
@@ -2790,6 +2833,7 @@ html[data-theme="light"] .today-well {
   color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 500;
   cursor: pointer; white-space: nowrap; flex-shrink: 0;
   touch-action: manipulation;
+  display: inline-flex; align-items: center; gap: 6px;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .hist-day-pill.active {
@@ -2798,16 +2842,8 @@ html[data-theme="light"] .today-well {
   color: #f4e2ad;
   font-weight: 600;
 }
-.hist-day-picker-wrap { flex-shrink: 0; }
-.hist-day-picker-wrap .sheet-picker-btn {
-  min-height: 34px; padding: 5px 11px; border-radius: 999px;
-  font-size: 12.5px; gap: 6px;
-}
-.hist-day-picker-wrap.is-active .sheet-picker-btn {
-  background: var(--select-bg);
-  border-color: var(--gold-border);
-  color: #f4e2ad;
-}
+.hist-day-pick-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.hist-day-picker-wrap { flex-shrink: 0; display: inline-flex; }
 
 .tx-day-group { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
 .tx-day-group:last-child { margin-bottom: 0; }
@@ -2856,7 +2892,18 @@ html[data-theme="light"] .today-well {
   font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 2px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.tx-row-right { text-align: right; flex-shrink: 0; }
+.tx-row-right {
+  display: inline-flex; align-items: center; gap: 8px;
+  text-align: right; flex-shrink: 0;
+}
+.tx-row-amt-wrap { text-align: right; }
+.tx-row-chevron {
+  width: 15px; height: 15px; color: var(--muted); opacity: 0.6;
+  flex-shrink: 0; transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.tx-row-v2.is-expanded .tx-row-chevron {
+  transform: rotate(180deg); opacity: 1; color: var(--accent-text);
+}
 .tx-row-amt {
   font-family: 'Inter', 'Kanit', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 15px; font-weight: 700; line-height: 1.3;
@@ -2870,7 +2917,7 @@ html[data-theme="light"] .today-well {
   font-size: 11.5px; color: var(--muted); margin-top: 1px;
 }
 .tx-row-drawer {
-  margin-top: 10px; padding-top: 9px;
+  margin-top: 10px; padding-top: 10px;
   border-top: 1px solid var(--border);
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
 }
@@ -2879,13 +2926,14 @@ html[data-theme="light"] .today-well {
   display: inline-flex; align-items: center; gap: 6px;
 }
 .tx-row-drawer-btns {
-  display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+  display: inline-flex; align-items: center; gap: 8px; margin-left: auto;
 }
 .tx-drawer-btn {
-  min-height: 30px; padding: 4px 11px; border-radius: 9px;
+  min-height: 36px; padding: 6px 13px; border-radius: 10px;
   border: 1px solid var(--border); background: var(--surface-2);
-  color: var(--text); font-family: inherit; font-size: 12px; font-weight: 500;
-  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+  color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 500;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  touch-action: manipulation;
 }
 .tx-drawer-btn.gold { color: var(--accent-text); border-color: rgba(201, 164, 82, 0.35); }
 .tx-drawer-btn.danger { color: var(--expense); border-color: color-mix(in srgb, var(--expense) 35%, transparent); }
@@ -2893,12 +2941,23 @@ html[data-theme="light"] .today-well {
 /* 2-Field Room Bill Config Bar */
 .room-cfg-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 11px; border-radius: 11px;
-  background: rgba(201, 164, 82, 0.11);
+  padding: 9px 11px; border-radius: 12px;
+  background: rgba(201, 164, 82, 0.10);
   border: 1px solid rgba(201, 164, 82, 0.28);
   font-size: 12px; line-height: 1.45; color: var(--accent-text);
 }
 .room-cfg-summary { min-width: 0; flex: 1; }
+.dorm-cfg-toggle {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 30px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(201, 164, 82, 0.36);
+  background: rgba(201, 164, 82, 0.14);
+  color: var(--accent-text); font-family: inherit; font-size: 12px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  touch-action: manipulation;
+}
+.dorm-cfg-toggle svg { width: 13px; height: 13px; transition: transform 0.18s ease; }
+.dorm-cfg-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 
 .hidden { display: none !important; }
 .muted-text { font-size: 13px; color: var(--muted); }

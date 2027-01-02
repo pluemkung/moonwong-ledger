@@ -720,14 +720,20 @@ function bindEvents() {
   });
   on('btnToggleDormCfg', 'click', () => {
     const box = document.getElementById('dormCfgBox');
-    if (box) box.classList.toggle('hidden');
+    const btn = document.getElementById('btnToggleDormCfg');
+    if (box) {
+      const hidden = box.classList.toggle('hidden');
+      if (btn) btn.setAttribute('aria-expanded', String(!hidden));
+    }
   });
   document.querySelectorAll('#histDayBar [data-hist-day]').forEach(btn => {
     btn.addEventListener('click', () => {
       histDayMode = btn.dataset.histDay || 'all';
       document.querySelectorAll('#histDayBar [data-hist-day]').forEach(b => b.classList.toggle('active', b === btn));
-      const wrap = document.querySelector('.hist-day-picker-wrap');
-      if (wrap) wrap.classList.remove('is-active');
+      const pickBtn = document.getElementById('btnHistPickDate');
+      const pickLbl = document.getElementById('histPickDateLabel');
+      if (pickBtn) pickBtn.classList.remove('active');
+      if (pickLbl) pickLbl.textContent = 'เลือกวัน';
       renderHistory();
     });
   });
@@ -737,8 +743,10 @@ function bindEvents() {
     histDayMode = 'custom';
     histCustomDate = v;
     document.querySelectorAll('#histDayBar [data-hist-day]').forEach(b => b.classList.remove('active'));
-    const wrap = document.querySelector('.hist-day-picker-wrap');
-    if (wrap) wrap.classList.add('is-active');
+    const pickBtn = document.getElementById('btnHistPickDate');
+    const pickLbl = document.getElementById('histPickDateLabel');
+    if (pickBtn) pickBtn.classList.add('active');
+    if (pickLbl) pickLbl.textContent = formatThaiTxDate(v);
     renderHistory();
   });
   document.querySelectorAll('#rbSplitMode .room-mode-btn').forEach(btn => {
@@ -1149,6 +1157,15 @@ function initThaiDatePickers() {
     txDate.insertAdjacentElement('afterend', btn);
     btn.addEventListener('click', () => openDateSheet(txDate));
   }
+
+  // 1b. ปุ่มเลือกวันในหน้ารายการทั้งหมด (#btnHistPickDate) เปิด Thai Calendar Bottom Sheet
+  on('btnHistPickDate', 'click', () => {
+    const histInp = document.getElementById('histDatePicker');
+    if (histInp) {
+      if (!histInp.value) histInp.value = toIsoDate(new Date());
+      openDateSheet(histInp);
+    }
+  });
 
   // 2. แทนที่ช่องเดือนหน้าหลัก (#dashMonth) ด้วยปุ่มเปิด Thai Month Bottom Sheet
   const dashMonth = document.getElementById('dashMonth');
@@ -1986,7 +2003,9 @@ function prefillRoomBillFromLast() {
 
   // เปิดกล่องตั้งค่าหอพักอัตโนมัติเฉพาะครั้งแรกที่ยังไม่เคยใส่ค่าเช่า
   const cfgBox = document.getElementById('dormCfgBox');
+  const cfgBtn = document.getElementById('btnToggleDormCfg');
   if (cfgBox) cfgBox.classList.toggle('hidden', rent > 0);
+  if (cfgBtn) cfgBtn.setAttribute('aria-expanded', String(!(rent > 0)));
 }
 
 function syncRoomBillToForm() {
@@ -2045,7 +2064,7 @@ function syncRoomBillToForm() {
       }
       hint.textContent = mParts.join(' · ');
     } else {
-      hint.textContent = 'กรอกค่าเช่าและเรตหอพัก 1 ครั้ง (เดือนหน้ากรอกแค่มิเตอร์ 2 ช่องค่ะ)';
+      hint.textContent = 'ตั้งค่าเช่าและเรตหอ 1 ครั้ง (เดือนหน้ากรอกแค่ 2 ช่อง)';
     }
   }
 
@@ -4067,8 +4086,10 @@ function buildTxRowV2(t, showDateInSub) {
   const catTitle = t.type === 'transfer'
     ? `โอนไป ${toAcc ? displayAccountName(toAcc) : ((toBook && toBook.name) || t.to_book_id)}`
     : (cat ? cat.name : 'ไม่ระบุหมวด');
-  const primaryTitle = (t.type !== 'transfer' && t.note && t.note.length <= 42)
-    ? t.note
+  const cleanNote = String(t.note || '').trim();
+  const isSplitMetaNote = /^\(จ่ายแทน/.test(cleanNote);
+  const primaryTitle = (t.type !== 'transfer' && cleanNote && !isSplitMetaNote && cleanNote.length <= 42)
+    ? cleanNote
     : (t.counterparty ? `${catTitle} · ${t.counterparty}` : catTitle);
 
   const amtCls = refund ? 'refund' : t.type;
@@ -4082,7 +4103,7 @@ function buildTxRowV2(t, showDateInSub) {
 
   const isExpanded = expandedTxId === t.id;
   const row = document.createElement('div');
-  row.className = 'tx-row-v2';
+  row.className = `tx-row-v2${isExpanded ? ' is-expanded' : ''}`;
   row.innerHTML = `
     <div class="tx-row-main">
       <div class="tx-ico-solid" style="--ico-bg:${icoBg}" aria-hidden="true">${getSolidTxIconSvg(t, cat)}</div>
@@ -4091,8 +4112,11 @@ function buildTxRowV2(t, showDateInSub) {
         <div class="tx-row-sub">${escapeHtml(subParts.join(' · '))}</div>
       </div>
       <div class="tx-row-right">
-        <div class="tx-row-amt ${amtCls}">${sign}${formatBaht(t.amount)}</div>
-        ${hasPartner ? `<div class="tx-row-own">เรา ${formatBaht(ownAmount(t))}</div>` : ''}
+        <div class="tx-row-amt-wrap">
+          <div class="tx-row-amt ${amtCls}">${sign}${formatBaht(t.amount)}</div>
+          ${hasPartner ? `<div class="tx-row-own">เรา ${formatBaht(ownAmount(t))}</div>` : ''}
+        </div>
+        <svg class="tx-row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </div>
     </div>
     ${isExpanded ? `
