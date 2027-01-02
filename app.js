@@ -86,6 +86,7 @@ const STORAGE_KEYS = {
   PARTNER_OWE: 'moonwong_partner_owe_v1',
   DAILY_BUDGET: 'lunar_daily_budget_v1',
   GOALS: 'lunar_goals_v1',
+  DORM_RATES: 'lunar_dorm_rates_v1',
 };
 
 const ACCOUNT_TYPE_LABELS = {
@@ -714,8 +715,31 @@ function bindEvents() {
       if (sumEl) sumEl.classList.add('hidden');
     }
   });
-  ['rbRent', 'rbExtra', 'rbWaterPrev', 'rbWaterCurr', 'rbWaterAmt', 'rbElecPrev', 'rbElecCurr', 'rbElecRate'].forEach(id => {
+  ['rbRent', 'rbExtra', 'rbWaterMinUnits', 'rbWaterMinBaht', 'rbWaterPrev', 'rbWaterCurr', 'rbWaterAmt', 'rbElecPrev', 'rbElecCurr', 'rbElecRate'].forEach(id => {
     on(id, 'input', syncRoomBillToForm);
+  });
+  on('btnToggleDormCfg', 'click', () => {
+    const box = document.getElementById('dormCfgBox');
+    if (box) box.classList.toggle('hidden');
+  });
+  document.querySelectorAll('#histDayBar [data-hist-day]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      histDayMode = btn.dataset.histDay || 'all';
+      document.querySelectorAll('#histDayBar [data-hist-day]').forEach(b => b.classList.toggle('active', b === btn));
+      const wrap = document.querySelector('.hist-day-picker-wrap');
+      if (wrap) wrap.classList.remove('is-active');
+      renderHistory();
+    });
+  });
+  on('histDatePicker', 'change', (e) => {
+    const v = String(e.target.value || '');
+    if (!v) return;
+    histDayMode = 'custom';
+    histCustomDate = v;
+    document.querySelectorAll('#histDayBar [data-hist-day]').forEach(b => b.classList.remove('active'));
+    const wrap = document.querySelector('.hist-day-picker-wrap');
+    if (wrap) wrap.classList.add('is-active');
+    renderHistory();
   });
   document.querySelectorAll('#rbSplitMode .room-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1857,13 +1881,44 @@ function getLastRoomBillMeta() {
   return null;
 }
 
-function computeRoomBill({ rent = 0, extra = 0, waterPrev = 0, waterCurr = 0, waterAmt = 0, elecPrev = 0, elecCurr = 0, elecRate = 0, splitMode = 'all', payMode = 'full' }) {
+function loadDormRates() {
+  const def = { rent: 0, elecRate: 7, waterMinUnits: 5, waterMinBaht: 150, lastWaterMeter: 0, lastElecMeter: 0 };
+  const raw = loadJson(STORAGE_KEYS.DORM_RATES, null);
+  if (!raw || typeof raw !== 'object') return def;
+  return {
+    rent: Math.max(0, Number(raw.rent) || 0),
+    elecRate: Math.max(0, Number(raw.elecRate) || 7),
+    waterMinUnits: Math.max(0, Number(raw.waterMinUnits) || 5),
+    waterMinBaht: Math.max(0, Number(raw.waterMinBaht) || 150),
+    lastWaterMeter: Math.max(0, Number(raw.lastWaterMeter) || 0),
+    lastElecMeter: Math.max(0, Number(raw.lastElecMeter) || 0),
+  };
+}
+
+function saveDormRates(cfg) {
+  localStorage.setItem(STORAGE_KEYS.DORM_RATES, JSON.stringify(cfg));
+}
+
+function computeRoomBill({
+  rent = 0, extra = 0,
+  waterPrev = 0, waterCurr = 0, waterMinUnits = 5, waterMinBaht = 150, waterManualAmt = 0,
+  elecPrev = 0, elecCurr = 0, elecRate = 0,
+  splitMode = 'all', payMode = 'full'
+}) {
   const r = Math.max(0, Number(rent) || 0);
   const ex = Math.max(0, Number(extra) || 0);
   const wPrev = Math.max(0, Number(waterPrev) || 0);
   const wCurr = Math.max(0, Number(waterCurr) || 0);
+  const wMinU = Math.max(0, Number(waterMinUnits) || 0);
+  const wMinB = Math.max(0, Number(waterMinBaht) || 0);
   const wUnits = wCurr > wPrev ? Number((wCurr - wPrev).toFixed(2)) : 0;
-  const wAmt = Math.max(0, Number(waterAmt) || 0);
+  const waterOverMin = wUnits > 0 && wMinU > 0 && wUnits > wMinU;
+  let wAmt = 0;
+  if (wUnits > 0) {
+    wAmt = waterOverMin ? Math.max(0, Number(waterManualAmt) || 0) : wMinB;
+  } else if (Number(waterManualAmt) > 0) {
+    wAmt = Math.max(0, Number(waterManualAmt) || 0);
+  }
 
   const ePrev = Math.max(0, Number(elecPrev) || 0);
   const eCurr = Math.max(0, Number(elecCurr) || 0);
@@ -1884,7 +1939,7 @@ function computeRoomBill({ rent = 0, extra = 0, waterPrev = 0, waterCurr = 0, wa
 
   return {
     rent: r, extra: ex,
-    waterPrev: wPrev, waterCurr: wCurr, waterUnits: wUnits, waterAmt: wAmt,
+    waterPrev: wPrev, waterCurr: wCurr, waterUnits: wUnits, waterAmt: wAmt, waterOverMin, waterMinUnits: wMinU, waterMinBaht: wMinB,
     elecPrev: ePrev, elecCurr: eCurr, elecUnits: eUnits, elecRate: eRate, elecAmt: eAmt,
     total, partnerShare, myShare, txAmount, txPartnerAmt,
     splitMode, payMode,
@@ -1924,31 +1979,27 @@ function updateRoomBillVisibility() {
 }
 
 function prefillRoomBillFromLast() {
+  const saved = loadDormRates();
   const last = getLastRoomBillMeta();
-  const hint = document.getElementById('roomBillPrevHint');
-  if (!last) {
-    if (hint) hint.classList.add('hidden');
-    return;
-  }
+  const rent = (last && last.rent > 0) ? last.rent : saved.rent;
+  const elecRate = (last && last.elecRate > 0) ? last.elecRate : saved.elecRate;
+  const prevW = (last && last.waterCurr > 0) ? last.waterCurr : saved.lastWaterMeter;
+  const prevE = (last && last.elecCurr > 0) ? last.elecCurr : saved.lastElecMeter;
+
   const setIfEmpty = (id, val) => {
     const el = document.getElementById(id);
     if (el && !el.value && val > 0) el.value = val;
   };
-  setIfEmpty('rbRent', last.rent);
-  setIfEmpty('rbWaterPrev', last.waterCurr);
-  setIfEmpty('rbElecPrev', last.elecCurr);
-  setIfEmpty('rbElecRate', last.elecRate);
-  if (hint) {
-    const parts = [];
-    if (last.elecUnits > 0) parts.push(`ไฟ ${last.elecUnits} หน่วย (${formatBaht(last.elecAmt)})`);
-    if (last.waterCurr > 0) parts.push(`มิเตอร์น้ำล่าสุด ${last.waterCurr}`);
-    if (parts.length) {
-      hint.textContent = `ดึงค่าตั้งต้นจากบิลก่อนแล้วค่ะ · เดือนก่อน: ${parts.join(' · ')}`;
-      hint.classList.remove('hidden');
-    } else {
-      hint.classList.add('hidden');
-    }
-  }
+  setIfEmpty('rbRent', rent);
+  setIfEmpty('rbElecRate', elecRate);
+  setIfEmpty('rbWaterMinUnits', saved.waterMinUnits);
+  setIfEmpty('rbWaterMinBaht', saved.waterMinBaht);
+  setIfEmpty('rbWaterPrev', prevW);
+  setIfEmpty('rbElecPrev', prevE);
+
+  // เปิดกล่องตั้งค่าหอพักอัตโนมัติเฉพาะครั้งแรกที่ยังไม่เคยใส่ค่าเช่า
+  const cfgBox = document.getElementById('dormCfgBox');
+  if (cfgBox) cfgBox.classList.toggle('hidden', rent > 0);
 }
 
 function syncRoomBillToForm() {
@@ -1960,7 +2011,9 @@ function syncRoomBillToForm() {
     extra: getVal('rbExtra'),
     waterPrev: getVal('rbWaterPrev'),
     waterCurr: getVal('rbWaterCurr'),
-    waterAmt: getVal('rbWaterAmt'),
+    waterMinUnits: getVal('rbWaterMinUnits') || 5,
+    waterMinBaht: getVal('rbWaterMinBaht') || 150,
+    waterManualAmt: getVal('rbWaterAmt'),
     elecPrev: getVal('rbElecPrev'),
     elecCurr: getVal('rbElecCurr'),
     elecRate: getVal('rbElecRate'),
@@ -1968,23 +2021,45 @@ function syncRoomBillToForm() {
     payMode: rbPayMode,
   });
 
+  // บันทึกอัตราประจำหอพักลงเครื่องอัตโนมัติ (เดือนหน้าไม่ต้องกรอกซ้ำ)
+  if (calc.rent > 0 || calc.elecRate > 0) {
+    const prevCfg = loadDormRates();
+    saveDormRates({
+      rent: calc.rent || prevCfg.rent,
+      elecRate: calc.elecRate || prevCfg.elecRate,
+      waterMinUnits: calc.waterMinUnits || prevCfg.waterMinUnits,
+      waterMinBaht: calc.waterMinBaht || prevCfg.waterMinBaht,
+      lastWaterMeter: calc.waterPrev || prevCfg.lastWaterMeter,
+      lastElecMeter: calc.elecPrev || prevCfg.lastElecMeter,
+    });
+  }
+
+  const wManualWrap = document.getElementById('rbWaterManualWrap');
+  if (wManualWrap) wManualWrap.classList.toggle('hidden', !calc.waterOverMin);
+
   const wBadge = document.getElementById('rbWaterUnits');
-  if (wBadge) wBadge.textContent = `${calc.waterUnits} หน่วย`;
+  if (wBadge) {
+    if (calc.waterUnits <= 0) wBadge.textContent = '0 หน่วย';
+    else if (calc.waterOverMin) wBadge.textContent = `${calc.waterUnits} น. (เกิน ${calc.waterMinUnits}น.) · ${formatBaht(calc.waterAmt)}`;
+    else wBadge.textContent = `${calc.waterUnits} น. (เหมา ${formatBaht(calc.waterAmt)})`;
+  }
   const eBadge = document.getElementById('rbElecUnits');
   if (eBadge) eBadge.textContent = `${calc.elecUnits} หน่วย · ${formatBaht(calc.elecAmt)}`;
 
   const payWrap = document.getElementById('rbPayModeWrap');
   if (payWrap) payWrap.classList.toggle('hidden', calc.splitMode === 'none');
 
-  const last = getLastRoomBillMeta();
   const hint = document.getElementById('roomBillPrevHint');
-  if (hint && last && last.elecUnits > 0) {
-    const diff = Number((calc.elecUnits - last.elecUnits).toFixed(1));
-    const diffTxt = calc.elecUnits > 0
-      ? ` · เดือนนี้ ${diff > 0 ? '+' : ''}${diff} หน่วย`
-      : '';
-    hint.textContent = `เดือนก่อน: ไฟ ${last.elecUnits} หน่วย (${formatBaht(last.elecAmt)})${diffTxt}`;
-    hint.classList.remove('hidden');
+  if (hint) {
+    if (calc.rent > 0) {
+      const mParts = [`เช่า ${formatBaht(calc.rent)}`, `ไฟ ฿${calc.elecRate}/น.`, `น้ำ 1–${calc.waterMinUnits}น. เหมา ${formatBaht(calc.waterMinBaht)}`];
+      if (calc.elecPrev > 0 || calc.waterPrev > 0) {
+        mParts.push(`มิเตอร์ก่อน: ไฟ ${calc.elecPrev} / น้ำ ${calc.waterPrev}`);
+      }
+      hint.textContent = mParts.join(' · ');
+    } else {
+      hint.textContent = 'กรอกค่าเช่าและเรตหอพัก 1 ครั้ง (เดือนหน้ากรอกแค่มิเตอร์ 2 ช่องค่ะ)';
+    }
   }
 
   const sumEl = document.getElementById('roomBillSummary');
@@ -2047,10 +2122,14 @@ function resetRoomBillForm() {
   if (sumEl) sumEl.classList.add('hidden');
   const hint = document.getElementById('roomBillPrevHint');
   if (hint) hint.classList.add('hidden');
-  ['rbRent', 'rbExtra', 'rbWaterPrev', 'rbWaterCurr', 'rbWaterAmt', 'rbElecPrev', 'rbElecCurr', 'rbElecRate'].forEach(id => {
+  ['rbRent', 'rbExtra', 'rbWaterMinUnits', 'rbWaterMinBaht', 'rbWaterPrev', 'rbWaterCurr', 'rbWaterAmt', 'rbElecPrev', 'rbElecCurr', 'rbElecRate'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
+  const wManualWrap = document.getElementById('rbWaterManualWrap');
+  if (wManualWrap) wManualWrap.classList.add('hidden');
+  const cfgBox = document.getElementById('dormCfgBox');
+  if (cfgBox) cfgBox.classList.add('hidden');
   const wBadge = document.getElementById('rbWaterUnits');
   if (wBadge) wBadge.textContent = '0 หน่วย';
   const eBadge = document.getElementById('rbElecUnits');
@@ -2683,6 +2762,18 @@ async function handleAddTransaction(e) {
       ? `คุณ ${formatBaht(fullAmount - partnerAmt)} · รอโอนคืน ${formatBaht(partnerAmt)}`
       : (catId === REFUND_CAT ? `${formatBaht(amount)} · รับเงินโอนคืน` : subLabel);
     playSuccessBurst('บันทึกรายการสำเร็จ', partnerSub);
+  }
+
+  // อัปเดตมิเตอร์ล่าสุดของหอพักไว้ใช้เป็นมิเตอร์เก่าเดือนถัดไปอัตโนมัติ
+  if (document.getElementById('txHasRoomBill') && document.getElementById('txHasRoomBill').checked) {
+    const prevCfg = loadDormRates();
+    const newW = parseFloat((document.getElementById('rbWaterCurr') || {}).value) || 0;
+    const newE = parseFloat((document.getElementById('rbElecCurr') || {}).value) || 0;
+    saveDormRates({
+      ...prevCfg,
+      lastWaterMeter: newW > 0 ? newW : prevCfg.lastWaterMeter,
+      lastElecMeter: newE > 0 ? newE : prevCfg.lastElecMeter,
+    });
   }
 
   saveState();
@@ -3902,75 +3993,203 @@ function calcThaiTax(net) {
   return { tax: Math.round(tax), bracket: topLabel };
 }
 
+let histDayMode = 'all'; // 'all' | 'today' | 'yesterday' | 'custom'
+let histCustomDate = '';
+let expandedTxId = null;
+
+function getSolidTxIconSvg(t, cat) {
+  if (t.type === 'transfer') {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 14.5 3 10l4.5-4.5v3h9v3h-9v3Zm9-5L21 14l-4.5 4.5v-3h-9v-3h9v-3Z"/></svg>`;
+  }
+  if (isRefund(t)) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11Z"/></svg>`;
+  }
+  const hay = `${(cat && cat.id) || ''} ${(cat && cat.name) || ''} ${t.category_name || ''}`.toLowerCase();
+  if (/food|อาหาร|กิน|ข้าว|ชา|กาแฟ|เครื่องดื่ม/.test(hay)) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7Zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4Z"/></svg>`;
+  }
+  if (/bills|น้ำ|ไฟ|ห้อง|เน็ต/.test(hay)) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3Z"/></svg>`;
+  }
+  if (/travel|เดินทาง|น้ำมัน|รถ/.test(hay) && !/แม่/.test(hay)) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99ZM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16Zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5ZM5 11l1.5-4.5h11L19 11H5Z"/></svg>`;
+  }
+  if (/shop|ซื้อของ|ของใช้/.test(hay)) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2Zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2Z"/></svg>`;
+  }
+  if (/steam|เกม|โปเกม่อน|ม่อน|topup|boost|sell_id/.test(hay)) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2Zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2Zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5Zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5Z"/></svg>`;
+  }
+  if (/แม่|ผ่อน|ของขวัญ/.test(hay)) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>`;
+  }
+  if (/หนี้|tiktok|กยศ/.test(hay)) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2Zm0 14H4v-6h16v6Zm0-10H4V6h16v2Z"/></svg>`;
+  }
+  if (/stock|หุ้น|กองทุน|ปันผล|dividend/.test(hay)) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 18.49 9.5 12.48 13.5 16.48 22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99l1.5 1.5Z"/></svg>`;
+  }
+  if (/salary|เงินเดือน|โบนัส|bonus/.test(hay)) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 7H3c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2Zm-5 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2ZM19 3H5c-1.1 0-2 .9-2 2h18c0-1.1-.9-2-2-2Z"/></svg>`;
+  }
+  return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2Zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1ZM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1Zm11 15H4v-2h16v2Zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6Z"/></svg>`;
+}
+
+function getDayGroupHeading(iso) {
+  const todayIso = toIsoDate(new Date());
+  const yest = new Date();
+  yest.setDate(yest.getDate() - 1);
+  const yestIso = toIsoDate(yest);
+  const full = formatThaiFullDateBtn(iso);
+  if (iso === todayIso) return `วันนี้ · ${full}`;
+  if (iso === yestIso) return `เมื่อวาน · ${full}`;
+  return full;
+}
+
 function renderHistory() {
   const q = (document.getElementById('histSearch').value || '').toLowerCase();
   const bf = document.getElementById('histBookFilter').value;
   const tf = document.getElementById('histTypeFilter').value;
 
+  const todayIso = toIsoDate(new Date());
+  const yest = new Date();
+  yest.setDate(yest.getDate() - 1);
+  const yestIso = toIsoDate(yest);
+
   const items = state.transactions.filter(t => {
+    const d = String(t.date || '').slice(0, 10);
+    if (histDayMode === 'today' && d !== todayIso) return false;
+    if (histDayMode === 'yesterday' && d !== yestIso) return false;
+    if (histDayMode === 'custom' && histCustomDate && d !== histCustomDate) return false;
     if (bf !== 'all' && t.book_id !== bf) return false;
     if (tf !== 'all' && t.type !== tf) return false;
     if (q) {
-      const hay = `${t.note || ''} ${t.counterparty || ''} ${t.date || ''}`.toLowerCase();
+      const hay = `${t.note || ''} ${t.counterparty || ''} ${t.category_name || ''} ${t.account_name || ''} ${t.date || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
-  renderTxListInto(document.getElementById('txList'), items.slice(0, 150));
+  renderTxListInto(document.getElementById('txList'), items.slice(0, 150), { groupByDay: true });
 }
 
-function renderTxListInto(container, items) {
+function buildTxRowV2(t, showDateInSub) {
+  const book = state.books.find(b => b.id === t.book_id);
+  const cat = state.categories.find(c => c.id === t.category_id);
+  const acc = state.accounts.find(a => a.id === t.account_id);
+  const toAcc = state.accounts.find(a => a.id === t.to_account_id);
+  const toBook = state.books.find(b => b.id === t.to_book_id);
+
+  const refund = isRefund(t);
+  const icoBg = t.type === 'transfer' ? '#2563eb' : (refund ? '#b9923e' : getCatColor(cat));
+  const catTitle = t.type === 'transfer'
+    ? `โอนไป ${toAcc ? displayAccountName(toAcc) : ((toBook && toBook.name) || t.to_book_id)}`
+    : (cat ? cat.name : 'ไม่ระบุหมวด');
+  const primaryTitle = (t.type !== 'transfer' && t.note && t.note.length <= 42)
+    ? t.note
+    : (t.counterparty ? `${catTitle} · ${t.counterparty}` : catTitle);
+
+  const amtCls = refund ? 'refund' : t.type;
+  const sign = t.type === 'transfer' ? '⇄ ' : (refund ? '↩ +' : (t.type === 'income' ? '+' : '-'));
+  const hasPartner = t.type === 'expense' && Number(t.partner_amount) > 0;
+  const subParts = [];
+  if (showDateInSub) subParts.push(formatThaiTxDate(t.date));
+  if (t.time) subParts.push(`${t.time} น.`);
+  if (acc) subParts.push(displayAccountName(acc));
+  if (t._synced === false) subParts.push('รอซิงก์');
+
+  const isExpanded = expandedTxId === t.id;
+  const row = document.createElement('div');
+  row.className = 'tx-row-v2';
+  row.innerHTML = `
+    <div class="tx-row-main">
+      <div class="tx-ico-solid" style="--ico-bg:${icoBg}" aria-hidden="true">${getSolidTxIconSvg(t, cat)}</div>
+      <div class="tx-row-info">
+        <div class="tx-row-title">${escapeHtml(primaryTitle)}</div>
+        <div class="tx-row-sub">${escapeHtml(subParts.join(' · '))}</div>
+      </div>
+      <div class="tx-row-right">
+        <div class="tx-row-amt ${amtCls}">${sign}${formatBaht(t.amount)}</div>
+        ${hasPartner ? `<div class="tx-row-own">เรา ${formatBaht(ownAmount(t))}</div>` : ''}
+      </div>
+    </div>
+    ${isExpanded ? `
+      <div class="tx-row-drawer">
+        <div class="tx-row-drawer-meta">
+          <span>${escapeHtml(catTitle)}</span>
+          ${book ? `<span>· ${escapeHtml(book.name)}</span>` : ''}
+        </div>
+        <div class="tx-row-drawer-btns">
+          ${t.local_receipt_id ? `<button type="button" class="tx-drawer-btn gold" data-rec="${t.local_receipt_id}">ดูสลิป</button>` : (t.receipt_url ? `<a class="tx-drawer-btn gold" href="${t.receipt_url}" target="_blank" rel="noopener">ดูสลิป</a>` : '')}
+          <button type="button" class="tx-drawer-btn" data-edit-tx="${t.id}">แก้ไข</button>
+          <button type="button" class="tx-drawer-btn danger" data-del="${t.id}">ลบ</button>
+        </div>
+      </div>
+    ` : ''}
+  `;
+
+  row.addEventListener('click', (e) => {
+    if (e.target.closest('button, a')) return;
+    expandedTxId = (expandedTxId === t.id) ? null : t.id;
+    renderHistory();
+    renderTxListInto(document.getElementById('homeRecentList'), state.transactions.slice(0, 5), { groupByDay: false });
+  });
+
+  const recBtn = row.querySelector('[data-rec]');
+  if (recBtn) recBtn.addEventListener('click', () => openReceiptById(recBtn.dataset.rec));
+  const editBtn = row.querySelector('[data-edit-tx]');
+  if (editBtn) editBtn.addEventListener('click', () => startEditTx(t.id));
+  const delBtn = row.querySelector('[data-del]');
+  if (delBtn) delBtn.addEventListener('click', () => deleteTx(t.id));
+  return row;
+}
+
+function renderTxListInto(container, items, opts = {}) {
+  if (!container) return;
   if (!items.length) {
-    container.innerHTML = `<div class="empty-state">ยังไม่มีรายการค่ะมาสเตอร์ กดปุ่ม "จดเงิน" เพื่อเริ่มบันทึกได้เลยค่ะ</div>`;
+    container.innerHTML = `<div class="empty-state">ไม่มีรายการในช่วงที่เลือกค่ะมาสเตอร์</div>`;
     return;
   }
 
   container.innerHTML = '';
-  items.forEach(t => {
-    const book = state.books.find(b => b.id === t.book_id);
-    const cat = state.categories.find(c => c.id === t.category_id);
-    const acc = state.accounts.find(a => a.id === t.account_id);
-    const toAcc = state.accounts.find(a => a.id === t.to_account_id);
-    const toBook = state.books.find(b => b.id === t.to_book_id);
-    const itemColor = t.type === 'transfer' ? '#38bdf8' : getCatColor(cat);
-    const title = t.type === 'transfer'
-      ? `โอนไป ${toAcc ? displayAccountName(toAcc) : ((toBook && toBook.name) || t.to_book_id)}`
-      : (cat ? cat.name : 'ไม่ระบุหมวด');
-    const sign = t.type === 'income' ? '+' : (t.type === 'expense' ? '-' : '⇄');
-    const thaiDate = formatThaiTxDate(t.date);
+  if (!opts.groupByDay) {
+    const card = document.createElement('div');
+    card.className = 'tx-day-card';
+    items.forEach(t => card.appendChild(buildTxRowV2(t, true)));
+    container.appendChild(card);
+    return;
+  }
 
-    const el = document.createElement('div');
-    el.className = 'tx-item';
-    el.style.setProperty('--item-color', itemColor);
-    el.innerHTML = `
-      <div class="tx-left">
-        <div class="tx-badge-dot"></div>
-        <div style="min-width:0;">
-          <div class="tx-title">${escapeHtml(title)}${t.counterparty ? ' · ' + escapeHtml(t.counterparty) : ''}</div>
-          <div class="tx-meta">
-            <span>${escapeHtml(thaiDate)}${t.time ? ' ' + escapeHtml(t.time) + ' น.' : ''}</span>
-            ${book ? `<span class="cat-tag" style="--tag-color:${book.color || '#ffd400'}">${escapeHtml(book.name)}</span>` : ''}
-            ${acc ? `<span>${escapeHtml(displayAccountName(acc))}</span>` : ''}
-            ${t._synced === false ? `<span>รอซิงก์</span>` : ''}
-          </div>
-          ${t.note ? `<div class="tx-meta">${escapeHtml(t.note)}</div>` : ''}
-        </div>
-      </div>
-      <div class="tx-right">
-        <div class="tx-amt ${t.type}">${sign}${formatBaht(t.amount)}</div>
-        <div class="tx-actions">
-          ${t.local_receipt_id ? `<button type="button" class="action-icon-btn" data-rec="${t.local_receipt_id}" title="ดูรูปสลิป" aria-label="ดูรูปสลิป">${ICONS.receipt}</button>` : (t.receipt_url ? `<a class="action-icon-btn" href="${t.receipt_url}" target="_blank" rel="noopener" title="เปิดสลิปใน Drive" aria-label="เปิดสลิปใน Drive">${ICONS.receipt}</a>` : '')}
-          <button type="button" class="action-icon-btn" data-edit-tx="${t.id}" title="แก้ไขรายการ" aria-label="แก้ไขรายการ">${ICONS.edit}</button>
-          <button type="button" class="action-icon-btn danger" data-del="${t.id}" title="ลบรายการ" aria-label="ลบรายการ">${ICONS.trash}</button>
-        </div>
+  const groups = new Map();
+  items.forEach(t => {
+    const d = String(t.date || '').slice(0, 10) || 'ไม่ระบุวันที่';
+    if (!groups.has(d)) groups.set(d, []);
+    groups.get(d).push(t);
+  });
+
+  groups.forEach((dayItems, dateKey) => {
+    let dayInc = 0, dayExp = 0;
+    dayItems.forEach(t => {
+      if (t.type === 'income' && !isRefund(t)) dayInc += Number(t.amount) || 0;
+      if (t.type === 'expense') dayExp += ownAmount(t);
+    });
+
+    const sec = document.createElement('div');
+    sec.className = 'tx-day-group';
+    sec.innerHTML = `
+      <div class="tx-day-head">
+        <span class="tx-day-title">${escapeHtml(getDayGroupHeading(dateKey))}</span>
+        <span class="tx-day-sums">
+          ${dayInc > 0 ? `<span style="color:var(--income)">+${formatBaht(dayInc)}</span>` : ''}
+          ${dayExp > 0 ? `<span style="color:var(--expense)">-${formatBaht(dayExp)}</span>` : ''}
+        </span>
       </div>
     `;
-    const recBtn = el.querySelector('[data-rec]');
-    if (recBtn) recBtn.addEventListener('click', () => openReceiptById(recBtn.dataset.rec));
-    el.querySelector('[data-edit-tx]').addEventListener('click', () => startEditTx(t.id));
-    el.querySelector('[data-del]').addEventListener('click', () => deleteTx(t.id));
-    container.appendChild(el);
+    const card = document.createElement('div');
+    card.className = 'tx-day-card';
+    dayItems.forEach(t => card.appendChild(buildTxRowV2(t, false)));
+    sec.appendChild(card);
+    container.appendChild(sec);
   });
 }
 

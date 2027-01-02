@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=84" />
+  <link rel="stylesheet" href="./styles.css?v=85" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -329,65 +329,76 @@
                 </div>
               </div>
 
-              <!-- กล่องคำนวณบิลค่าห้อง & มิเตอร์น้ำ-ไฟ (โผล่เฉพาะหมวดค่าน้ำ/ไฟ/บิล · ไม่รกหน้าจดประจำวัน) -->
+              <!-- กล่องคำนวณบิลค่าห้อง & มิเตอร์น้ำ-ไฟ (กรอกแค่ 2 ช่อง · จำเรตหอและมิเตอร์เก่าให้อัตโนมัติ) -->
               <div id="roomBillWrap" class="room-bill-box hidden">
                 <label class="partner-toggle" for="txHasRoomBill">
                   <input id="txHasRoomBill" type="checkbox" />
                   <span>บันทึกบิลค่าห้อง &amp; มิเตอร์น้ำ-ไฟ</span>
                 </label>
                 <div id="roomBillFields" class="room-bill-fields hidden">
-                  <div id="roomBillPrevHint" class="room-bill-prev-hint hidden"></div>
+                  <div class="room-cfg-bar">
+                    <div id="roomBillPrevHint" class="room-cfg-summary">ยังไม่ได้ตั้งค่าอัตราหอพัก</div>
+                    <button type="button" id="btnToggleDormCfg" class="btn-link">ตั้งค่าหอพัก</button>
+                  </div>
 
-                  <div class="row-2">
-                    <div class="field">
-                      <label for="rbRent">ค่าเช่าห้อง (บาท)</label>
-                      <input id="rbRent" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="เช่น 3500" />
+                  <div id="dormCfgBox" class="room-meter-group hidden">
+                    <div class="row-2">
+                      <div class="field">
+                        <label for="rbRent">ค่าเช่าห้อง (฿)</label>
+                        <input id="rbRent" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="เช่น 3500" />
+                      </div>
+                      <div class="field">
+                        <label for="rbElecRate">ค่าไฟ (฿/หน่วย)</label>
+                        <input id="rbElecRate" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="7" />
+                      </div>
+                    </div>
+                    <div class="row-2">
+                      <div class="field">
+                        <label for="rbWaterMinUnits">น้ำเหมาขั้นต่ำ (ไม่เกินกี่หน่วย)</label>
+                        <input id="rbWaterMinUnits" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="5" />
+                      </div>
+                      <div class="field">
+                        <label for="rbWaterMinBaht">ยอดเหมาขั้นต่ำ (฿)</label>
+                        <input id="rbWaterMinBaht" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="150" />
+                      </div>
+                    </div>
+                    <div class="row-2">
+                      <div class="field">
+                        <label for="rbElecPrev">มิเตอร์ไฟเก่า</label>
+                        <input id="rbElecPrev" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เดือนก่อน" />
+                      </div>
+                      <div class="field">
+                        <label for="rbWaterPrev">มิเตอร์น้ำเก่า</label>
+                        <input id="rbWaterPrev" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เดือนก่อน" />
+                      </div>
                     </div>
                     <div class="field">
-                      <label for="rbExtra">ค่าอื่นๆ (ถ้ามี)</label>
+                      <label for="rbExtra">ค่าอื่นๆ / ส่วนกลาง (ถ้ามี)</label>
                       <input id="rbExtra" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" />
                     </div>
                   </div>
 
+                  <!-- กรอกจริงทุกเดือนแค่ 2 ช่อง -->
                   <div class="room-meter-group">
-                    <div class="room-meter-head">
-                      <span>ค่าน้ำ</span>
-                      <span id="rbWaterUnits" class="room-meter-badge">0 หน่วย</span>
+                    <div class="field">
+                      <div class="room-meter-head">
+                        <label for="rbElecCurr">1. มิเตอร์ไฟเดือนนี้</label>
+                        <span id="rbElecUnits" class="room-meter-badge">0 หน่วย · ฿0</span>
+                      </div>
+                      <input id="rbElecCurr" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="พิมพ์เลขมิเตอร์ไฟเดือนนี้" />
                     </div>
-                    <div class="room-meter-grid">
-                      <div class="field">
-                        <label for="rbWaterPrev">มิเตอร์เก่า</label>
-                        <input id="rbWaterPrev" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เดือนก่อน" />
-                      </div>
-                      <div class="field">
-                        <label for="rbWaterCurr">มิเตอร์ใหม่</label>
-                        <input id="rbWaterCurr" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เดือนนี้" />
-                      </div>
-                      <div class="field">
-                        <label for="rbWaterAmt">ยอดค่าน้ำ (฿)</label>
-                        <input id="rbWaterAmt" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="เช่น 150" />
-                      </div>
-                    </div>
-                  </div>
 
-                  <div class="room-meter-group">
-                    <div class="room-meter-head">
-                      <span>ค่าไฟ</span>
-                      <span id="rbElecUnits" class="room-meter-badge">0 หน่วย · ฿0</span>
+                    <div class="field">
+                      <div class="room-meter-head">
+                        <label for="rbWaterCurr">2. มิเตอร์น้ำเดือนนี้</label>
+                        <span id="rbWaterUnits" class="room-meter-badge">0 หน่วย</span>
+                      </div>
+                      <input id="rbWaterCurr" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="พิมพ์เลขมิเตอร์น้ำเดือนนี้" />
                     </div>
-                    <div class="room-meter-grid">
-                      <div class="field">
-                        <label for="rbElecPrev">มิเตอร์เก่า</label>
-                        <input id="rbElecPrev" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เดือนก่อน" />
-                      </div>
-                      <div class="field">
-                        <label for="rbElecCurr">มิเตอร์ใหม่</label>
-                        <input id="rbElecCurr" class="mono" type="number" inputmode="decimal" step="1" min="0" placeholder="เดือนนี้" />
-                      </div>
-                      <div class="field">
-                        <label for="rbElecRate">บาท/หน่วย</label>
-                        <input id="rbElecRate" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="7" />
-                      </div>
+
+                    <div id="rbWaterManualWrap" class="field hidden">
+                      <label for="rbWaterAmt" style="color:var(--expense);">ใช้น้ำเกินเกณฑ์เหมา — กรอกยอดค่าน้ำตามบิล (฿)</label>
+                      <input id="rbWaterAmt" class="mono" type="number" inputmode="decimal" step="0.01" min="0" placeholder="กรอกยอดค่าน้ำตามบิลจริง" />
                     </div>
                   </div>
 
@@ -504,6 +515,14 @@
             <button type="button" class="sub-seg-btn active" data-subtab="history">รายการทั้งหมด</button>
             <button type="button" class="sub-seg-btn" data-subtab="receipts">คลังสลิป</button>
           </div>
+          <div id="histDayBar" class="hist-day-bar" role="tablist" aria-label="เลือกดูตามวัน">
+            <button type="button" class="hist-day-pill active" data-hist-day="all">ทั้งหมด</button>
+            <button type="button" class="hist-day-pill" data-hist-day="today">วันนี้</button>
+            <button type="button" class="hist-day-pill" data-hist-day="yesterday">เมื่อวาน</button>
+            <div class="hist-day-picker-wrap">
+              <input id="histDatePicker" type="date" aria-label="เลือกวันที่ต้องการดู" />
+            </div>
+          </div>
           <div class="filter-bar">
             <input id="histSearch" type="search" placeholder="ค้นหาหมายเหตุ ลูกค้า หรือ วันที่..." aria-label="ค้นหารายการ" />
             <div class="filter-pair">
@@ -526,6 +545,14 @@
           <div class="sub-seg mobile-only">
             <button type="button" class="sub-seg-btn" data-subtab="history">รายการทั้งหมด</button>
             <button type="button" class="sub-seg-btn active" data-subtab="receipts">คลังสลิป</button>
+          </div>
+          <div id="histDayBar" class="hist-day-bar" role="tablist" aria-label="เลือกดูตามวัน">
+            <button type="button" class="hist-day-pill active" data-hist-day="all">ทั้งหมด</button>
+            <button type="button" class="hist-day-pill" data-hist-day="today">วันนี้</button>
+            <button type="button" class="hist-day-pill" data-hist-day="yesterday">เมื่อวาน</button>
+            <div class="hist-day-picker-wrap">
+              <input id="histDatePicker" type="date" aria-label="เลือกวันที่ต้องการดู" />
+            </div>
           </div>
           <div class="filter-bar">
             <input id="recSearch" type="search" placeholder="ค้นหาสลิป..." />
@@ -551,6 +578,14 @@
 
         <!-- ==================== หน้า 5: คำนวณภาษี ==================== -->
         <section id="tab-tax" class="tab-panel">
+          <div id="histDayBar" class="hist-day-bar" role="tablist" aria-label="เลือกดูตามวัน">
+            <button type="button" class="hist-day-pill active" data-hist-day="all">ทั้งหมด</button>
+            <button type="button" class="hist-day-pill" data-hist-day="today">วันนี้</button>
+            <button type="button" class="hist-day-pill" data-hist-day="yesterday">เมื่อวาน</button>
+            <div class="hist-day-picker-wrap">
+              <input id="histDatePicker" type="date" aria-label="เลือกวันที่ต้องการดู" />
+            </div>
+          </div>
           <div class="filter-bar">
             <select id="taxYearSelect"></select>
           </div>
@@ -1204,6 +1239,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=84"></script>
+  <script src="./app.js?v=85"></script>
 </body>
 </html>
