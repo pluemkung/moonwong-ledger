@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=75" />
+  <link rel="stylesheet" href="./styles.css?v=76" />
 </head>
 <body>
   <!-- Lunar Eclipse Assembly Launch Intro (60fps SVG · แตะเพื่อข้ามได้ทันที) -->
@@ -127,6 +127,9 @@
             </div>
             <button type="button" id="btnSettlePartner" class="btn-ef-primary-sm">รับโอนคืนแล้ว</button>
           </div>
+
+          <!-- แถบติดตามสลิปอัตโนมัติ (โผล่เฉพาะในแอป Android Lunar.apk) -->
+          <div id="nativeSlipWatchBar" class="native-watch-bar hidden"></div>
 
           <!-- กล่องสลิปรอตรวจอัตโนมัติ (โผล่เฉพาะตอนมีสลิปรอตรวจ) -->
           <div id="slipInboxCard" class="card ef-panel slip-inbox-card hidden">
@@ -1025,6 +1028,42 @@
     </div>
   </div>
 
+  <!-- Popup Modal: เลือกอัลบั้มติดตามสลิปอัตโนมัติ (Android Lunar.apk) -->
+  <div id="albumWatchModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="albumWatchTitle">
+    <div class="lightbox-card modal-form-card">
+      <div class="lightbox-head">
+        <strong id="albumWatchTitle">ติดตามสลิปอัตโนมัติ</strong>
+        <button type="button" class="icon-btn" data-close-modal="albumWatchModal" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-form-body">
+        <div id="albumPermBanner" class="album-perm-banner hidden"></div>
+
+        <div class="field">
+          <label>เลือกอัลบั้มสลิปที่อนุญาตให้ติดตาม</label>
+          <div id="albumWatchList" class="album-watch-list"></div>
+        </div>
+
+        <div class="field">
+          <label>เริ่มอ่านสลิปตั้งแต่</label>
+          <div id="albumLookbackGroup" class="room-mode-seg" role="radiogroup" aria-label="ช่วงเวลาเริ่มอ่านสลิป">
+            <button type="button" class="room-mode-btn active" data-days="3">3 วันก่อน</button>
+            <button type="button" class="room-mode-btn" data-days="0">ตั้งแต่ตอนนี้</button>
+            <button type="button" class="room-mode-btn" data-days="7">7 วันก่อน</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="button" id="btnSaveAlbumWatch" class="btn-primary">เริ่มติดตามและสแกนสลิป</button>
+        </div>
+        <div id="albumStopWrap" class="hidden" style="text-align:center;margin-top:8px;">
+          <button type="button" id="btnStopAlbumWatch" class="btn-danger-text">หยุดติดตามอัลบั้ม</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Popup Modal: ตั้งงบค่ากินรายวัน (กระชับ 1 ช่องกรอก · ล็อกเริ่มทุกวันที่ 1 ของเดือน) -->
   <div id="budgetModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
     <div class="lightbox-card modal-form-card">
@@ -1221,6 +1260,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js?v=75"></script>
+  <script src="./app.js?v=76"></script>
 </body>
 </html>

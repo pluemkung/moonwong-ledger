@@ -2713,6 +2713,103 @@ html[data-theme="light"] .today-well {
   padding: 2px 2px 0;
 }
 
+/* ==================== NATIVE ANDROID SLIP ALBUM WATCHER (Lunar.apk) ==================== */
+.native-watch-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; margin-bottom: 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(19, 40, 32, 0.92) 0%, rgba(11, 21, 17, 0.95) 100%);
+  border: 1px solid rgba(219, 184, 104, 0.34);
+  color: #f4f7f5;
+}
+html[data-theme="light"] .native-watch-bar {
+  background: linear-gradient(135deg, #102b21 0%, #0b1e17 100%);
+  border-color: rgba(201, 164, 82, 0.44);
+}
+.native-watch-info {
+  min-width: 0; display: flex; flex-direction: column; gap: 2px;
+}
+.native-watch-title {
+  font-size: 13.5px; font-weight: 600; color: #f2dc9b;
+  display: flex; align-items: center; gap: 7px;
+}
+.native-watch-dot {
+  width: 8px; height: 8px; border-radius: 999px;
+  background: #32e896; box-shadow: 0 0 8px rgba(50, 232, 150, 0.7);
+  flex-shrink: 0;
+}
+.native-watch-sub {
+  font-size: 12px; color: rgba(194, 214, 206, 0.80);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.native-watch-actions {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.native-watch-btn {
+  min-height: 34px; padding: 6px 11px; border-radius: 11px;
+  border: 1px solid rgba(219, 184, 104, 0.45);
+  background: rgba(219, 184, 104, 0.16); color: #f2dc9b;
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; touch-action: manipulation; white-space: nowrap;
+}
+.native-watch-btn.ghost {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06); color: #d5e2dc;
+}
+.native-watch-btn:disabled { opacity: 0.55; cursor: default; }
+
+.album-perm-banner {
+  padding: 12px 13px; border-radius: 13px; margin-bottom: 12px;
+  background: rgba(255, 91, 125, 0.12);
+  border: 1px solid rgba(255, 91, 125, 0.34);
+  font-size: 12.5px; color: var(--text); line-height: 1.5;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.album-watch-list {
+  display: flex; flex-direction: column; gap: 7px;
+  max-height: 240px; overflow-y: auto; padding-right: 2px;
+}
+.album-watch-tile {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--input-bg);
+  color: var(--text); font-family: inherit; text-align: left;
+  cursor: pointer; touch-action: manipulation;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.album-watch-tile.active {
+  border-color: var(--gold-border);
+  background: var(--select-bg);
+  color: #f4e2ad;
+}
+.album-watch-name {
+  font-size: 13.5px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.album-watch-count {
+  font-family: 'Inter', 'Kanit', sans-serif; font-variant-numeric: tabular-nums;
+  font-size: 12px; opacity: 0.78; flex-shrink: 0;
+}
+.slip-type-row {
+  display: flex; gap: 6px;
+}
+.slip-type-pill {
+  flex: 1; min-height: 28px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 500;
+  cursor: pointer;
+}
+.slip-type-pill.active.is-exp {
+  background: color-mix(in srgb, var(--expense) 16%, transparent);
+  border-color: color-mix(in srgb, var(--expense) 48%, transparent);
+  color: var(--expense); font-weight: 600;
+}
+.slip-type-pill.active.is-inc {
+  background: color-mix(in srgb, var(--income) 16%, transparent);
+  border-color: color-mix(in srgb, var(--income) 48%, transparent);
+  color: var(--income); font-weight: 600;
+}
+
 .hidden { display: none !important; }
 .muted-text { font-size: 13px; color: var(--muted); }
 .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14.5px; }
